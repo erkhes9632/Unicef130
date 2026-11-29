@@ -26,7 +26,6 @@ export function GalleryBrowser({
         years={years}
         active={year}
         labels={labels}
-        href={(y) => (y ? `?year=${y}` : "?")}
         onPick={(y) => (e) => {
           e.preventDefault();
           setQuery({ year: y || undefined });

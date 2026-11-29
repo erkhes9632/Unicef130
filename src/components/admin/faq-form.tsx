@@ -95,7 +95,7 @@ export function FaqForm({
             type="checkbox"
             name="published"
             defaultChecked={initial?.published ?? true}
-            className="size-4 accent-[var(--brand-cyan)]"
+            className="size-4 accent-[var(--link)]"
           />
           Сайт дээр харуулах
         </label>

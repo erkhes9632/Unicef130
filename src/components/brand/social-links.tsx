@@ -29,7 +29,7 @@ export async function SocialLinks({
               rel="noopener noreferrer"
               aria-label={socialTitle(s.platform, website)}
               title={socialTitle(s.platform, website)}
-              className="flex size-10 items-center justify-center rounded-full bg-background text-foreground/80 ring-1 ring-border transition-colors hover:bg-brand-cyan-soft hover:text-foreground"
+              className="flex size-10 items-center justify-center rounded-lg bg-background text-foreground/80 ring-1 ring-border transition-colors hover:bg-sky hover:text-foreground"
             >
               <SocialIcon platform={s.platform} className="size-4" />
             </a>

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Search, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, LogIn, Search, ShieldCheck, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ctaKind, type CtaLabels } from "@/components/auth/header-cta";
 import { useHeaderSession } from "@/components/auth/use-header-session";
@@ -27,6 +27,7 @@ export function MobileNavDrawer({
   returnFocus,
   labels,
   showFaq,
+  joinOpen,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -34,6 +35,8 @@ export function MobileNavDrawer({
   returnFocus: () => void;
   labels: CtaLabels;
   showFaq: boolean;
+  /** «Гишүүн болох» only while membership is open. */
+  joinOpen: boolean;
 }) {
   const t = useTranslations();
   const { signedIn, role } = useHeaderSession();
@@ -54,20 +57,27 @@ export function MobileNavDrawer({
           <SheetTitle className="font-heading text-lg">{t("Common.clubName")}</SheetTitle>
           <SheetDescription>{t("Common.brandPair")}</SheetDescription>
         </SheetHeader>
-        <div className="px-4 pb-2">
+        <div className="flex flex-col gap-2 px-4 pb-2">
+          {!signedIn && (
+            <Button asChild size="lg" variant="ink" className="w-full">
+              <Link href="/sign-in" onClick={close}>
+                <LogIn aria-hidden="true" /> {t("Auth.signIn")}
+              </Link>
+            </Button>
+          )}
           {kind === "admin" ? (
-            <Button asChild size="lg" variant="secondary" className="w-full">
+            <Button asChild size="lg" variant="outline" className="w-full">
               {/* Full page load: /admin needs the account-area CSP (lib/auth/account-paths.ts). */}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- intentional full page load */}
               <a href="/admin" onClick={close}>
                 <ShieldCheck aria-hidden="true" /> {labels.admin}
               </a>
             </Button>
-          ) : (
+          ) : kind === "join" && !joinOpen ? null : (
             <Button
               asChild
               size="lg"
-              variant={kind === "me" ? "secondary" : "default"}
+              variant={kind === "me" ? "outline" : "yellow"}
               className="w-full"
             >
               <Link href={kind === "me" ? "/me" : "/join"} onClick={close}>
@@ -82,7 +92,7 @@ export function MobileNavDrawer({
           <MobileNavLinks onNavigate={close} showFaq={showFaq} />
         </nav>
         <div className="space-y-2 border-t p-4">
-          <Button asChild variant="outline" size="lg" className="w-full">
+          <Button asChild variant="ghost" size="lg" className="w-full border border-border">
             <Link href="/search" onClick={close}>
               <Search aria-hidden="true" /> {t("Common.search")}
             </Link>

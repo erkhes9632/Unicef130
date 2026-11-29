@@ -133,7 +133,7 @@ export function JoinForm({
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       <ErrorSummary title={t("errorSummary")} items={summary} />
       {waitlist && (
-        <p role="status" className="rounded-2xl bg-brand-gold-soft p-4 text-sm font-medium">
+        <p role="status" className="rounded-2xl bg-warning-soft p-4 text-sm font-medium">
           {t("waitlistNotice")}
         </p>
       )}
@@ -218,7 +218,7 @@ export function JoinForm({
                     key={opt}
                     className={cn(
                       "flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm transition-colors hover:bg-muted",
-                      checked && "border-brand-cyan bg-brand-cyan-soft",
+                      checked && "border-link bg-sky text-on-accent",
                     )}
                   >
                     <Checkbox

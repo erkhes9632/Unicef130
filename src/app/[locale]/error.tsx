@@ -27,7 +27,7 @@ export default function LocaleError({
       className="container-page flex flex-1 flex-col items-center justify-center gap-4 py-24 text-center"
     >
       <BrandLogo variant="mark" locale={locale} alt={tc("logoAlt")} height={120} />
-      <h1 className="text-3xl font-extrabold">{t("title")}</h1>
+      <h1 className="text-3xl font-bold">{t("title")}</h1>
       <p className="max-w-md text-muted-foreground">{t("body")}</p>
       <Button size="lg" onClick={reset}>
         <RotateCcw /> {t("retry")}

@@ -15,7 +15,9 @@
     "website": "Website",
     "emptyDescription": "Join the club and do good together.",
     "untranslated": "Available in Mongolian",
-    "newTab": "opens in a new tab"
+    "newTab": "opens in a new tab",
+    "brandTop": "School No. 130",
+    "brandBottom": "UNICEF Club"
   },
   "Nav": {
     "label": "Main navigation",
@@ -32,7 +34,8 @@
     "newsGroup": "News",
     "getInvolved": "Get involved",
     "faq": "FAQ",
-    "aboutGroup": "About us"
+    "aboutGroup": "About us",
+    "breadcrumb": "Breadcrumb"
   },
   "Theme": {
     "toggle": "Toggle color mode",
@@ -98,7 +101,61 @@
     "impactCta": "See the results",
     "beneficiariesTitle": "Organisations that received donations",
     "impactSdgs": "Sustainable Development Goals",
-    "impactOnline": "People reached online"
+    "impactOnline": "People reached online",
+    "v2": {
+      "heroTitle": "We are students who do <hl>volunteer work</hl> for children’s rights.",
+      "heroWork": "Our work",
+      "heroAbout": "About the club",
+      "joinClosed": "Membership is closed for now. When it opens, we will announce it here and on <ig>Instagram</ig>.",
+      "joinClosedNoIg": "Membership is closed for now. When it opens, we will announce it here.",
+      "joinUntil": "You can apply until {date}.",
+      "read": "Read",
+      "featuredEmpty": "A featured story will be published soon.",
+      "facts": "Last school year <m>{members} members</m> did <m>{hours} hours</m> of volunteer work, reached <m>{reach} people</m> in person and raised <m>{money}</m> in donations.",
+      "factsReport": "Read the annual report",
+      "whatTitle": "We work in three directions",
+      "latest": "Latest",
+      "latestCount": "Latest · {count, plural, one {# activity} other {# activities}}",
+      "noItems": "No news in this direction yet.",
+      "yearEyebrow": "News and activities",
+      "yearTitle": "What have we done this year?",
+      "allNews": "All news",
+      "yearEmpty": "No news has been published this school year yet.",
+      "galleryEyebrow": "Photo albums",
+      "galleryTitle": "Latest albums",
+      "allAlbums": "All albums",
+      "galleryEmpty": "No albums have been published yet.",
+      "joinEyebrow": "Join and support",
+      "joinTitle": "You can take part too.",
+      "joinBodyClosed": "Students from any class can join. When membership opens, a «Become a member» button appears here.",
+      "joinBodyOpen": "Students from any class can join. Membership is open now.",
+      "recruitment": "Membership",
+      "statusOpen": "Open · until {date}",
+      "statusClosed": "Closed",
+      "statusClosedNext": "Closed · opens on {date}",
+      "supportOther": "Other ways to support",
+      "instagramFollow": "Follow us on Instagram",
+      "nextEvent": "Next activity: {title}",
+      "partners": "Partners",
+      "donated": "Donations delivered to"
+    },
+    "v3": {
+      "heroChip": "UNICEF Club Mongolia · {school}",
+      "heroTitle": "For every child, <hl>together.</hl>",
+      "galleryTitle": "Our year",
+      "galleryDim": "in photos",
+      "galleryCta": "Photo albums",
+      "whatTitle": "What do we do?",
+      "whatDim": "Three directions",
+      "catCount": "{count, plural, one {# activity} other {# activities}} this year",
+      "newsTitle": "Latest news",
+      "newsDim": "from club life",
+      "newsCta": "All news",
+      "newsEmpty": "No news has been published yet.",
+      "joinOpenTitle": "Join us too.",
+      "joinClosedTitle": "You can support us too.",
+      "joinOpenBody": "{until} Students from any class can join."
+    }
   },
   "About": {
     "metaTitle": "About",
@@ -142,7 +199,8 @@
     "moreArticles": "More posts",
     "newer": "Newer post",
     "older": "Older post",
-    "featured": "Featured"
+    "featured": "Featured",
+    "readMore": "Read"
   },
   "Events": {
     "metaTitle": "Events",

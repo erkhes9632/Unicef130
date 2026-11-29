@@ -61,10 +61,10 @@ export function ImpactYearForm({
         </ul>
       )}
       {warnings.length > 0 && (
-        <ul className="space-y-1 rounded-xl bg-brand-gold-soft p-3 text-sm">
+        <ul className="space-y-1 rounded-xl bg-warning-soft p-3 text-sm">
           {warnings.map((w) => (
             <li key={w} className="flex gap-2">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-brand-gold-strong" />
+              <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
               {w}
             </li>
           ))}

@@ -54,7 +54,7 @@ export function RichTextEditor({
         id,
         "aria-label": label,
         class:
-          "min-h-56 px-4 py-3 outline-none [&_h2]:text-xl [&_h2]:font-bold [&_h3]:text-lg [&_h3]:font-bold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:border-l-4 [&_blockquote]:border-brand-purple [&_blockquote]:pl-4 [&_a]:text-brand-cyan-strong [&_a]:underline space-y-3",
+          "min-h-56 px-4 py-3 outline-none [&_h2]:text-xl [&_h2]:font-bold [&_h3]:text-lg [&_h3]:font-bold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_a]:text-link [&_a]:underline space-y-3",
       },
     },
     onUpdate: ({ editor }) => setJson(JSON.stringify(editor.getJSON())),
@@ -183,7 +183,7 @@ export function RichTextEditor({
             onClick={run}
             className={cn(
               "flex size-11 items-center justify-center rounded-lg text-foreground/70 hover:bg-background hover:text-foreground",
-              active && "bg-background text-foreground shadow-soft ring-1 ring-border",
+              active && "bg-background text-foreground ring-1 ring-border",
             )}
           >
             <Icon className="size-4" />

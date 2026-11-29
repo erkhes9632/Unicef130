@@ -59,7 +59,7 @@ export function MonthCalendar({
         >
           <ChevronLeft />
         </Button>
-        <h2 className="text-center text-lg font-extrabold sm:text-xl" aria-live="polite">
+        <h2 className="text-center text-lg font-bold sm:text-xl" aria-live="polite">
           {monthLabel}
         </h2>
         <Button
@@ -96,15 +96,15 @@ export function MonthCalendar({
                       "h-14 rounded-xl align-top sm:h-24",
                       day ? "bg-muted/40" : "bg-transparent",
                       dayEvents.length > 0 &&
-                        (dayEvents.every((e) => e.past) ? "bg-muted" : "bg-brand-purple-soft"),
+                        (dayEvents.every((e) => e.past) ? "bg-muted" : "bg-sky"),
                     )}
                   >
                     {day && (
                       <div className="flex h-full flex-col gap-1 p-1 sm:p-1.5">
                         <span
                           className={cn(
-                            "flex size-6 items-center justify-center rounded-full text-xs font-semibold",
-                            isToday && "bg-brand-cyan text-brand-ink",
+                            "flex size-6 items-center justify-center rounded-sm text-xs font-semibold",
+                            isToday && "bg-primary text-primary-foreground",
                           )}
                           aria-label={isToday ? labels.today : undefined}
                         >
@@ -120,7 +120,7 @@ export function MonthCalendar({
                                   "line-clamp-2 rounded-md px-1.5 py-0.5 text-[11px] leading-tight font-semibold",
                                   e.past
                                     ? "bg-surface-2 text-muted-foreground ring-1 ring-border hover:text-foreground"
-                                    : "bg-brand-purple text-white hover:bg-brand-purple-strong",
+                                    : "bg-primary text-primary-foreground hover:bg-primary/90",
                                 )}
                               >
                                 {e.title}
@@ -143,7 +143,7 @@ export function MonthCalendar({
                                 key={e.id}
                                 className={cn(
                                   "size-1.5 rounded-full",
-                                  e.past ? "bg-muted-foreground/50" : "bg-brand-purple",
+                                  e.past ? "bg-muted-foreground/50" : "bg-link",
                                 )}
                               />
                             ))}

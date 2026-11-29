@@ -41,9 +41,9 @@ export async function membersMetadata(locale: Locale, year?: string): Promise<Me
 }
 
 const pillars = [
-  { key: "activity", icon: Megaphone, tone: "bg-brand-cyan-soft text-brand-cyan-strong" },
-  { key: "education", icon: GraduationCap, tone: "bg-brand-purple-soft text-brand-purple-strong" },
-  { key: "charity", icon: HandHeart, tone: "bg-brand-gold-soft text-brand-gold-strong" },
+  { key: "activity", icon: Megaphone, tone: "bg-sky text-on-accent" },
+  { key: "education", icon: GraduationCap, tone: "bg-surface-2 text-foreground" },
+  { key: "charity", icon: HandHeart, tone: "bg-surface-2 text-foreground" },
 ] as const;
 
 type T = Awaited<ReturnType<typeof getTranslations<"Members">>>;
@@ -64,10 +64,10 @@ function TeamCounts({ team, t }: { team: YearTeam; t: T }) {
       {items.map((i) => (
         <div
           key={i.label}
-          className="inline-flex items-baseline gap-1.5 rounded-full bg-card px-4 py-2 ring-1 ring-border"
+          className="inline-flex items-baseline gap-1.5 rounded-lg bg-card px-4 py-2 ring-1 ring-border"
         >
           <dt className="text-muted-foreground">{i.label}</dt>
-          <dd className="font-heading font-extrabold">{formatNumber(i.value)}</dd>
+          <dd className="font-heading font-bold">{formatNumber(i.value)}</dd>
         </div>
       ))}
     </dl>
@@ -81,10 +81,7 @@ function MemberNames({ team, t }: { team: YearTeam; t: T }) {
     <>
       <ul className="flex flex-wrap gap-2">
         {team.members.map((m) => (
-          <li
-            key={m.id}
-            className="rounded-full bg-brand-green-soft px-4 py-2 font-semibold text-foreground"
-          >
+          <li key={m.id} className="rounded-sm bg-sky px-4 py-2 font-semibold text-foreground">
             {m.name}
           </li>
         ))}
@@ -144,7 +141,7 @@ export async function MembersView({ locale, requested }: { locale: Locale; reque
     <>
       <PageHero
         eyebrow={t("Members.eyebrow")}
-        eyebrowColor="green"
+
         title={t("Members.title")}
         description={t("Members.description")}
       />
@@ -162,7 +159,7 @@ export async function MembersView({ locale, requested }: { locale: Locale; reque
                   icon={s.icon}
                   value={s.value}
                   label={s.label}
-                  tone={(["green", "cyan", "purple"] as const)[i % 3]}
+                  tone={(["primary", "neutral", "primary"] as const)[i % 3]}
                 />
               ))}
             </div>
@@ -173,7 +170,7 @@ export async function MembersView({ locale, requested }: { locale: Locale; reque
       {shown && (
         <Section surface="tint">
           {/* Plain heading (no scroll reveal): this block is often in the first viewport. */}
-          <h2 className="mb-8 text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] leading-[1.15] font-extrabold sm:mb-10">
+          <h2 className="mb-8 text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] leading-[1.15] font-bold sm:mb-10">
             {t("Members.leadershipOfYear", { year: displayYear(shown.year) })}
           </h2>
           {waiting && (
@@ -196,7 +193,7 @@ export async function MembersView({ locale, requested }: { locale: Locale; reque
           )}
           {shown.members.length > 0 && (
             <div className="mt-10">
-              <h3 className="mb-4 text-xl font-extrabold">
+              <h3 className="mb-4 text-xl font-bold">
                 {t("Members.membersOfYear", { year: displayYear(shown.year) })}
               </h3>
               <MemberNames team={shown} t={tm} />
@@ -211,12 +208,12 @@ export async function MembersView({ locale, requested }: { locale: Locale; reque
       <Section>
         <SectionHeading
           eyebrow={t("Home.whatEyebrow")}
-          eyebrowColor="purple"
+
           title={t("Members.whatTitle")}
         />
         <ul className="reveal-group grid gap-4 md:grid-cols-3">
           {pillars.map(({ key, icon: Icon, tone }) => (
-            <li key={key} className="rounded-3xl bg-card p-6 shadow-soft ring-1 ring-border">
+            <li key={key} className="rounded-3xl bg-card p-6 ring-1 ring-border">
               <span
                 className={cn("mb-4 flex size-12 items-center justify-center rounded-2xl", tone)}
               >
@@ -239,9 +236,9 @@ export async function MembersView({ locale, requested }: { locale: Locale; reque
               <details
                 key={team.year}
                 id={`year-${team.year}`}
-                className="group rounded-3xl bg-card shadow-soft ring-1 ring-border"
+                className="group rounded-3xl bg-card ring-1 ring-border"
               >
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-heading text-lg font-extrabold [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-heading text-lg font-bold [&::-webkit-details-marker]:hidden">
                   {t("SchoolYear.heading", { year: displayYear(team.year) })}
                   <ChevronDown
                     className="size-5 shrink-0 transition-transform group-open:rotate-180"
@@ -283,12 +280,8 @@ export async function MembersView({ locale, requested }: { locale: Locale; reque
         </Section>
       ) : (
         <Section>
-          <div className="relative isolate flex flex-col items-center gap-4 overflow-hidden rounded-3xl bg-brand-green-soft p-8 text-center ring-1 ring-border sm:p-12">
-            <span
-              aria-hidden="true"
-              className="absolute -top-16 -right-12 -z-10 size-48 rounded-full bg-brand-sun/30"
-            />
-            <h2 className="text-2xl font-extrabold sm:text-3xl">{t("Members.joinTitle")}</h2>
+          <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-surface-2 p-8 text-center sm:p-12">
+            <h2 className="text-2xl font-bold sm:text-3xl">{t("Members.joinTitle")}</h2>
             <p className="text-muted-foreground">{t("Members.joinBody")}</p>
             <Button asChild size="lg">
               <Link href="/join">

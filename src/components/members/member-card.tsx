@@ -3,13 +3,7 @@ import type { MemberItem } from "@/lib/data/members";
 import { initials } from "@/lib/names";
 import { cn } from "@/lib/utils";
 
-const avatarTones = [
-  "bg-brand-cyan-soft text-brand-cyan-strong",
-  "bg-brand-purple-soft text-brand-purple-strong",
-  "bg-brand-green-soft text-brand-green-strong",
-  "bg-brand-blue-soft text-brand-blue-strong",
-  "bg-brand-gold-soft text-brand-gold-strong",
-];
+const avatarTones = ["bg-sky text-on-accent", "bg-surface-2 text-foreground"];
 
 export async function MemberCard({
   member,
@@ -29,10 +23,10 @@ export async function MemberCard({
   const hideName = anonymous || !member.name;
 
   return (
-    <li className="flex flex-col items-center gap-3 rounded-3xl bg-card p-5 text-center shadow-soft ring-1 ring-border">
+    <li className="flex flex-col items-center gap-3 rounded-3xl bg-card p-5 text-center ring-1 ring-border">
       <div
         className={cn(
-          "flex items-center justify-center overflow-hidden rounded-full font-heading font-extrabold",
+          "flex items-center justify-center overflow-hidden rounded-full font-heading font-bold",
           large ? "size-24 text-2xl" : "size-16 text-lg",
           avatarTones[index % avatarTones.length],
         )}
@@ -58,7 +52,7 @@ export async function MemberCard({
         {!hideName && <p className={cn("font-bold", large && "text-lg")}>{member.name}</p>}
         <p
           className={cn(
-            "font-semibold text-brand-cyan-strong",
+            "font-semibold text-link",
             hideName ? (large ? "text-lg" : "text-base") : "text-sm",
           )}
         >

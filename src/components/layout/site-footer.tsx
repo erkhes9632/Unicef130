@@ -1,9 +1,10 @@
 import { Mail, MapPin } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BrandLockup } from "@/components/brand/brand-lockup";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { SocialIcon } from "@/components/brand/social-icon";
 import { SocialLinks } from "@/components/brand/social-links";
 import { CopyButton } from "@/components/common/copy-button";
+import { EmailText } from "@/components/common/email-text";
 import { mainNav } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -15,7 +16,7 @@ import { ubParts } from "@/lib/dates/ub-time";
 import { cn } from "@/lib/utils";
 
 const LINK =
-  "inline-flex min-h-11 min-w-11 items-center text-muted-foreground hover:text-foreground";
+  "inline-flex min-h-11 min-w-11 items-center text-footer-muted hover:text-footer-foreground hover:underline underline-offset-4";
 
 export async function SiteFooter() {
   const t = await getTranslations();
@@ -27,32 +28,27 @@ export async function SiteFooter() {
   const { year } = ubParts(new Date());
   const { name: clubName } = await getClubNames(locale);
   const showFaq = await hasPublishedFaqs();
-  const icon = "size-4 text-brand-cyan-strong";
+  const icon = "size-[18px] text-footer-muted";
   // One row per channel: icon column + text column on one grid, links as large as the text.
   const contactLink =
-    "inline-flex min-h-11 items-center break-all text-brand-cyan-strong underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm";
+    "inline-flex min-h-11 min-w-0 items-center text-footer-foreground underline-offset-4 hover:underline rounded-sm";
 
   return (
-    <footer className="relative mt-auto overflow-hidden border-t bg-surface-2 print:hidden">
-      {/* Colorful brand stripe */}
-      <div aria-hidden="true" className="flex h-[3px]">
-        <span className="flex-1 bg-brand-cyan" />
-        <span className="flex-1 bg-brand-purple" />
-        <span className="flex-1 bg-brand-sun" />
-        <span className="flex-1 bg-brand-coral" />
-        <span className="flex-1 bg-brand-green" />
-      </div>
-
-      <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    // Always dark (design v3): light text on the footer colour in both themes.
+    <footer className="relative mt-12 overflow-hidden bg-footer text-[15px] leading-7 text-footer-muted print:hidden">
+      <div className="container-page grid gap-10 pt-16 pb-10 sm:grid-cols-2 lg:grid-cols-[2fr_1.3fr_1fr_1.6fr] lg:gap-8">
         <div className="space-y-4">
           {/* The club name is visible next to the logo, so the logo itself is decorative. */}
-          <div className="flex items-center gap-4">
-            <BrandLockup variant="stacked" height={120} decorative />
-            <p className="font-heading text-base leading-snug font-extrabold text-balance">
-              {clubName}
+          <div className="flex items-center gap-2.5">
+            <BrandLogo variant="mark" locale="mn" alt="" height={44} tone="dark" />
+            <p className="text-base leading-[18px] font-bold text-footer-foreground">
+              {t("Common.brandTop")}
+              <br />
+              <span className="text-footer-link">{t("Common.brandBottom")}</span>
+              <span className="sr-only"> — {clubName}</span>
             </p>
           </div>
-          <p className="max-w-xs text-sm text-muted-foreground">{about}</p>
+          <p className="max-w-xs">{about}</p>
           {socials.length > 0 && (
             <div>
               <h2 className="sr-only">{t("Footer.follow")}</h2>
@@ -62,8 +58,10 @@ export async function SiteFooter() {
         </div>
 
         <nav aria-label={t("Footer.explore")}>
-          <h2 className="mb-2 text-sm font-bold">{t("Footer.explore")}</h2>
-          <ul className="grid grid-cols-2 gap-x-4 text-sm">
+          <h2 className="mb-1 text-[15px] font-bold text-footer-foreground">
+            {t("Footer.explore")}
+          </h2>
+          <ul className="grid grid-cols-2 gap-x-4">
             {mainNav
               .filter((item) => !["support", "faq"].includes(item.key))
               .map((item) => (
@@ -77,15 +75,17 @@ export async function SiteFooter() {
         </nav>
 
         <nav aria-label={t("Footer.getInvolved")}>
-          <h2 className="mb-2 text-sm font-bold">{t("Footer.getInvolved")}</h2>
-          <ul className="text-sm">
+          <h2 className="mb-1 text-[15px] font-bold text-footer-foreground">
+            {t("Footer.getInvolved")}
+          </h2>
+          <ul>
             <li>
-              <Link href="/join" className={cn(LINK, "font-semibold text-brand-cyan-strong")}>
+              <Link href="/join" className={cn(LINK, "font-semibold text-footer-foreground")}>
                 {t("Nav.join")} →
               </Link>
             </li>
             <li>
-              <Link href="/support" className={cn(LINK, "font-semibold text-brand-purple-strong")}>
+              <Link href="/support" className={cn(LINK, "font-semibold text-footer-foreground")}>
                 {t("Nav.support")} →
               </Link>
             </li>
@@ -100,10 +100,13 @@ export async function SiteFooter() {
         </nav>
 
         <div id="contact" className="scroll-mt-24">
-          <h2 className="mb-2 text-sm font-bold">{t("Footer.contact")}</h2>
-          <ul className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1 text-sm text-muted-foreground sm:gap-y-2.5">
+          <h2 className="mb-1 text-[15px] font-bold text-footer-foreground">
+            {t("Footer.contact")}
+          </h2>
+          <ul className="grid grid-cols-[18px_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1">
             <li className="contents">
-              <MapPin className={icon} aria-hidden="true" />
+              {/* Aligned with the first line when the address wraps. */}
+              <MapPin className={cn(icon, "mt-1.5 self-start")} aria-hidden="true" />
               <span className="py-1 text-pretty">{info.address || t("Footer.schoolPlace")}</span>
             </li>
             {info.email && (
@@ -111,13 +114,13 @@ export async function SiteFooter() {
                 <Mail className={icon} aria-hidden="true" />
                 <span className="flex min-w-0 items-center gap-1">
                   <a href={`mailto:${info.email}`} className={contactLink}>
-                    {info.email}
+                    <EmailText value={info.email} />
                   </a>
                   <CopyButton
                     value={info.email}
                     label={t("Footer.copyEmail")}
                     copied={t("Footer.copied")}
-                    className="-my-1"
+                    className="-my-1 text-footer-muted hover:bg-footer-foreground/10 hover:text-footer-foreground"
                   />
                 </span>
               </li>
@@ -131,7 +134,7 @@ export async function SiteFooter() {
                   rel="noopener noreferrer"
                   className={contactLink}
                 >
-                  {info.instagram.handle}
+                  <EmailText value={info.instagram.handle} />
                   <span className="sr-only"> (Instagram, {t("Common.newTab")})</span>
                 </a>
               </li>
@@ -140,13 +143,13 @@ export async function SiteFooter() {
         </div>
       </div>
 
-      <div className="border-t">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-page">
+        <div className="flex flex-col gap-2 border-t border-footer-foreground/12 py-[18px] text-[13px] leading-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <p>
             {t("Footer.rights", { year, name: clubName })} <span aria-hidden="true">·</span>{" "}
             <Link
               href="/privacy"
-              className="underline-offset-4 hover:text-foreground hover:underline"
+              className="underline-offset-4 hover:text-footer-foreground hover:underline"
             >
               {t("Footer.privacy")}
             </Link>

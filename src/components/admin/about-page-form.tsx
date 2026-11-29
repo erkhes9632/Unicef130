@@ -20,8 +20,8 @@ type Row = ValueItem & { _id: string };
 
 function DraftNotice() {
   return (
-    <p className="flex gap-2 rounded-xl bg-brand-gold-soft p-3 text-sm">
-      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-brand-gold-strong" aria-hidden="true" />
+    <p className="flex gap-2 rounded-xl bg-warning-soft p-3 text-sm">
+      <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
       <span>
         <strong>Ноорог текст.</strong> Энэ нь жишээ болгон бичсэн текст бөгөөд баталгаажаагүй.
         Клубын бодит түүх, ажлаар засаж бичээд «Сайт дээр харуулах»-г чагтлана. Чагтлаагүй үед сайт
@@ -38,7 +38,7 @@ function Publish({ name, defaultChecked }: { name: string; defaultChecked: boole
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="size-4 accent-[var(--brand-cyan)]"
+        className="size-4 accent-[var(--link)]"
       />
       Сайт дээр харуулах (текстийг шалгаж баталгаажуулсан)
     </label>

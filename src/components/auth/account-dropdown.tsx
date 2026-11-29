@@ -39,7 +39,7 @@ export function AccountDropdown({
           size="icon"
           aria-label={label}
           title={label}
-          className="ml-1 rounded-full bg-brand-cyan-soft text-brand-cyan-strong hover:bg-brand-cyan-soft/70"
+          className="ml-1 size-[42px] rounded-full bg-surface-1 text-link hover:bg-surface-2"
         >
           <UserRound className="size-5" />
         </Button>

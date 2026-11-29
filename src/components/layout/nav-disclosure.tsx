@@ -45,6 +45,9 @@ export function NavDisclosure({
     <div
       ref={root}
       className="relative"
+      // Opens on hover with a mouse (and on click, tap and keyboard as before).
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
       onBlur={(e) => {
         if (!root.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
       }}
@@ -69,7 +72,7 @@ export function NavDisclosure({
         onClick={(e) => {
           if ((e.target as HTMLElement).closest("a")) setOpen(false);
         }}
-        className="absolute top-full left-0 z-50 mt-1 min-w-48 rounded-2xl bg-popover p-1.5 text-popover-foreground shadow-lift ring-1 ring-border"
+        className="absolute top-[calc(100%+4px)] left-0 z-50 min-w-[220px] rounded-[16px] border border-border bg-popover p-1.5 text-popover-foreground shadow-float before:absolute before:inset-x-0 before:-top-1 before:h-1"
       >
         {children}
       </ul>

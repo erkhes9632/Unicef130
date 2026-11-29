@@ -8,38 +8,38 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-display), var(--font-body), ui-sans-serif, sans-serif;
+  /* One family (Onest) for everything; headings differ by weight (700) and tracking only. */
+  --font-heading: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Brand utilities: bg-brand-cyan, text-brand-cyan-strong, bg-brand-cyan-soft, ... */
-  --color-brand-cyan: var(--brand-cyan);
-  --color-brand-purple: var(--brand-purple);
-  --color-brand-green: var(--brand-green);
-  --color-brand-blue: var(--brand-blue);
-  --color-brand-gold: var(--brand-gold);
-  --color-brand-ink: var(--brand-ink);
-  --color-brand-night: var(--brand-night);
-  --color-brand-cyan-strong: var(--brand-cyan-strong);
-  --color-brand-purple-strong: var(--brand-purple-strong);
-  --color-brand-green-strong: var(--brand-green-strong);
-  --color-brand-blue-strong: var(--brand-blue-strong);
-  --color-brand-gold-strong: var(--brand-gold-strong);
-  --color-brand-cyan-soft: var(--brand-cyan-soft);
-  --color-brand-purple-soft: var(--brand-purple-soft);
-  --color-brand-green-soft: var(--brand-green-soft);
-  --color-brand-blue-soft: var(--brand-blue-soft);
-  --color-brand-gold-soft: var(--brand-gold-soft);
-  --color-brand-sun: var(--brand-sun);
-  --color-brand-coral: var(--brand-coral);
-  --color-brand-coral-strong: var(--brand-coral-strong);
-  --color-brand-coral-soft: var(--brand-coral-soft);
+  /* Palette utilities (values below). Category meaning: sky = Нөлөөлөл (and any other),
+     lavender = Боловсрол, yellow = Хандив; text on them is always `on-accent` (#111318).
+     The v2 names (blue/purple/orange *-soft/*-text) are kept as aliases of the same colours. */
+  --color-surface-1: var(--surface-1);
+  --color-dim: var(--dim);
+  --color-sky: var(--sky);
+  --color-lavender: var(--lavender);
+  --color-yellow: var(--yellow);
+  --color-on-accent: var(--on-accent);
+  --color-mark-1: var(--mark-1);
+  --color-mark-2: var(--mark-2);
+  --color-mark-3: var(--mark-3);
+  --color-link: var(--link);
   --color-surface-2: var(--surface-2);
-  --color-on-primary: var(--on-primary);
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-footer-muted: var(--footer-muted);
+  --color-footer-link: var(--footer-link);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-info: var(--info);
-  --shadow-soft: var(--shadow-soft);
-  --shadow-lift: var(--shadow-lift);
+  /* Status tints (status messages and admin only); text on them = the status colour. */
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive-soft: var(--destructive-soft);
+  /* The only shadow: floating layers (menus, dialogs, the admin peek sidebar). */
+  --shadow-float: var(--shadow-float);
+
+  --color-destructive-soft: color-mix(in oklab, var(--destructive) 8%, var(--card));
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -69,147 +69,137 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Radius (design v3): thumbnails 10 · menus 12 · inputs 14 (set on Input) · cards and tables
+     20 · photos 24 · hero photo and category cards 28 · big bands 32. Buttons, chips, tags,
+     filters, toggles and avatars are pills (rounded-full). */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-4xl: 32px;
 }
 
 /* ==========================================================================
-   BRAND PALETTE — single source of truth (see UI_DIRECTION.md for every contrast ratio).
-   Warm & friendly: off-white + cream in light, warm charcoal in dark. Components use the
-   semantic tokens below (never raw hex or Tailwind palette classes — tests/design.test.ts).
-   - `--brand-*`         raw colour: fills, decorative shapes, icons on tinted tiles.
-   - `--brand-*-strong`  text-safe (>= 4.5:1 on --background, --card and --surface-2).
-   - `--brand-*-soft`    tinted background (pillar cards, chips); text on it = *-strong.
-   Pillars: advocacy = cyan, education = purple, fundraising = gold.
-   Primary button = cyan fill + ink text (5.5:1; white on cyan is only 2.6:1).
+   PALETTE (design v3) — single source of truth for both themes. Every text pair passes WCAG
+   AA (4.5:1; 3:1 for text 24 px and larger). Components use these tokens only (never raw hex
+   or Tailwind palette classes — tests/design.test.ts).
+   - sky / lavender / yellow: category blocks and tags (Нөлөөлөл / Боловсрол / Хандив); the
+     text on them is always `--on-accent`. Yellow is also the «Гишүүн болох» / join colour.
+   - `--primary` blue buttons (white text); `--link` blue text, accent words and focus ring.
+   - `--dim`: the second line of two-tone headings (large text only).
    ========================================================================== */
 :root {
-  --brand-cyan: #1cabe2;
-  --brand-purple: #8e4fc6;
-  --brand-green: #4cb847;
-  --brand-blue: #2f7ed8;
-  --brand-gold: #f5b301;
-  --brand-sun: #ffc94a;
-  --brand-coral: #f2784b;
-  --brand-ink: #1f2a37;
-  --brand-paper: #fffbf5;
-  --brand-night: #17181c;
-
-  --brand-cyan-strong: #086f99;
-  --brand-purple-strong: #6a34a2;
-  --brand-green-strong: #22713a;
-  --brand-blue-strong: #1f5fae;
-  --brand-gold-strong: #7d5100;
-  --brand-coral-strong: #b13f12;
-
-  --brand-cyan-soft: color-mix(in oklab, var(--brand-cyan) 12%, var(--card));
-  --brand-purple-soft: color-mix(in oklab, var(--brand-purple) 10%, var(--card));
-  --brand-green-soft: color-mix(in oklab, var(--brand-green) 12%, var(--card));
-  --brand-blue-soft: color-mix(in oklab, var(--brand-blue) 10%, var(--card));
-  --brand-gold-soft: color-mix(in oklab, var(--brand-sun) 22%, var(--card));
-  --brand-coral-soft: color-mix(in oklab, var(--brand-coral) 14%, var(--card));
-
-  /* Section surfaces: base (--background), tint (--surface-2), card band (--card). */
-  --surface-2: #fff3e3;
-  --on-primary: var(--brand-ink);
-  --success: #22713a;
-  --warning: #8a5300;
-  --info: #075f84;
-  --shadow-soft: 0 1px 2px rgb(120 80 30 / 0.06), 0 8px 24px -10px rgb(120 80 30 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(120 80 30 / 0.06), 0 18px 36px -14px rgb(120 80 30 / 0.24);
-
-  /* shadcn/ui semantic tokens */
-  --background: var(--brand-paper);
-  --foreground: var(--brand-ink);
+  --background: #ffffff;
+  --foreground: #111318;
   --card: #ffffff;
-  --card-foreground: var(--brand-ink);
+  --card-foreground: var(--foreground);
   --popover: #ffffff;
-  --popover-foreground: var(--brand-ink);
-  --primary: var(--brand-cyan);
-  --primary-foreground: var(--brand-ink);
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--brand-ink);
-  --muted: #f7efe3;
-  --muted-foreground: #59606b;
-  --accent: var(--brand-cyan-soft);
-  --accent-foreground: var(--brand-ink);
-  --destructive: #b42318;
-  --border: #ebdfce;
-  --input: #958a7b;
-  --ring: #0a7fae;
-  --chart-1: var(--brand-cyan);
-  --chart-2: var(--brand-purple);
-  --chart-3: var(--brand-green);
-  --chart-4: var(--brand-blue);
-  --chart-5: var(--brand-gold);
-  --radius: 1rem;
-  --sidebar: #fff8ee;
-  --sidebar-foreground: var(--brand-ink);
-  --sidebar-primary: var(--brand-cyan);
-  --sidebar-primary-foreground: var(--brand-ink);
-  --sidebar-accent: var(--brand-cyan-soft);
-  --sidebar-accent-foreground: var(--brand-ink);
+  --popover-foreground: var(--foreground);
+  --surface-1: #f4f6fa;
+  --surface-2: #eef1f6;
+  --muted: var(--surface-1);
+  --muted-foreground: #5b6270;
+  --dim: #8a93a3;
+  --border: #e6e9ef;
+  --input: #e6e9ef;
+  --footer: #111318;
+  --footer-foreground: #f3f5f8;
+  --footer-muted: #9aa3b2;
+  --footer-link: #6fa0f0;
+
+  --primary: #2563c9;
+  --primary-foreground: #ffffff;
+  --link: #2563c9;
+  --ring: #2563c9;
+
+  --sky: #bfdbff;
+  --lavender: #cdbdff;
+  --yellow: #ffd24d;
+  --on-accent: #111318;
+  --on-accent-muted: #3d4350;
+  /* The club mark's three dots (from the logo). */
+  --mark-1: #3c84cc;
+  --mark-2: #7b4bc4;
+  --mark-3: #f5b83d;
+
+  --secondary: var(--surface-1);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--surface-1);
+  --accent-foreground: var(--foreground);
+  --success: #1f7a4d;
+  --warning: #8a5a00;
+  --destructive: #b3261e;
+  --success-soft: #ddf3e6;
+  --warning-soft: #fff1cc;
+  --destructive-soft: #fde2e0;
+  --shadow-float: 0 16px 40px rgb(17 19 24 / 0.16);
+
+  /* Charts: sky, yellow, lavender. */
+  --chart-1: var(--sky);
+  --chart-2: var(--yellow);
+  --chart-3: var(--lavender);
+  --chart-4: var(--primary);
+  --chart-5: var(--border);
+  --radius: 20px;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--foreground);
+  --sidebar-accent-foreground: var(--background);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
   color-scheme: light;
 }
 
 .dark {
-  --brand-cyan-strong: #62cbf2;
-  --brand-purple-strong: #cdaef2;
-  --brand-green-strong: #5bd08a;
-  --brand-blue-strong: #8ab8f5;
-  --brand-gold-strong: #ffd36b;
-  --brand-coral-strong: #ff9b72;
+  --background: #0e1116;
+  --foreground: #f3f5f8;
+  --card: #151920;
+  --popover: #151920;
+  --surface-1: #171b22;
+  --surface-2: #1c212a;
+  --muted-foreground: #9aa3b2;
+  --dim: #6b7280;
+  --border: #262b35;
+  --input: #262b35;
+  --footer: #080a0e;
 
-  --brand-cyan-soft: color-mix(in oklab, var(--brand-cyan) 16%, var(--card));
-  --brand-purple-soft: color-mix(in oklab, var(--brand-purple) 18%, var(--card));
-  --brand-green-soft: color-mix(in oklab, var(--brand-green) 14%, var(--card));
-  --brand-blue-soft: color-mix(in oklab, var(--brand-blue) 16%, var(--card));
-  --brand-gold-soft: color-mix(in oklab, var(--brand-gold) 14%, var(--card));
-  --brand-coral-soft: color-mix(in oklab, var(--brand-coral) 14%, var(--card));
+  --link: #6fa0f0;
+  --ring: #6fa0f0;
 
-  --surface-2: #1e1f24;
-  --on-primary: var(--brand-night);
-  --success: #5bd08a;
-  --warning: #ffc94a;
-  --info: #7fd6f7;
-  /* Depth in dark mode comes from borders and lighter surfaces, not shadows. */
-  --shadow-soft: 0 0 0 1px var(--border);
-  --shadow-lift: 0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent);
-
-  --background: var(--brand-night);
-  --foreground: #f3eee6;
-  --card: #202127;
-  --card-foreground: #f3eee6;
-  --popover: #202127;
-  --popover-foreground: #f3eee6;
-  --primary: var(--brand-cyan);
-  --primary-foreground: var(--brand-night);
-  --secondary: #2a2b33;
-  --secondary-foreground: #f3eee6;
-  --muted: #2a2b33;
-  --muted-foreground: #b5aea4;
-  --accent: var(--brand-cyan-soft);
-  --accent-foreground: #f3eee6;
-  --destructive: #ff8a80;
-  --border: #3a3b44;
-  --input: #77767f;
-  --ring: #62cbf2;
-  --sidebar: #1c1d22;
-  --sidebar-foreground: #f3eee6;
-  --sidebar-primary: var(--brand-cyan);
-  --sidebar-primary-foreground: var(--brand-night);
-  --sidebar-accent: var(--brand-cyan-soft);
-  --sidebar-accent-foreground: #f3eee6;
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --success: #7dd3a0;
+  --warning: #f2c35b;
+  --destructive: #f29c94;
+  --success-soft: #173325;
+  --warning-soft: #3a2f12;
+  --destructive-soft: #3a1a1a;
+  --shadow-float: 0 16px 40px rgb(0 0 0 / 0.5);
   color-scheme: dark;
+}
+
+/* Inside the light accent fills (same colours in both themes) text is always the dark ink:
+   foreground, muted text and links follow the fill, not the page theme. */
+.bg-sky,
+.bg-lavender,
+.bg-yellow {
+  --foreground: var(--on-accent);
+  --muted-foreground: var(--on-accent-muted);
+  --link: var(--on-accent);
+}
+
+/* Printed paper (the certificate): the light palette in every theme. */
+.paper-light {
+  --card: #ffffff;
+  --foreground: #111318;
+  --muted-foreground: #5b6270;
+  --sky: #bfdbff;
+  --link: #2563c9;
+  color-scheme: light;
 }
 
 /* «Гишүүн болох» buttons are hidden for signed-in members before the first paint
@@ -226,7 +216,7 @@ html[data-member-hint] .hide-for-members {
     @apply scroll-smooth font-sans;
     -webkit-tap-highlight-color: transparent;
     /* Anchors (#main, #news-list…) land below the sticky header (64 px, 72 px from xl). */
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 88px;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -236,12 +226,15 @@ html[data-member-hint] .hide-for-members {
   body {
     @apply bg-background text-foreground;
     text-rendering: optimizeLegibility;
+    line-height: 1.625;
   }
   h1,
   h2,
   h3,
   h4 {
-    @apply font-heading tracking-tight text-balance;
+    @apply font-heading text-balance;
+    font-weight: 700;
+    letter-spacing: -0.035em;
     /* Long Mongolian words wrap between words, never mid-word (sizes are fluid instead). */
     overflow-wrap: normal;
     hyphens: manual;
@@ -250,11 +243,7 @@ html[data-member-hint] .hide-for-members {
     text-underline-offset: 0.2em;
   }
   ::selection {
-    background: color-mix(in oklab, var(--brand-sun) 55%, transparent);
-    color: var(--brand-ink);
-  }
-  .dark ::selection {
-    background: color-mix(in oklab, var(--brand-cyan) 45%, transparent);
+    background: var(--sky);
     color: var(--foreground);
   }
   :focus-visible {
@@ -282,6 +271,10 @@ html[data-member-hint] .hide-for-members {
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+  /* Lucide icons: one stroke weight everywhere (1.75). */
+  svg.lucide {
+    stroke-width: 1.8;
   }
 }
 
@@ -317,13 +310,13 @@ html[data-member-hint] .hide-for-members {
 @utility container-page {
   margin-inline: auto;
   width: 100%;
-  max-width: 80rem;
-  padding-inline: 1rem;
-  @media (width >= 40rem) {
-    padding-inline: 1.5rem;
+  max-width: 1240px;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 28px;
   }
   @media (width >= 64rem) {
-    padding-inline: 2rem;
+    padding-inline: 32px;
   }
 }
 
@@ -346,13 +339,12 @@ html[data-member-hint] .hide-for-members {
  */
 :root {
   --dur-1: 150ms;
-  --dur-2: 250ms;
-  --dur-3: 520ms;
+  --dur-2: 180ms;
+  --dur-3: 200ms;
 }
 @keyframes reveal-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
   }
 }
 @keyframes reveal-fade {
@@ -362,12 +354,12 @@ html[data-member-hint] .hide-for-members {
 }
 @keyframes reveal-grow-x {
   from {
-    transform: scaleX(0);
+    opacity: 0;
   }
 }
 @keyframes reveal-draw {
   from {
-    transform: scaleY(0);
+    opacity: 0;
   }
 }
 @layer components {
@@ -381,11 +373,11 @@ html[data-member-hint] .hide-for-members {
     }
     .grow-x[data-play] {
       transform-origin: left;
-      animation: reveal-grow-x 800ms var(--ease-out-soft) backwards;
+      animation: reveal-grow-x var(--dur-3) ease-out backwards;
     }
     .draw-line[data-play] {
       transform-origin: top;
-      animation: reveal-draw 1200ms var(--ease-out-soft) backwards;
+      animation: reveal-draw var(--dur-3) ease-out backwards;
     }
     .reveal-group > :nth-child(2) {
       --reveal-i: 1;
@@ -409,11 +401,11 @@ html[data-member-hint] .hide-for-members {
  */
 @layer components {
   .section-y {
-    padding-block: 3.5rem;
+    padding-block: 4rem;
   }
   @media (width >= 48rem) {
     .section-y {
-      padding-block: 4.5rem;
+      padding-block: 5rem;
     }
   }
   @media (width >= 64rem) {
@@ -441,44 +433,98 @@ html[data-member-hint] .hide-for-members {
   }
 }
 
-/* Only the transform animates (cheap, GPU); the shadow switches without a transition. */
+/* Cards: no lift, scale or glow — on hover the border darkens one step (a 150 ms fade). */
 @utility hover-lift {
-  transition: transform var(--dur-2) var(--ease-out-soft);
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  transition:
+    border-color var(--dur-1) ease-out,
+    box-shadow var(--dur-1) ease-out;
+  @media (hover: hover) {
     &:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-lift);
+      border-color: color-mix(in oklab, var(--border), var(--foreground) 22%);
+      --tw-ring-color: color-mix(in oklab, var(--border), var(--foreground) 22%);
     }
   }
 }
 
-/* Hero entrance: decorative parts only — the headline and intro are never hidden (LCP). */
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+/*
+ * TYPE SCALE (Onest, design v3). Headings 700, tracking −0.035em (hero −0.045em) · hero 76/78
+ * → 48/52 · page H1 60/62 → 40/44 · section H2 52/56 → 36/40 · lead 19/30 · body 16/26 ·
+ * meta 13–14. Numbers and dates use tabular figures.
+ */
+@utility type-hero {
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  @media (width >= 64rem) {
+    font-size: 76px;
+    line-height: 78px;
   }
 }
-@utility animate-rise-in {
-  animation: rise-in 0.8s var(--ease-out-soft) backwards;
+@utility type-h1 {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  @media (width >= 64rem) {
+    font-size: 60px;
+    line-height: 62px;
+  }
+}
+@utility type-h2 {
+  font-size: 36px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  @media (width >= 64rem) {
+    font-size: 52px;
+    line-height: 56px;
+  }
+}
+@utility type-lead {
+  font-size: 19px;
+  line-height: 30px;
 }
 
-/* Hand-drawn ribbon under a highlighted word: draws once on load. */
-@keyframes draw-stroke {
-  from {
-    stroke-dashoffset: 1;
-  }
+/* Photo marquee (home): two rows moving in opposite directions; paused on hover, static and
+   swipeable on touch screens and under reduced motion. */
+@keyframes marquee {
   to {
-    stroke-dashoffset: 0;
+    transform: translateX(-50%);
   }
 }
-@utility animate-draw-stroke {
-  stroke-dasharray: 1;
-  animation: draw-stroke 0.9s var(--ease-out-soft) 0.35s both;
+.marquee-viewport {
+  overflow: hidden;
+}
+.marquee-row {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  animation: marquee 55s linear infinite;
+}
+.marquee-row-reverse {
+  animation-direction: reverse;
+  animation-duration: 65s;
+}
+.marquee:hover .marquee-row {
+  animation-play-state: paused;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .marquee-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .marquee-row {
+    animation: none;
+    padding-inline: 20px;
+  }
+  .marquee-row > li {
+    scroll-snap-align: start;
+  }
+  .marquee-row > li[aria-hidden="true"] {
+    display: none;
+  }
 }
 
 /* ---------- View transitions (React <ViewTransition>, see components/layout/page-transition) */
@@ -486,9 +532,7 @@ html[data-member-hint] .hide-for-members {
   animation: 140ms ease-in both vt-fade-out;
 }
 ::view-transition-new(.page-enter) {
-  animation:
-    220ms ease-out 100ms both vt-fade-in,
-    380ms var(--ease-out-soft) both vt-rise;
+  animation: 200ms ease-out 80ms both vt-fade-in;
 }
 ::view-transition-group(.morph) {
   animation-duration: 420ms;
@@ -516,11 +560,6 @@ html[data-member-hint] .hide-for-members {
 @keyframes vt-fade-in {
   from {
     opacity: 0;
-  }
-}
-@keyframes vt-rise {
-  from {
-    transform: translateY(10px);
   }
 }
 @keyframes vt-via-blur {

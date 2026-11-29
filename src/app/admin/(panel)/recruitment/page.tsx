@@ -66,7 +66,7 @@ export default async function RecruitmentPage() {
                       <Link href={`/admin/recruitment/${p.id}`} className="hover:underline">
                         {p.name}
                       </Link>
-                      <Badge variant={phase === "open" ? "default" : "secondary"}>
+                      <Badge variant={phase === "open" ? "success" : "secondary"}>
                         {phaseLabel[phase]}
                       </Badge>
                     </p>

@@ -1,21 +1,14 @@
 import localFont from "next/font/local";
 
 /*
- * Self-hosted, pre-subset variable fonts (weights 400–800): one small file per family with Latin
- * and Mongolian Cyrillic (incl. Ө/Ү). Google's own split would load up to 7 files (Mongolian
- * letters sit in its "cyrillic-ext" subset). Regenerate with `bun run fonts` (scripts/fonts.ts).
- * Both are SIL OFL 1.1 — licences in src/assets/fonts/.
+ * Onest, self-hosted and pre-subset: one small variable file (weights 400–700) with Latin and
+ * Mongolian Cyrillic (incl. Ө ө Ү ү, checked when the file is made). Google's own split would
+ * load more files (Mongolian letters sit in its "cyrillic-ext" subset). Regenerate with
+ * `bun run fonts` (scripts/fonts.ts). SIL OFL 1.1 — licence in src/assets/fonts/OFL-Onest.txt.
  */
-export const fontDisplay = localFont({
-  src: "../assets/fonts/montserrat.woff2",
-  weight: "400 800",
-  variable: "--font-display",
-  display: "swap",
-});
-
-export const fontBody = localFont({
-  src: "../assets/fonts/nunito-sans.woff2",
-  weight: "400 800",
+export const fontSans = localFont({
+  src: "../assets/fonts/onest.woff2",
+  weight: "400 700",
   variable: "--font-body",
   display: "swap",
 });

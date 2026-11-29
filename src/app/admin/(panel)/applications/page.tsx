@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminEmpty } from "@/components/admin/admin-empty";
 import {
+  ApplicationDecisionButtons,
   ApplicationNotesForm,
   ApplicationStatusSelect,
   ApplyBlockToggle,
@@ -15,6 +16,7 @@ import { ConfirmAction } from "@/components/admin/confirm-action";
 import { FilterBar } from "@/components/admin/filter-bar";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Pager } from "@/components/admin/pager";
+import { EmailText } from "@/components/common/email-text";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getDb } from "@/db";
@@ -136,105 +138,138 @@ export default async function AdminApplicationsPage({
     id: a.id,
     label: a.fullName,
     content: (
-      <details className="group">
-        <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 [&::-webkit-details-marker]:hidden">
-          <span className="font-bold">{a.fullName}</span>
-          <Badge variant="secondary">{a.className}</Badge>
-          <Badge variant="outline">{applicationStatusLabels[a.status]}</Badge>
-          {!a.userId && <span className="text-xs text-muted-foreground">хуучин (бүртгэлгүй)</span>}
-          {a.userId && accountOf.get(a.userId)?.applyBlocked && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-destructive">
-              <Ban className="size-3.5" aria-hidden="true" /> өргөдөл гаргахыг хориглосон
+      <>
+        <details className="group">
+          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 [&::-webkit-details-marker]:hidden">
+            <span
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky text-sm font-bold text-on-accent"
+              aria-hidden="true"
+            >
+              {a.fullName.trim().charAt(0).toLocaleUpperCase("mn")}
             </span>
-          )}
-          {a.memberId && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-green-strong">
-              <UserCheck className="size-3.5" aria-hidden="true" /> гишүүн үүссэн
-            </span>
-          )}
-          <time
-            className="ml-auto text-xs text-muted-foreground"
-            dateTime={a.createdAt.toISOString()}
-          >
-            {when(a.createdAt)}
-          </time>
-        </summary>
-
-        <div className="mt-3 space-y-3 border-t pt-3 text-sm">
-          <p className="flex flex-wrap gap-x-4 gap-y-1">
-            <a href={`tel:${a.phone}`} className="inline-flex items-center gap-1 hover:underline">
-              <Phone className="size-3.5" aria-hidden="true" /> {a.phone}
-            </a>
-            {a.email && (
-              <a
-                href={`mailto:${a.email}`}
-                className="inline-flex items-center gap-1 break-all hover:underline"
-              >
-                <Mail className="size-3.5" aria-hidden="true" /> {a.email}
-              </a>
+            <span className="text-[17px] font-bold">{a.fullName}</span>
+            <Badge variant="secondary">{a.className}</Badge>
+            <Badge
+              variant={
+                a.status === "new"
+                  ? "yellow"
+                  : a.status === "accepted"
+                    ? "success"
+                    : a.status === "rejected"
+                      ? "secondary"
+                      : "sky"
+              }
+            >
+              {applicationStatusLabels[a.status]}
+            </Badge>
+            {!a.userId && (
+              <span className="text-xs text-muted-foreground">хуучин (бүртгэлгүй)</span>
             )}
-            {a.periodId && (
-              <span className="text-muted-foreground">
-                {periodName.get(a.periodId) ?? "Устгагдсан элсэлт"}
+            {a.userId && accountOf.get(a.userId)?.applyBlocked && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-destructive">
+                <Ban className="size-3.5" aria-hidden="true" /> өргөдөл гаргахыг хориглосон
               </span>
             )}
-          </p>
-          <p className="whitespace-pre-line">{a.reason}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {a.helpWith.map((h) => (
-              <Badge key={h} variant="outline">
-                {helpLabel[h] ?? h}
-              </Badge>
-            ))}
-          </div>
-          {Object.keys(a.answers).length > 0 && (
-            <dl className="space-y-1 rounded-xl bg-muted/50 p-3 text-xs">
-              {Object.entries(a.answers).map(([key, value]) => (
-                <div key={key} className="flex flex-wrap gap-x-2">
-                  <dt className="font-semibold">{questionLabel.get(key) ?? key}:</dt>
-                  <dd>{typeof value === "boolean" ? (value ? "Тийм" : "Үгүй") : value || "—"}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            <ApplicationStatusSelect
-              value={a.status}
-              action={setApplicationStatus.bind(null, a.id)}
-            />
             {a.memberId && (
-              <Button asChild size="sm" variant="outline">
-                <Link href={`/admin/members/${a.memberId}`}>Гишүүний бүртгэл</Link>
-              </Button>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-success">
+                <UserCheck className="size-3.5" aria-hidden="true" /> гишүүн үүссэн
+              </span>
             )}
-            {sheetsOn && !a.sheetsSyncedAt && (
-              <RetrySyncButton action={retryApplicationSync.bind(null, a.id)} />
+            <time
+              className="ml-auto text-xs text-muted-foreground"
+              dateTime={a.createdAt.toISOString()}
+            >
+              {when(a.createdAt)}
+            </time>
+          </summary>
+
+          <div className="mt-3 space-y-3 border-t pt-3 text-sm">
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              <a href={`tel:${a.phone}`} className="inline-flex items-center gap-1 hover:underline">
+                <Phone className="size-3.5" aria-hidden="true" /> {a.phone}
+              </a>
+              {a.email && (
+                <a
+                  href={`mailto:${a.email}`}
+                  className="inline-flex min-w-0 items-center gap-1 hover:underline"
+                >
+                  <Mail className="size-3.5" aria-hidden="true" /> <EmailText value={a.email} />
+                </a>
+              )}
+              {a.periodId && (
+                <span className="text-muted-foreground">
+                  {periodName.get(a.periodId) ?? "Устгагдсан элсэлт"}
+                </span>
+              )}
+            </p>
+            <p className="whitespace-pre-line">{a.reason}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {a.helpWith.map((h) => (
+                <Badge key={h} variant="outline">
+                  {helpLabel[h] ?? h}
+                </Badge>
+              ))}
+            </div>
+            {Object.keys(a.answers).length > 0 && (
+              <dl className="space-y-1 rounded-xl bg-muted/50 p-3 text-xs">
+                {Object.entries(a.answers).map(([key, value]) => (
+                  <div key={key} className="flex flex-wrap gap-x-2">
+                    <dt className="font-semibold">{questionLabel.get(key) ?? key}:</dt>
+                    <dd>{typeof value === "boolean" ? (value ? "Тийм" : "Үгүй") : value || "—"}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <ApplicationStatusSelect
+                value={a.status}
+                action={setApplicationStatus.bind(null, a.id)}
+              />
+              {a.memberId && (
+                <Button asChild size="sm" variant="outline">
+                  <Link href={`/admin/members/${a.memberId}`}>Гишүүний бүртгэл</Link>
+                </Button>
+              )}
+              {sheetsOn && !a.sheetsSyncedAt && (
+                <RetrySyncButton action={retryApplicationSync.bind(null, a.id)} />
+              )}
+              {a.userId && (
+                <ApplyBlockToggle
+                  blocked={accountOf.get(a.userId)?.applyBlocked ?? false}
+                  action={setApplyBlocked.bind(null, a.userId)}
+                />
+              )}
+              <ConfirmAction
+                action={deleteApplication.bind(null, a.id)}
+                description="Энэ өргөдлийг (хувийн мэдээллийн хамт) бүрмөсөн устгах уу?"
+              />
+            </div>
+            {a.sheetsError && (
+              <p className="text-xs text-destructive">
+                Google Sheets руу хуулж чадсангүй: {a.sheetsError}
+              </p>
             )}
             {a.userId && (
-              <ApplyBlockToggle
-                blocked={accountOf.get(a.userId)?.applyBlocked ?? false}
-                action={setApplyBlocked.bind(null, a.userId)}
+              <DecisionMessageForm
+                message={a.decisionMessage}
+                action={saveDecisionMessage.bind(null, a.id)}
               />
             )}
-            <ConfirmAction
-              action={deleteApplication.bind(null, a.id)}
-              description="Энэ өргөдлийг (хувийн мэдээллийн хамт) бүрмөсөн устгах уу?"
+            <ApplicationNotesForm notes={a.notes} action={saveApplicationNotes.bind(null, a.id)} />
+          </div>
+        </details>
+        {["new", "reviewing", "interview", "waitlist"].includes(a.status) && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+            <span className="line-clamp-1 min-w-0 flex-1 text-sm text-muted-foreground">
+              {a.reason}
+            </span>
+            <ApplicationDecisionButtons
+              name={a.fullName}
+              action={setApplicationStatus.bind(null, a.id)}
             />
           </div>
-          {a.sheetsError && (
-            <p className="text-xs text-destructive">
-              Google Sheets руу хуулж чадсангүй: {a.sheetsError}
-            </p>
-          )}
-          {a.userId && (
-            <DecisionMessageForm
-              message={a.decisionMessage}
-              action={saveDecisionMessage.bind(null, a.id)}
-            />
-          )}
-          <ApplicationNotesForm notes={a.notes} action={saveApplicationNotes.bind(null, a.id)} />
-        </div>
-      </details>
+        )}
+      </>
     ),
   }));
 
@@ -260,8 +295,8 @@ export default async function AdminApplicationsPage({
                 href={href({ status: t.value, page: "" })}
                 aria-current={filters.status === t.value ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 ring-border hover:bg-muted pointer-coarse:h-11",
-                  filters.status === t.value && "bg-brand-cyan text-brand-ink ring-brand-cyan",
+                  "inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold hover:border-foreground pointer-coarse:h-11",
+                  filters.status === t.value && "border-foreground bg-foreground text-background",
                 )}
               >
                 {t.label} <span className="text-xs">{t.n}</span>

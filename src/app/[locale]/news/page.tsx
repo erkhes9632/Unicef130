@@ -31,9 +31,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/news">):
  */
 export default async function NewsPage({ params }: PageProps<"/[locale]/news">) {
   const locale = await resolveLocale(params);
-  const [t, tp, items, years] = await Promise.all([
+  const [t, tp, tc, ts, items, years] = await Promise.all([
     getTranslations("News"),
     getTranslations("Pagination"),
+    getTranslations("Common"),
+    getTranslations("Search"),
     listAllNews(locale),
     getYearLabels(),
   ]);
@@ -72,6 +74,11 @@ export default async function NewsPage({ params }: PageProps<"/[locale]/news">) 
               clearFilter: t("clearFilter"),
               empty: t("empty"),
               backToList: t("backToList"),
+              search: {
+                action: locale === "en" ? "/en/search" : "/search",
+                label: tc("search"),
+                placeholder: ts("placeholder"),
+              },
               pagination: {
                 label: tp("label"),
                 previous: tp("previous"),

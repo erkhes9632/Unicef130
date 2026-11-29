@@ -34,7 +34,7 @@ export default async function SignOutPage({
   const t = await getTranslations("Auth");
   return (
     <div className="container-page flex flex-1 flex-col items-center justify-center gap-4 py-16">
-      <h1 className="text-3xl font-extrabold">{t("signOut")}</h1>
+      <h1 className="text-3xl font-bold">{t("signOut")}</h1>
       <SignOutRunner home={next} label={t("signingOut")} />
     </div>
   );

@@ -37,7 +37,8 @@ test("«Гишүүн болох» → /join (open round) → «Нэвтэрч ө
 }) => {
   const csp = failOnCsp(page);
   await page.goto("/");
-  await page.locator('header a[href="/join"]:visible').first().click();
+  // Design v3: «Гишүүн болох» is the yellow hero button (and in the phone menu), not the header.
+  await page.locator('main a[href="/join"]:visible').first().click();
   await page.waitForURL("**/join");
   await page.getByRole("link", { name: "Нэвтэрч өргөдөл гаргах" }).click();
   await page.waitForURL(/\/sign-in/);
@@ -47,14 +48,15 @@ test("«Гишүүн болох» → /join (open round) → «Нэвтэрч ө
 
 test("language switch stays on the same page, both ways", async ({ page }) => {
   await page.goto("/news");
+  // The header language button (Languages icon + the language it switches to).
   await page
-    .getByRole("button", { name: /English хэл рүү шилжих|EN/ })
+    .getByRole("button", { name: /English/ })
     .first()
     .click();
   await page.waitForURL("**/en/news");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await page
-    .getByRole("button", { name: /Switch to Монгол|МН/ })
+    .getByRole("button", { name: /Монгол/ })
     .first()
     .click();
   await page.waitForURL((u) => u.pathname === "/news");

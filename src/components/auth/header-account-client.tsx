@@ -13,7 +13,7 @@ const AccountDropdown = dynamic(() => import("./account-dropdown").then((m) => m
   loading: () => (
     <span
       aria-hidden="true"
-      className="ml-1 inline-flex size-11 items-center justify-center rounded-full bg-brand-cyan-soft text-brand-cyan-strong"
+      className="ml-1 inline-flex size-[42px] items-center justify-center rounded-full bg-surface-1 text-link"
     >
       <UserRound className="size-5" />
     </span>
@@ -34,10 +34,10 @@ export function HeaderAccountClient({ labels }: { labels: Labels }) {
   const { signedIn, role } = useHeaderSession();
   if (!signedIn) {
     return (
-      <Button asChild variant="outline" className="ml-1">
+      <Button asChild variant="ink" className="ml-1.5 max-sm:size-10 max-sm:px-0">
         <Link href="/sign-in">
-          <LogIn aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only lg:sr-only 2xl:not-sr-only">{labels.signIn}</span>
+          <LogIn className="sm:hidden" aria-hidden="true" />
+          <span className="sr-only sm:not-sr-only">{labels.signIn}</span>
         </Link>
       </Button>
     );

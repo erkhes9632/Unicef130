@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { SocialIcon } from "@/components/brand/social-icon";
 import { SocialLinks } from "@/components/brand/social-links";
 import { CopyButton } from "@/components/common/copy-button";
+import { EmailText } from "@/components/common/email-text";
 import { PageHero } from "@/components/common/page-hero";
 import { Section } from "@/components/common/section";
 import { Button } from "@/components/ui/button";
@@ -31,25 +32,24 @@ const ways = [
   {
     key: "volunteer",
     icon: HandHeart,
-    tone: "bg-brand-cyan-soft text-brand-cyan-strong",
+    tone: "bg-sky text-on-accent",
     href: "/join",
   },
   {
     key: "donateItems",
     icon: Package,
-    tone: "bg-brand-gold-soft text-brand-gold-strong",
+    tone: "bg-surface-2 text-foreground",
     href: "#contact-us",
   },
   {
     key: "partner",
     icon: Handshake,
-    tone: "bg-brand-purple-soft text-brand-purple-strong",
+    tone: "bg-sky text-on-accent",
     href: "#contact-us",
   },
 ] as const;
 
-const card =
-  "group relative flex gap-4 rounded-3xl bg-card p-6 ring-1 ring-border hover:shadow-lift";
+const card = "group relative flex gap-4 rounded-3xl bg-card p-6 ring-1 ring-border";
 const iconBox = "flex size-14 shrink-0 items-center justify-center rounded-2xl";
 
 export default async function SupportPage({ params }: PageProps<"/[locale]/support">) {
@@ -69,7 +69,7 @@ export default async function SupportPage({ params }: PageProps<"/[locale]/suppo
     <>
       <PageHero
         eyebrow={t("Support.eyebrow")}
-        eyebrowColor="gold"
+        eyebrowColor="orange"
         title={t("Support.title")}
         description={pick(locale, support.intro, support.introEn) || t("Support.description")}
       />
@@ -99,7 +99,7 @@ export default async function SupportPage({ params }: PageProps<"/[locale]/suppo
           {/* "Spread the word" points to the club's social links, so it needs at least one. */}
           {socials.length > 0 && (
             <li className={cn(card, "flex-col sm:flex-row")}>
-              <span className={cn(iconBox, "bg-brand-green-soft text-brand-green-strong")}>
+              <span className={cn(iconBox, "bg-sky text-on-accent")}>
                 <Megaphone className="size-7" aria-hidden="true" />
               </span>
               <div className="space-y-3">
@@ -115,9 +115,9 @@ export default async function SupportPage({ params }: PageProps<"/[locale]/suppo
           )}
         </ul>
 
-        <div className="mt-10 grid gap-6 rounded-3xl bg-brand-gold-soft p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div className="mt-10 grid gap-6 rounded-3xl bg-surface-2 p-6 ring-1 ring-border sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="space-y-2">
-            <h2 className="text-2xl font-extrabold">
+            <h2 className="text-2xl font-bold">
               {pick(locale, support.donate.title, support.donate.titleEn)}
             </h2>
             <p className="text-muted-foreground">
@@ -144,20 +144,22 @@ export default async function SupportPage({ params }: PageProps<"/[locale]/suppo
             aria-labelledby="contact-us-title"
             className="mt-12 scroll-mt-24"
           >
-            <h2 id="contact-us-title" className="text-2xl font-extrabold">
+            <h2 id="contact-us-title" className="text-2xl font-bold">
               {t("Support.contactTitle")}
             </h2>
             <ul className="mt-5 grid gap-4 sm:grid-cols-2">
               {channels.email && (
                 <li className="flex min-w-0 flex-col gap-4 rounded-3xl bg-card p-6 ring-1 ring-border">
-                  <span className={cn(iconBox, "bg-brand-cyan-soft text-brand-cyan-strong")}>
+                  <span className={cn(iconBox, "bg-sky text-on-accent")}>
                     <Mail className="size-7" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-muted-foreground">
                       {t("Support.emailLabel")}
                     </h3>
-                    <p className="mt-1 text-lg font-bold break-all sm:text-xl">{channels.email}</p>
+                    <p className="mt-1 text-lg font-bold sm:text-xl">
+                      <EmailText value={channels.email} />
+                    </p>
                   </div>
                   <div className="mt-auto flex items-center gap-2">
                     <Button asChild size="lg">
@@ -174,13 +176,18 @@ export default async function SupportPage({ params }: PageProps<"/[locale]/suppo
               )}
               {channels.instagram && (
                 <li className="flex min-w-0 flex-col gap-4 rounded-3xl bg-card p-6 ring-1 ring-border">
-                  <span className={cn(iconBox, "bg-brand-coral-soft text-brand-coral-strong")}>
+                  <span
+                    className={cn(
+                      iconBox,
+                      "bg-yellow text-on-accent dark:bg-sky dark:text-on-accent",
+                    )}
+                  >
                     <SocialIcon platform="instagram" className="size-7" />
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-muted-foreground">Instagram</h3>
-                    <p className="mt-1 text-lg font-bold break-all sm:text-xl">
-                      {channels.instagram.handle}
+                    <p className="mt-1 text-lg font-bold sm:text-xl">
+                      <EmailText value={channels.instagram.handle} />
                     </p>
                   </div>
                   <div className="mt-auto">

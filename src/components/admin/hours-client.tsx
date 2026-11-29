@@ -92,7 +92,7 @@ export function HoursBoard({
       <label className="flex min-h-11 items-center gap-2 text-sm font-semibold md:hidden">
         <input
           type="checkbox"
-          className="size-5 accent-[var(--brand-cyan)]"
+          className="size-5 accent-[var(--link)]"
           checked={all}
           onChange={() => setSelected(all ? new Set() : new Set(rows.map((r) => r.id)))}
         />
@@ -106,7 +106,7 @@ export function HoursBoard({
                 <input
                   type="checkbox"
                   aria-label="Бүгдийг сонгох"
-                  className="size-4 accent-[var(--brand-cyan)]"
+                  className="size-4 accent-[var(--link)]"
                   checked={all}
                   onChange={() => setSelected(all ? new Set() : new Set(rows.map((r) => r.id)))}
                 />
@@ -128,7 +128,7 @@ export function HoursBoard({
                   <input
                     type="checkbox"
                     aria-label={`Сонгох: ${r.name}`}
-                    className="size-4 accent-[var(--brand-cyan)]"
+                    className="size-4 accent-[var(--link)]"
                     checked={selected.has(r.id)}
                     onChange={() => toggle(r.id)}
                   />
@@ -148,7 +148,7 @@ export function HoursBoard({
                   </span>
                   {r.total}
                   {r.active && (
-                    <Badge className="ml-2" title={`≥ ${threshold} цаг`}>
+                    <Badge variant="success" className="ml-2" title={`≥ ${threshold} цаг`}>
                       идэвхтэй
                     </Badge>
                   )}

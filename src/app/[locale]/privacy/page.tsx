@@ -35,8 +35,8 @@ function Block({
 }) {
   return (
     <section className="rounded-3xl bg-card p-6 ring-1 ring-border sm:p-8">
-      <h2 className="flex items-center gap-3 text-xl font-extrabold">
-        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-brand-cyan-soft text-brand-cyan-strong">
+      <h2 className="flex items-center gap-3 text-xl font-bold">
+        <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-sky text-on-accent">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         {title}
@@ -48,7 +48,7 @@ function Block({
 
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className="list-disc space-y-2 pl-5 marker:text-brand-cyan-strong">
+    <ul className="list-disc space-y-2 pl-5 marker:text-link">
       {items.map((item) => (
         <li key={item}>{item}</li>
       ))}
@@ -108,7 +108,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
                   mail: (chunks) => (
                     <a
                       href={`mailto:${email}`}
-                      className="font-semibold text-brand-cyan-strong underline-offset-4 hover:underline"
+                      className="font-semibold text-link underline-offset-4 hover:underline"
                     >
                       {chunks}
                     </a>

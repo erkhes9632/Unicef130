@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { fontBody, fontDisplay } from "@/app/fonts";
+import { fontSans } from "@/app/fonts";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { MEMBER_HINT_SCRIPT } from "@/lib/auth/role-hint";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,7 @@ export function RootDocument({ lang, children }: { lang: "mn" | "en"; children: 
     <html
       lang={lang}
       suppressHydrationWarning
-      className={cn(fontDisplay.variable, fontBody.variable, "h-full antialiased")}
+      className={cn(fontSans.variable, "h-full antialiased")}
     >
       {/* App Router root layout: a plain <head> is the documented way (no next/head). */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
@@ -40,7 +40,7 @@ export const rootIcons: Metadata["icons"] = {
 
 export const rootViewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFBF5" },
-    { media: "(prefers-color-scheme: dark)", color: "#17181C" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E1116" },
   ],
 };

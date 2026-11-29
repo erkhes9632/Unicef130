@@ -38,7 +38,7 @@ export default async function EventsPage({ params }: PageProps<"/[locale]/events
     <>
       <PageHero
         eyebrow={t("eyebrow")}
-        eyebrowColor="purple"
+
         title={t("title")}
         description={t("description")}
       />

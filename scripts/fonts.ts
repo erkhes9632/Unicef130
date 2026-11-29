@@ -1,13 +1,13 @@
 /**
- * Downloads the two site fonts as small self-hosted files (one per family), subset by Google
- * Fonts to the characters the site needs: Latin + Latin-1, Russian Cyrillic plus the Mongolian
- * letters Ө ө Ү ү (they live in Google's "cyrillic-ext" subset, which otherwise adds a whole
- * extra file), common punctuation, ₮ and arrows. Weight axis 400–800 (all weights the UI uses).
+ * Downloads the site font (Onest) as one small self-hosted file, subset by Google Fonts to the
+ * characters the site needs: Latin + Latin-1, Russian Cyrillic plus the Mongolian letters
+ * Ө ө Ү ү (they live in Google's "cyrillic-ext" subset, which otherwise adds a whole extra
+ * file), common punctuation, ₮ and arrows. Weight axis 400–700 (all weights the UI uses).
  *
  *   bun run fonts
  *
- * Outputs: src/assets/fonts/montserrat.woff2, src/assets/fonts/nunito-sans.woff2
- * Both fonts are SIL Open Font License 1.1 (see src/assets/fonts/OFL-*.txt). Other characters
+ * Output: src/assets/fonts/onest.woff2 (SIL Open Font License 1.1, src/assets/fonts/OFL-Onest.txt).
+ * The script fails when a Mongolian letter is missing from the file. Other characters
  * (e.g. emoji or other scripts typed in admin content) fall back to the system font.
  */
 import { writeFile } from "node:fs/promises";
@@ -40,10 +40,7 @@ const text = ranges
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
 
-const families = [
-  { css: "Montserrat:wght@400..800", out: "src/assets/fonts/montserrat.woff2" },
-  { css: "Nunito+Sans:wght@400..800", out: "src/assets/fonts/nunito-sans.woff2" },
-];
+const families = [{ css: "Onest:wght@400..700", out: "src/assets/fonts/onest.woff2" }];
 
 for (const f of families) {
   const url = `https://fonts.googleapis.com/css2?family=${f.css}&display=swap&text=${encodeURIComponent(text)}`;

@@ -1,3 +1,5 @@
+import { ClubMark } from "@/components/brand/club-mark";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 const surfaces = {
@@ -29,52 +31,53 @@ export function Section({
   );
 }
 
-const eyebrowColors = {
-  cyan: "text-brand-cyan-strong bg-brand-cyan-soft",
-  purple: "text-brand-purple-strong bg-brand-purple-soft",
-  green: "text-brand-green-strong bg-brand-green-soft",
-  blue: "text-brand-blue-strong bg-brand-blue-soft",
-  gold: "text-brand-gold-strong bg-brand-gold-soft",
-  coral: "text-brand-coral-strong bg-brand-coral-soft",
-} as const;
+export type Tone = "blue" | "purple" | "orange";
 
-export type BrandColor = keyof typeof eyebrowColors;
-
+/** Eyebrow: a soft pill with the club mark and a short sentence-case label. */
 export function Eyebrow({
-  color = "cyan",
   className,
   children,
 }: {
-  color?: BrandColor;
+  /** Kept for callers; v3 eyebrows are neutral pills. */
+  color?: Tone;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-3 py-1 text-xs font-bold tracking-[0.08em] uppercase",
-        eyebrowColors[color],
+        "inline-flex w-fit items-center gap-2 rounded-full bg-surface-1 px-3.5 py-[7px] text-sm leading-5 font-medium",
         className,
       )}
     >
+      <ClubMark />
       {children}
     </span>
   );
 }
 
+/**
+ * Section heading (design v3): a two-tone H2 — line 1 in the text colour, line 2 (`dim`) in the
+ * dim grey — with an optional action on the right.
+ */
 export function SectionHeading({
+  id,
   eyebrow,
-  eyebrowColor,
   title,
+  dim,
   description,
   action,
   align = "left",
   as: Heading = "h2",
   className,
 }: {
+  /** Heading id (for aria-labelledby). */
+  id?: string;
   eyebrow?: string;
-  eyebrowColor?: BrandColor;
+  eyebrowColor?: Tone;
   title: string;
+  /** Second, dim line of the heading. */
+  dim?: string;
   description?: string;
   action?: React.ReactNode;
   align?: "left" | "center";
@@ -84,20 +87,49 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "reveal mb-8 flex flex-col gap-4 sm:mb-10",
+        "reveal mb-8 flex flex-col gap-5",
         align === "center" && "items-center text-center",
         action && align === "left" && "sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
-      <div className={cn("max-w-2xl space-y-3", align === "center" && "mx-auto")}>
-        {eyebrow && <Eyebrow color={eyebrowColor}>{eyebrow}</Eyebrow>}
-        <Heading className="text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] leading-[1.15] font-extrabold">
+      <div className={cn("flex max-w-3xl flex-col gap-4", align === "center" && "mx-auto")}>
+        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        <Heading id={id} className="type-h2">
           {title}
+          {dim && (
+            <>
+              <br />
+              <span className="text-dim">{dim}</span>
+            </>
+          )}
         </Heading>
-        {description && <p className="text-base text-muted-foreground sm:text-lg">{description}</p>}
+        {description && <p className="text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
+  );
+}
+
+/** Tertiary action: a text link with a 4 px / 1 px underline (used for "Бүгдийг харах →"). */
+export function TextLink({
+  href,
+  children,
+  className,
+}: {
+  href: React.ComponentProps<typeof Link>["href"];
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-link underline decoration-1 underline-offset-4 hover:decoration-2",
+        className,
+      )}
+    >
+      {children}
+    </Link>
   );
 }

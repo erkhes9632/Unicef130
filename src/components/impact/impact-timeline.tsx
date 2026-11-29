@@ -18,21 +18,22 @@ export type TimelineItem = {
   sdgs: TimelineSdg[];
 };
 
+/** Direction marks in the category colours; a selected filter is ink (design v3). */
 const directionTone: Record<string, { dot: string; chip: string; active: string }> = {
   activity: {
-    dot: "bg-brand-cyan",
-    chip: "bg-brand-cyan-soft text-brand-cyan-strong",
-    active: "bg-brand-cyan text-brand-ink ring-brand-cyan",
+    dot: "bg-sky",
+    chip: "bg-sky text-on-accent",
+    active: "bg-foreground text-background ring-foreground",
   },
   education: {
-    dot: "bg-brand-purple",
-    chip: "bg-brand-purple-soft text-brand-purple-strong",
-    active: "bg-brand-purple text-white ring-brand-purple",
+    dot: "bg-lavender",
+    chip: "bg-lavender text-on-accent",
+    active: "bg-foreground text-background ring-foreground",
   },
   charity: {
-    dot: "bg-brand-gold",
-    chip: "bg-brand-gold-soft text-brand-gold-strong",
-    active: "bg-brand-gold text-brand-ink ring-brand-gold",
+    dot: "bg-yellow",
+    chip: "bg-yellow text-on-accent",
+    active: "bg-foreground text-background ring-foreground",
   },
 };
 
@@ -75,7 +76,7 @@ export function ImpactTimeline({
                 aria-pressed={active}
                 onClick={() => setFilter(f.key)}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                  "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold ring-1 transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                   !active && "ring-border hover:bg-muted",
                   active &&
                     (f.key
@@ -105,15 +106,15 @@ export function ImpactTimeline({
       <div className="relative">
         <div
           aria-hidden="true"
-          className="absolute top-2 bottom-2 left-[7px] w-0.5 overflow-hidden rounded-full bg-border lg:left-1/2 lg:-translate-x-1/2"
+          className="absolute top-2 bottom-2 left-[7px] w-0.5 overflow-hidden rounded-sm bg-border lg:left-1/2 lg:-translate-x-1/2"
         >
-          <div className="draw-line size-full bg-linear-to-b from-brand-cyan via-brand-purple to-brand-gold" />
+          <div className="draw-line size-full bg-primary" />
         </div>
 
         {groups.map((g) => (
           <section key={g.key} aria-label={g.label} className="relative mb-6 last:mb-0">
             <div className="mb-4 flex pl-8 lg:justify-center lg:pl-0">
-              <h3 className="relative rounded-full bg-background px-4 py-1 text-sm font-bold ring-1 ring-border">
+              <h3 className="relative rounded-sm bg-background px-4 py-1 text-sm font-bold ring-1 ring-border">
                 {g.label}
               </h3>
             </div>
@@ -136,16 +137,14 @@ export function ImpactTimeline({
                       className={cn(
                         "absolute top-6 left-0 size-4 rounded-full ring-4 ring-background",
                         right ? "lg:-left-2" : "lg:right-[-0.5rem] lg:left-auto",
-                        tone?.dot ?? "bg-brand-cyan",
+                        tone?.dot ?? "bg-primary",
                       )}
                     />
-                    <article className="group relative rounded-2xl bg-card p-4 ring-1 ring-border transition-[translate] duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:p-5">
+                    <article className="group relative rounded-lg border hover-lift border-border bg-card p-4 sm:p-5">
                       <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <time dateTime={a.dateTime}>{a.dateLabel}</time>
                         {a.directionLabel && (
-                          <span
-                            className={cn("rounded-full px-2 py-0.5 font-semibold", tone?.chip)}
-                          >
+                          <span className={cn("rounded-sm px-2 py-0.5 font-semibold", tone?.chip)}>
                             {a.directionLabel}
                           </span>
                         )}
@@ -153,7 +152,7 @@ export function ImpactTimeline({
                       <h4 className="mt-1 font-heading font-bold sm:text-lg">
                         <Link
                           href={a.href}
-                          className="after:absolute after:inset-0 hover:text-brand-cyan-strong"
+                          className="after:absolute after:inset-0 hover:text-link"
                         >
                           {a.title}
                         </Link>
@@ -168,11 +167,7 @@ export function ImpactTimeline({
                               <Link
                                 href={{ pathname: "/news", query: { sdg: String(s.n) } }}
                                 title={s.label}
-                                style={{ backgroundColor: s.color }}
-                                className={cn(
-                                  "tap-target inline-flex h-6 items-center rounded-md px-2 text-xs font-extrabold transition-transform hover:scale-105",
-                                  s.light ? "text-white" : "text-black",
-                                )}
+                                className="tap-target inline-flex h-6 items-center rounded-md bg-sky px-2 text-xs font-bold text-on-accent hover:underline"
                               >
                                 SDG {s.n}
                                 <span className="sr-only">: {s.label}</span>

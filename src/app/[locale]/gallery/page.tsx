@@ -36,7 +36,7 @@ export default async function GalleryPage({ params }: PageProps<"/[locale]/galle
     <>
       <PageHero
         eyebrow={t("eyebrow")}
-        eyebrowColor="gold"
+        eyebrowColor="purple"
         title={t("title")}
         description={t("description")}
       />

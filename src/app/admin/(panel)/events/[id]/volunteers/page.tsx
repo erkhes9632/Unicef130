@@ -52,7 +52,7 @@ export default async function EventVolunteersPage({
         }
       />
       {!event.signupEnabled && (
-        <p className="mb-4 rounded-xl bg-brand-gold-soft p-3 text-sm">
+        <p className="mb-4 rounded-xl bg-warning-soft p-3 text-sm">
           Энэ арга хэмжээнд гишүүдийн бүртгэл нээгдээгүй байна (арга хэмжээ засах → «Сайн дурын
           бүртгэл»).
         </p>
@@ -81,7 +81,7 @@ export default async function EventVolunteersPage({
                   {r.className && <span className="text-muted-foreground">· {r.className}</span>}
                 </p>
                 <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <Badge variant={r.status === "attended" ? "default" : "secondary"}>
+                  <Badge variant={r.status === "attended" ? "success" : "secondary"}>
                     {statusLabel[r.status]}
                   </Badge>
                   {r.hours !== null && <span>{r.hours} цаг бүртгэгдсэн</span>}

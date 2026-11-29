@@ -18,7 +18,7 @@ export function RichText({
   return (
     <div
       className={cn(
-        "space-y-5 text-base leading-relaxed sm:text-lg [&_a]:font-semibold [&_a]:text-brand-cyan-strong [&_a]:underline",
+        "space-y-5 text-base leading-relaxed sm:text-lg [&_a]:font-semibold [&_a]:text-link [&_a]:underline",
         className,
       )}
     >
@@ -38,12 +38,12 @@ function renderNode(node: RichTextNode): ReactNode {
     case "heading": {
       const level = Number(node.attrs?.level);
       if (level <= 2)
-        return <h2 className="pt-2 text-2xl font-extrabold">{renderNodes(node.content)}</h2>;
+        return <h2 className="pt-2 text-2xl font-bold">{renderNodes(node.content)}</h2>;
       return <h3 className="pt-1 text-xl font-bold">{renderNodes(node.content)}</h3>;
     }
     case "bulletList":
       return (
-        <ul className="list-disc space-y-1.5 pl-6 marker:text-brand-cyan">
+        <ul className="list-disc space-y-1.5 pl-6 marker:text-primary">
           {renderNodes(node.content)}
         </ul>
       );
@@ -57,7 +57,7 @@ function renderNode(node: RichTextNode): ReactNode {
       return <li className="[&>p]:inline">{renderNodes(node.content)}</li>;
     case "blockquote":
       return (
-        <blockquote className="rounded-r-2xl border-l-4 border-brand-purple bg-brand-purple-soft px-5 py-4 font-semibold italic">
+        <blockquote className="rounded-r-2xl border-l-4 border-primary bg-sky px-5 py-4 font-semibold text-on-accent italic">
           {renderNodes(node.content)}
         </blockquote>
       );

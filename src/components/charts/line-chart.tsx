@@ -105,12 +105,13 @@ export function LineChart({
           </g>
         ))}
         {labels.map((l, i) =>
-          i % every === 0 || i === n - 1 ? (
+          // Regular ticks stay clear of the last label (no overlap); the last one ends at the edge.
+          (i % every === 0 && (n - 1 - i) * (w / Math.max(1, n - 1)) >= 56) || i === n - 1 ? (
             <text
               key={i}
               x={x(i)}
               y={height - 6}
-              textAnchor="middle"
+              textAnchor={i === n - 1 && n > 1 ? "end" : "middle"}
               className="fill-muted-foreground text-[11px]"
             >
               {l}
@@ -163,7 +164,7 @@ export function LineChart({
         className={
           active === null
             ? "sr-only"
-            : "pointer-events-none absolute top-1 max-w-[80%] -translate-x-1/2 rounded-lg bg-foreground px-2.5 py-1.5 text-xs font-semibold text-background shadow-soft"
+            : "pointer-events-none absolute top-1 max-w-[80%] -translate-x-1/2 rounded-lg bg-foreground px-2.5 py-1.5 text-xs font-semibold text-background"
         }
         style={
           active === null ? undefined : { left: Math.min(width - 80, Math.max(80, x(active))) }
@@ -176,7 +177,7 @@ export function LineChart({
           <li key={s.name} className="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="h-1 w-4 rounded-full"
+              className="h-1 w-4 rounded-sm"
               style={{ background: s.color }}
             />
             {s.name}

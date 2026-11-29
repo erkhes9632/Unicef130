@@ -5,7 +5,7 @@
  *   bun run brand:assets
  *
  * Inputs:   public/brand/logo-stacked-light-1200.png, public/brand/favicon-{32,48}.png
- * Outputs:  public/og-default.png (mn) and public/og-default-en.png (1200×630, warm light
+ * Outputs:  public/og-default.png (mn) and public/og-default-en.png (1200×630, white
  *           background, stacked logo + club name), public/favicon.ico (32 + 48 px PNGs inside)
  *
  * Rerun after replacing a logo file in public/brand/, then rebuild/deploy. The club name is set
@@ -19,10 +19,11 @@ const BRAND = "public/brand";
 const W = 1200;
 const H = 630;
 const C = {
-  bg: "#FFFBF5",
-  ink: "#1F2A37",
-  muted: "#59606B",
-  stripe: ["#1cabe2", "#8e4fc6", "#ffc94a", "#f2784b", "#4cb847"],
+  // Design v3 tokens (src/app/globals.css): white page, ink text, one blue line.
+  bg: "#FFFFFF",
+  ink: "#111318",
+  muted: "#5B6270",
+  stripe: [["#2563C9", 1]] as const,
 };
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -76,7 +77,10 @@ async function ogImage(locale: "mn" | "en", file: string) {
   }
   const stripe = Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="12">${C.stripe
-      .map((c, i) => `<rect x="${i * (W / 5)}" width="${W / 5}" height="12" fill="${c}"/>`)
+      .map(([c, share], i) => {
+        const x = C.stripe.slice(0, i).reduce((sum, [, s]) => sum + s * W, 0);
+        return `<rect x="${x}" width="${share * W}" height="12" fill="${c}"/>`;
+      })
       .join("")}</svg>`,
   );
   layers.push({ input: stripe, left: 0, top: H - 12 });

@@ -50,11 +50,11 @@ export function ApplicationsList({
 
   return (
     <div className="space-y-3">
-      <div className="sticky top-14 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-card p-3 ring-1 ring-border">
+      <div className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3 md:top-2">
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input
             type="checkbox"
-            className="size-4 accent-[var(--brand-cyan)]"
+            className="size-4 accent-[var(--link)]"
             checked={all}
             onChange={() => setSelected(all ? new Set() : new Set(visible))}
           />
@@ -66,7 +66,7 @@ export function ApplicationsList({
           <NativeSelect
             name="status"
             aria-label="Шинэ төлөв"
-            className="h-8 w-auto pointer-coarse:h-11"
+            className="h-10 w-auto rounded-full pointer-coarse:h-11"
             defaultValue=""
           >
             <option value="" disabled>
@@ -87,11 +87,11 @@ export function ApplicationsList({
         {items.map((item) => (
           <li
             key={item.id}
-            className="flex gap-3 rounded-2xl bg-card p-3 ring-1 ring-border sm:p-4"
+            className="flex gap-3 rounded-lg border border-border bg-card p-4 sm:p-5"
           >
             <input
               type="checkbox"
-              className="mt-1.5 size-4 shrink-0 accent-[var(--brand-cyan)]"
+              className="mt-1.5 size-4 shrink-0 accent-[var(--link)]"
               aria-label={`Сонгох: ${item.label}`}
               checked={selected.has(item.id)}
               onChange={() => toggle(item.id)}

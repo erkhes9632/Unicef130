@@ -18,10 +18,10 @@ export function AdminForbidden({
       className="container-page flex flex-1 flex-col items-center justify-center py-16 text-center"
     >
       <div className="max-w-lg space-y-5">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-gold-soft text-brand-gold-strong">
+        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-warning-soft text-warning">
           <ShieldAlert className="size-7" aria-hidden="true" />
         </span>
-        <h1 className="text-3xl font-extrabold">Танд админ эрх байхгүй</h1>
+        <h1 className="text-3xl font-bold">Танд админ эрх байхгүй</h1>
         <p className="text-muted-foreground">
           Та <strong className="text-foreground">{user.email || "энэ бүртгэлээр"}</strong> хаягаар
           нэвтэрсэн байна. Админ хэсэг зөвхөн клубын админуудад нээлттэй.

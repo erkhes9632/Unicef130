@@ -44,7 +44,7 @@ export function ChartCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 id={`${id}-t`} className="font-heading text-lg font-extrabold">
+          <h3 id={`${id}-t`} className="font-heading text-lg font-bold">
             {title}
             {unit && (
               <span className="ml-1.5 text-sm font-semibold text-muted-foreground">({unit})</span>

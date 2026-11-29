@@ -78,7 +78,7 @@ export function ThemeChoice() {
             onClick={() => setMode(m)}
             className={cn(
               "flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-muted-foreground transition-colors",
-              mode === m && "bg-card text-foreground shadow-soft",
+              mode === m && "bg-card text-foreground",
             )}
           >
             <Icon className="size-4" aria-hidden="true" />

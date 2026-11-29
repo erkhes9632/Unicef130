@@ -123,12 +123,12 @@ export default async function AdminEventsPage({ searchParams }: PageProps<"/admi
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/admin/events/${r.id}`}
-                    className="line-clamp-1 font-semibold hover:text-brand-cyan-strong pointer-coarse:py-2.5"
+                    className="line-clamp-1 font-semibold hover:text-link pointer-coarse:py-2.5"
                   >
                     {r.title}
                   </Link>
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <Badge variant={r.published ? "default" : "secondary"}>
+                    <Badge variant={r.published ? "success" : "warning"}>
                       {r.published ? "Нийтлэгдсэн" : "Ноорог"}
                     </Badge>
                     {r.startsAt.getTime() < now && <Badge variant="outline">Өнгөрсөн</Badge>}

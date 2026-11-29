@@ -39,9 +39,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/mn", destination: "/", permanent: true },
       { source: "/mn/:path*", destination: "/:path*", permanent: true },
-      // "Системийн төлөв" and "Статистик" are part of the dashboard now.
+      // "Системийн төлөв" is part of the dashboard; "Статистик" lives on /admin/statistics.
       { source: "/admin/system", destination: "/admin", permanent: true },
-      { source: "/admin/stats", destination: "/admin", permanent: true },
+      { source: "/admin/stats", destination: "/admin/statistics", permanent: true },
       // Messages from the old contact form are no longer shown (the table is kept for now).
       { source: "/admin/messages", destination: "/admin", permanent: true },
       // The audit log is still written (security record) but no longer shown in the admin.

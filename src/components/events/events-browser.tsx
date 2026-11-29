@@ -36,9 +36,9 @@ type Labels = {
 
 const tabClass = (active: boolean) =>
   cn(
-    "inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition-colors",
+    "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-4 text-sm font-semibold transition-colors",
     active
-      ? "bg-card text-foreground shadow-soft ring-1 ring-border"
+      ? "bg-card text-foreground ring-1 ring-border"
       : "text-muted-foreground hover:text-foreground",
   );
 
@@ -166,7 +166,7 @@ export function EventsBrowser({
           </Button>
         </EmptyState>
         <div>
-          <h2 className="mb-5 text-2xl font-extrabold">{labels.pastTitle}</h2>
+          <h2 className="mb-5 text-2xl font-bold">{labels.pastTitle}</h2>
           <YearGroups items={past.slice(0, 6)} labels={labels.years} render={cardGrid} as="h3" />
           {past.length > 6 && (
             <Button asChild variant="outline" className="mt-6">
@@ -185,7 +185,7 @@ export function EventsBrowser({
   return (
     <>
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex w-fit rounded-full bg-muted p-1">
+        <div className="inline-flex w-fit rounded-lg bg-muted p-1">
           <a
             href="?"
             onClick={set({ view: undefined, month: undefined })}
@@ -204,7 +204,7 @@ export function EventsBrowser({
           </a>
         </div>
         {view === "list" && (
-          <div className="inline-flex w-fit rounded-full bg-muted p-1">
+          <div className="inline-flex w-fit rounded-lg bg-muted p-1">
             <a
               href="?"
               onClick={set({ tab: undefined })}
@@ -229,12 +229,6 @@ export function EventsBrowser({
           years={years}
           active={year}
           labels={labels.years}
-          href={(y) => {
-            const p = new URLSearchParams(query);
-            if (y) p.set("year", y);
-            else p.delete("year");
-            return p.size ? `?${p}` : "?";
-          }}
           onPick={(y) => set({ year: y || undefined })}
         />
       )}

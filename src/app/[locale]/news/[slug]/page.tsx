@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ViewTransition } from "react";
-import { CoverImage, categoryTone, coverIconFor } from "@/components/common/cover-image";
+import { CoverImage } from "@/components/common/cover-image";
 import { RichText } from "@/components/common/rich-text";
 import { Section, SectionHeading } from "@/components/common/section";
 import { UntranslatedBadge } from "@/components/common/untranslated-badge";
@@ -99,7 +99,7 @@ export default async function NewsDetailPage({ params }: PageProps<"/[locale]/ne
             </Link>
           </Button>
           <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <Badge className="rounded-full bg-brand-cyan-soft text-foreground">
+            <Badge className="rounded-sm bg-sky text-on-accent">
               {t(`categories.${item.category}`)}
             </Badge>
             <span className="inline-flex items-center gap-1.5">
@@ -112,7 +112,7 @@ export default async function NewsDetailPage({ params }: PageProps<"/[locale]/ne
           {item.untranslated && <UntranslatedBadge className="mb-3" />}
           <h1
             lang={item.untranslated ? "mn" : undefined}
-            className="text-[clamp(2rem,1.4rem+2.6vw,3.2rem)] leading-[1.12] font-extrabold"
+            className="text-[clamp(2rem,1.4rem+2.6vw,3.2rem)] leading-[1.12] font-bold"
           >
             {item.title}
           </h1>
@@ -125,12 +125,7 @@ export default async function NewsDetailPage({ params }: PageProps<"/[locale]/ne
             <div className="@container aspect-[16/9] overflow-hidden rounded-3xl">
               <CoverImage
                 src={item.coverUrl}
-                date={item.publishedAt}
-                locale={locale}
                 alt={item.title}
-                tone={categoryTone[item.category]}
-                icon={coverIconFor(item.category)}
-                sdgs={item.sdgs}
                 priority
                 sizes="(min-width: 1024px) 1024px, 100vw"
               />
@@ -147,7 +142,7 @@ export default async function NewsDetailPage({ params }: PageProps<"/[locale]/ne
           </div>
           {album && albumImages.length > 0 && (
             <section aria-labelledby="post-album" className="space-y-3">
-              <h2 id="post-album" className="text-xl font-extrabold">
+              <h2 id="post-album" className="text-xl font-bold">
                 <Link
                   href={`/gallery/${album.slug}`}
                   className="inline-flex min-h-11 items-center hover:underline"
@@ -161,9 +156,7 @@ export default async function NewsDetailPage({ params }: PageProps<"/[locale]/ne
           {event && <ActivityFacts facts={event.facts} />}
           {item.sdgs.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
-                {ta("sdgTitle")}
-              </h2>
+              <h2 className="text-sm font-bold text-muted-foreground">{ta("sdgTitle")}</h2>
               <SdgBadges sdgs={item.sdgs} />
             </div>
           )}
@@ -180,7 +173,7 @@ export default async function NewsDetailPage({ params }: PageProps<"/[locale]/ne
             <div className="mt-10 flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold">{t("tags")}:</span>
               {item.tags.map((tag) => (
-                <Badge key={tag} variant="outline" className="rounded-full">
+                <Badge key={tag} variant="outline" className="rounded-sm">
                   #{tag}
                 </Badge>
               ))}
@@ -194,27 +187,23 @@ export default async function NewsDetailPage({ params }: PageProps<"/[locale]/ne
               {adjacent.newer && (
                 <Link
                   href={`/news/${adjacent.newer.slug}`}
-                  className="group flex hover-lift flex-col gap-1 rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border"
+                  className="group flex flex-col gap-1 rounded-2xl hover-lift bg-card p-4 ring-1 ring-border"
                 >
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                     <ArrowLeft className="size-3.5" aria-hidden="true" /> {t("newer")}
                   </span>
-                  <span className="font-bold group-hover:text-brand-cyan-strong">
-                    {adjacent.newer.title}
-                  </span>
+                  <span className="font-bold group-hover:text-link">{adjacent.newer.title}</span>
                 </Link>
               )}
               {adjacent.older && (
                 <Link
                   href={`/news/${adjacent.older.slug}`}
-                  className="group flex hover-lift flex-col items-end gap-1 rounded-2xl bg-card p-4 text-right shadow-soft ring-1 ring-border sm:col-start-2"
+                  className="group flex flex-col items-end gap-1 rounded-2xl hover-lift bg-card p-4 text-right ring-1 ring-border sm:col-start-2"
                 >
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
                     {t("older")} <ArrowRight className="size-3.5" aria-hidden="true" />
                   </span>
-                  <span className="font-bold group-hover:text-brand-cyan-strong">
-                    {adjacent.older.title}
-                  </span>
+                  <span className="font-bold group-hover:text-link">{adjacent.older.title}</span>
                 </Link>
               )}
             </nav>

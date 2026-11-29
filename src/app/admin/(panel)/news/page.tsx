@@ -16,6 +16,7 @@ import { PAGE_SIZE } from "@/lib/admin/list-limits";
 import { pageOffset, pageParam, searchParam, wordPrefix } from "@/lib/admin/list-query";
 import { yearFilterField, yearParam } from "@/lib/admin/year-filter";
 import { requireAdmin } from "@/lib/auth/session";
+import { categoryHue } from "@/lib/category-colors";
 import { getCurrentSchoolYear } from "@/lib/data/settings";
 import { formatDate } from "@/lib/dates/format";
 import { displayYear, schoolYearOf, schoolYearRange } from "@/lib/school-year";
@@ -109,15 +110,17 @@ export default async function AdminNewsPage({ searchParams }: PageProps<"/admin/
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/admin/news/${r.id}`}
-                    className="line-clamp-1 font-semibold hover:text-brand-cyan-strong pointer-coarse:py-2.5"
+                    className="line-clamp-1 font-semibold hover:text-link pointer-coarse:py-2.5"
                   >
                     {r.title}
                   </Link>
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <Badge variant={r.status === "published" ? "default" : "secondary"}>
+                    <Badge variant={r.status === "published" ? "success" : "warning"}>
                       {r.status === "published" ? "Нийтлэгдсэн" : "Ноорог"}
                     </Badge>
-                    <span>{categoryLabel[r.category] ?? r.category}</span>
+                    <Badge variant={categoryHue(r.category)}>
+                      {categoryLabel[r.category] ?? r.category}
+                    </Badge>
                     {r.publishedAt && <span>{formatDate("mn", r.publishedAt, "long")}</span>}
                     <span>· {displayYear(schoolYearOf(r.publishedAt ?? r.createdAt))}</span>
                   </p>

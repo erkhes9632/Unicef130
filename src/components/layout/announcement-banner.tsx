@@ -37,7 +37,7 @@ export async function AnnouncementBanner() {
       </>
     );
     return (
-      <aside aria-label={t("label")} className="bg-brand-gold text-brand-ink print:hidden">
+      <aside aria-label={t("label")} className="bg-sky text-on-accent print:hidden">
         {external ? (
           <a
             href={external}
@@ -60,7 +60,7 @@ export async function AnnouncementBanner() {
   if (state.phase !== "open") return null;
   const tc = await getTranslations("Countdown");
   return (
-    <aside aria-label={t("label")} className="bg-brand-cyan text-brand-ink print:hidden">
+    <aside aria-label={t("label")} className="bg-sky text-on-accent print:hidden">
       {/* The 44 px link sets the strip's height (no negative margins over the wrapped text). */}
       <p className={base.replace("py-2", "py-0")}>
         <Megaphone className="size-4 shrink-0" aria-hidden="true" />

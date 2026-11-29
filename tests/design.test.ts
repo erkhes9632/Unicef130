@@ -24,12 +24,8 @@ const WHITE_BLACK = /\b(?:bg|text|border|ring|from|to|via)-(?:white|black)\b/;
 /** Places where literal white/black is the point, with the reason. */
 const WHITE_BLACK_ALLOWED: Record<string, string> = {
   "src/app/[locale]/about/page.tsx": "school logo tile: the uploaded logo has a white background",
-  "src/components/common/partner-chip.tsx": "partner logo tile",
-  "src/components/common/cover-image.tsx": "text on official SDG colours",
-  "src/components/impact/sdg-badges.tsx": "text on official SDG colours",
+  "src/app/[locale]/page.tsx": "partner logo tile",
   "src/components/impact/sdg-explorer.tsx": "text on official SDG colours",
-  "src/components/impact/impact-timeline.tsx": "text on official SDG colours",
-  "src/components/events/month-calendar.tsx": "text on a saturated event dot",
   "src/components/gallery/gallery-grid.tsx": "photo lightbox scrim and controls over photos",
   "src/components/ui/dialog.tsx": "modal scrim",
   "src/components/ui/sheet.tsx": "drawer scrim",
@@ -54,6 +50,43 @@ describe("colour tokens only", () => {
     expect(bad).toEqual([]);
   });
 
+  test("one palette: no multi-colour tokens, gradients or coloured shadows", () => {
+    const OLD =
+      /brand-(?:cyan|purple|green|blue|gold|sun|coral|ink|night|paper)|\bon-primary\b|\btext-info\b|bg-linear-|bg-radial-|bg-gradient-|\b(?:from|via|to)-(?:brand|primary|link|terracotta|surface)/;
+    const bad = FILES.filter((f) => OLD.test(readFileSync(f, "utf8")));
+    expect(bad).toEqual([]);
+    const css = readFileSync("src/app/globals.css", "utf8");
+    // Design v3: flat colour only, no gradients at all.
+    const gradients = css.match(/(?:linear|radial|conic)-gradient\([^;]*/g) ?? [];
+    expect(gradients).toEqual([]);
+    // Shadows are neutral only (ink in light, black in dark) and only for floating layers.
+    const shadows = [...css.matchAll(/--shadow-[a-z]+:[^;]*;/g)].map((m) => m[0]);
+    expect(shadows.every((s) => !/rgb\((?!17 19 24 |0 0 0 )/.test(s))).toBe(true);
+  });
+
+  test("design v3 type: no all-caps, no wide tracking, no tilted photos, weight ≤ 700", () => {
+    // v3 shapes are pills and rounded cards (README → Design system); type rules stay.
+    const bad = FILES.flatMap((f) => {
+      const text = readFileSync(f, "utf8");
+      return [
+        ...(/\buppercase\b|\btracking-wide/.test(text) ? [`${f}: uppercase/tracking`] : []),
+        // Tilted photos (chevrons may still turn: only image/figure lines are checked).
+        ...text
+          .split("\n")
+          .filter((l) => /<img|<figure|CoverImage/.test(l) && /\b-?rotate-\d/.test(l))
+          .map(() => `${f}: tilted photo`),
+        ...(/\bfont-(?:extrabold|black)\b/.test(text) ? [`${f}: heading weight > 700`] : []),
+        // The v2 colour names are gone (sky / lavender / yellow / on-accent instead).
+        ...(/(?:bg|text|ring|border|fill)-(?:blue|purple|orange)(?:-soft|-text)?\b|primary-soft|\bbg-brand\b/.test(
+          text,
+        )
+          ? [`${f}: v2 colour name`]
+          : []),
+      ];
+    });
+    expect(bad).toEqual([]);
+  });
+
   test("no hex colours in class names (tokens live in globals.css)", () => {
     const bad = FILES.filter((f) =>
       /className=[^>]*#[0-9a-fA-F]{3,8}\b/.test(readFileSync(f, "utf8")),
@@ -68,28 +101,46 @@ describe("colour tokens only", () => {
     const names = (b: string) => new Set([...b.matchAll(/--([a-z0-9-]+):/g)].map((m) => m[1]));
     const light = names(block(":root"));
     const dark = names(block(".dark"));
+    // Raw values in both themes (derived tokens such as --sidebar point at these via var()).
     for (const token of [
       "background",
       "foreground",
       "card",
-      "muted",
-      "muted-foreground",
-      "border",
-      "input",
-      "ring",
-      "primary",
-      "primary-foreground",
+      "surface-1",
       "surface-2",
-      "on-primary",
+      "border",
+      "muted-foreground",
+      "dim",
+      "footer",
+      "link",
+      "ring",
       "success",
       "warning",
-      "info",
       "destructive",
-      "shadow-soft",
+      "success-soft",
+      "warning-soft",
+      "destructive-soft",
+      "shadow-float",
     ]) {
       expect(light.has(token), `light --${token}`).toBe(true);
       expect(dark.has(token), `dark --${token}`).toBe(true);
     }
+    // Shared by both themes (same value): defined once in :root.
+    for (const token of [
+      "primary",
+      "primary-foreground",
+      "sky",
+      "lavender",
+      "yellow",
+      "on-accent",
+      "mark-1",
+      "mark-2",
+      "mark-3",
+      "sidebar",
+      "footer-foreground",
+      "footer-muted",
+    ])
+      expect(light.has(token), `--${token}`).toBe(true);
   });
 });
 

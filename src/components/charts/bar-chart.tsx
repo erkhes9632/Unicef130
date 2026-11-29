@@ -43,7 +43,7 @@ export function BarChart({
                 aria-hidden="true"
                 width="100%"
                 height="10"
-                className="block overflow-hidden rounded-full"
+                className="block overflow-hidden rounded-sm"
               >
                 <rect width="100%" height="10" className="fill-muted" />
                 {
@@ -104,7 +104,7 @@ export function StackedBar({
         aria-label={`${label}: ${parts.map((p) => `${p.name} ${((p.value / total) * 100).toFixed(1)}%`).join(", ")}`}
         width="100%"
         height="16"
-        className="block overflow-hidden rounded-full"
+        className="block overflow-hidden rounded-sm"
       >
         {parts.map((p, i) => (
           <rect

@@ -43,7 +43,7 @@ export default async function CertificatePage({
   if (!page.member || hours <= 0) {
     return (
       <div className="container-page py-16 text-center">
-        <h1 className="mb-3 text-3xl font-extrabold">{t("heading")}</h1>
+        <h1 className="mb-3 text-3xl font-bold">{t("heading")}</h1>
         <p className="text-muted-foreground">{t("nothing")}</p>
         <Link href="/me" className="mt-4 inline-flex min-h-11 items-center font-semibold underline">
           {t("back")}
@@ -63,7 +63,7 @@ export default async function CertificatePage({
                 key={y.schoolYear}
                 href={{ pathname: "/me/certificate", query: { year: y.schoolYear } }}
                 aria-current={y.schoolYear === year ? "page" : undefined}
-                className="rounded-full px-3 py-1 ring-1 ring-border aria-[current=page]:bg-brand-cyan-soft"
+                className="rounded-lg px-3 py-1 ring-1 ring-border aria-[current=page]:bg-sky aria-[current=page]:text-on-accent"
               >
                 {y.schoolYear}
               </Link>
@@ -75,7 +75,7 @@ export default async function CertificatePage({
         </Link>
       </div>
 
-      <article className="flex aspect-[1.414] w-full max-w-4xl flex-col items-center justify-between rounded-3xl border-8 border-double border-brand-cyan bg-white p-8 text-center text-slate-900 shadow-sm sm:p-12 print:max-w-none print:rounded-none print:shadow-none">
+      <article className="paper-light flex aspect-[1.414] w-full max-w-4xl flex-col items-center justify-between rounded-2xl border-8 border-double border-sky bg-card p-8 text-center text-foreground sm:p-12 print:max-w-none print:rounded-none print:shadow-none">
         {/* White paper in every theme and in print: always the light file. */}
         <BrandLogo
           variant="stacked"
@@ -85,19 +85,19 @@ export default async function CertificatePage({
           tone="light"
         />
         <div className="space-y-4">
-          <p className="text-sm font-bold tracking-[0.3em] text-sky-700 uppercase">{names.name}</p>
-          <h1 className="font-heading text-3xl font-extrabold sm:text-5xl">{t("heading")}</h1>
+          <p className="text-sm font-bold text-on-accent">{names.name}</p>
+          <h1 className="font-heading text-3xl font-bold sm:text-5xl">{t("heading")}</h1>
           <p className="text-lg">{t("awardedTo")}</p>
-          <p className="font-heading text-3xl font-extrabold sm:text-4xl">{page.member.name}</p>
+          <p className="font-heading text-3xl font-bold sm:text-4xl">{page.member.name}</p>
           <p className="mx-auto max-w-2xl text-lg leading-relaxed">
             {t("body", { year, hours: formatNumber(hours) })}
           </p>
         </div>
         <div className="grid w-full grid-cols-2 gap-10 pt-6 text-sm">
-          <div className="border-t border-slate-400 pt-2">{t("signLeader")}</div>
-          <div className="border-t border-slate-400 pt-2">{t("signAdvisor")}</div>
+          <div className="border-t border-muted-foreground pt-2">{t("signLeader")}</div>
+          <div className="border-t border-muted-foreground pt-2">{t("signAdvisor")}</div>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           {t("issued", { date: formatDate(locale, new Date(), "long") })}
         </p>
       </article>

@@ -33,7 +33,7 @@ export default async function NewsPreviewPage({ params }: PageProps<"/admin/news
             <ArrowLeft /> Засах руу буцах
           </Link>
         </Button>
-        <Badge variant={row.status === "published" && !scheduled ? "default" : "secondary"}>
+        <Badge variant={row.status === "published" && !scheduled ? "success" : "warning"}>
           {row.status === "draft" ? "Ноорог" : scheduled ? "Товлосон" : "Нийтлэгдсэн"}
         </Badge>
         <span className="text-sm text-muted-foreground">
@@ -44,7 +44,7 @@ export default async function NewsPreviewPage({ params }: PageProps<"/admin/news
         <p className="text-sm text-muted-foreground">
           {formatDate("mn", row.publishedAt ?? row.updatedAt, "long")}
         </p>
-        <h1 className="font-heading text-3xl font-extrabold sm:text-4xl">{row.title}</h1>
+        <h1 className="font-heading text-3xl font-bold sm:text-4xl">{row.title}</h1>
         {row.excerpt && <p className="text-lg text-muted-foreground">{row.excerpt}</p>}
         {row.coverUrl && (
           <img

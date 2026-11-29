@@ -164,8 +164,8 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
                 href={y === current ? "/admin/members" : `/admin/members?year=${y}`}
                 aria-current={y === year ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-card px-4 text-sm font-semibold ring-1 ring-border hover:bg-muted",
-                  y === year && "bg-brand-cyan text-brand-ink ring-brand-cyan hover:bg-brand-cyan",
+                  "inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-card px-4 text-sm font-semibold ring-1 ring-border hover:bg-muted",
+                  y === year && "bg-primary text-primary-foreground ring-primary hover:bg-primary",
                 )}
               >
                 {displayYear(y)}
@@ -178,7 +178,7 @@ export default async function AdminMembersPage({ searchParams }: PageProps<"/adm
       </nav>
 
       {past && (
-        <p className="mb-4 flex items-start gap-2 rounded-xl bg-brand-gold-soft p-3 text-sm">
+        <p className="mb-4 flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm">
           <History className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>
             <strong>Өмнөх жилийн мэдээлэл</strong> ({displayYear(year)}). Засах боломжтой — сайт

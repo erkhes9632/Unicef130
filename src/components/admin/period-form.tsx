@@ -245,7 +245,7 @@ export function PeriodForm({
                 <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold">
                   <input
                     type="checkbox"
-                    className="size-4 accent-[var(--brand-cyan)]"
+                    className="size-4 accent-[var(--link)]"
                     checked={q.required}
                     onChange={(ev) => update({ required: ev.target.checked })}
                   />
@@ -314,7 +314,7 @@ export function PeriodForm({
               type="checkbox"
               name="showBanner"
               defaultChecked={initial?.showBanner ?? true}
-              className="mt-0.5 size-4 accent-[var(--brand-cyan)]"
+              className="mt-0.5 size-4 accent-[var(--link)]"
             />
             Нээлттэй үед сайтын дээд талд «Элсэлт нээлттэй» зар харуулах
           </label>

@@ -16,7 +16,15 @@ const MobileNavDrawer = dynamic(loadDrawer, { ssr: false });
  * fetched on first use — warmed up when a finger or pointer reaches the button — and closes
  * on every route change.
  */
-export function MobileNav({ labels, showFaq }: { labels: CtaLabels; showFaq: boolean }) {
+export function MobileNav({
+  labels,
+  showFaq,
+  joinOpen,
+}: {
+  labels: CtaLabels;
+  showFaq: boolean;
+  joinOpen: boolean;
+}) {
   const t = useTranslations("Nav");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -34,7 +42,7 @@ export function MobileNav({ labels, showFaq }: { labels: CtaLabels; showFaq: boo
         ref={button}
         variant="ghost"
         size="icon"
-        className="xl:hidden"
+        className="lg:hidden"
         aria-label={t("openMenu")}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -54,6 +62,7 @@ export function MobileNav({ labels, showFaq }: { labels: CtaLabels; showFaq: boo
           returnFocus={() => button.current?.focus()}
           labels={labels}
           showFaq={showFaq}
+          joinOpen={joinOpen}
         />
       )}
     </>

@@ -29,7 +29,7 @@ const COLORS = [
   "var(--chart-3)",
   "var(--chart-5)",
   "var(--chart-4)",
-  "var(--brand-coral)",
+  "var(--dim)",
 ];
 const fmt = (n: number) => formatNumber(Math.round(n));
 const fmt1 = (n: number) => n.toFixed(1);
@@ -75,12 +75,7 @@ function Change({ cur, prev }: { cur: number; prev: number }) {
     return <span className="text-xs text-muted-foreground">өмнөхтэй харьцуулах мэдээлэл алга</span>;
   const up = pct >= 0;
   return (
-    <span
-      className={cn(
-        "text-xs font-semibold",
-        up ? "text-brand-green-strong" : "text-brand-coral-strong",
-      )}
-    >
+    <span className={cn("text-xs font-semibold", up ? "text-success" : "text-destructive")}>
       <span aria-hidden="true">{up ? "▲" : "▼"}</span> {Math.abs(pct).toFixed(1)}%{" "}
       <span className="font-normal text-muted-foreground">
         {up ? "өссөн" : "буурсан"} (өмнөх ижил хугацаанаас)
@@ -112,7 +107,7 @@ function Kpi({
         // Web Analytics not set up yet: one calm word, the notice below says the rest.
         <p className="py-2 text-sm font-semibold text-muted-foreground">Холбогдоогүй</p>
       ) : (
-        <p className="font-heading text-3xl font-extrabold tabular-nums">{value}</p>
+        <p className="font-heading text-3xl font-bold tabular-nums">{value}</p>
       )}
       {cur !== undefined && prev !== undefined && <Change cur={cur} prev={prev} />}
       {trend && <Sparkline values={trend} className="mt-1 h-7 w-full" />}
@@ -134,9 +129,9 @@ function SpeedBadge({ v }: { v: Vital }) {
   const level = v.value <= v.good ? "fast" : v.value <= v.poor ? "ok" : "slow";
   const text = { fast: "Хурдан", ok: "Дунд", slow: "Удаан" }[level];
   const tone = {
-    fast: "bg-brand-green-soft text-brand-green-strong",
-    ok: "bg-brand-gold-soft text-brand-gold-strong",
-    slow: "bg-brand-coral-soft text-brand-coral-strong",
+    fast: "bg-success-soft text-success",
+    ok: "bg-warning-soft text-warning",
+    slow: "bg-destructive-soft text-destructive",
   }[level];
   return (
     <li className="flex items-center justify-between gap-3 rounded-2xl bg-muted/40 p-4">
@@ -144,7 +139,7 @@ function SpeedBadge({ v }: { v: Vital }) {
         <p className="font-semibold">{v.name}</p>
         <p className="text-xs text-muted-foreground">{v.hint}</p>
       </div>
-      <p className={cn("shrink-0 rounded-full px-3 py-1 text-sm font-bold", tone)}>
+      <p className={cn("shrink-0 rounded-sm px-3 py-1 text-sm font-bold", tone)}>
         {text}
         {v.show(v.value) && <span className="ml-1 font-normal">· {v.show(v.value)}</span>}
       </p>
@@ -264,9 +259,9 @@ export function StatsDashboard() {
       {failed && (
         <p
           role="status"
-          className="flex items-center gap-2 rounded-2xl bg-brand-coral-soft p-4 font-semibold"
+          className="flex items-center gap-2 rounded-2xl bg-destructive-soft p-4 font-semibold"
         >
-          <CircleAlert className="size-5 text-brand-coral-strong" aria-hidden="true" />
+          <CircleAlert className="size-5 text-destructive" aria-hidden="true" />
           Статистикийг ачаалж чадсангүй. Хуудсыг дахин ачаалаад үзээрэй.
         </p>
       )}
@@ -549,7 +544,7 @@ export function StatsDashboard() {
       )}
 
       {/* 8. Club numbers: two rows of equal cards (no holes on wide screens) */}
-      <h2 className="pt-2 font-heading text-2xl font-extrabold">Клубын тоонууд</h2>
+      <h2 className="pt-2 font-heading text-2xl font-bold">Клубын тоонууд</h2>
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartCard
           title="Сайтын бүртгэлийн өсөлт"
@@ -682,7 +677,7 @@ export function StatsDashboard() {
                   ["Зураг", c.content.photos],
                 ].map(([l, v]) => (
                   <li key={l as string} className="rounded-xl bg-muted/50 p-4">
-                    <p className="font-heading text-2xl font-extrabold tabular-nums">
+                    <p className="font-heading text-2xl font-bold tabular-nums">
                       {fmt(v as number)}
                     </p>
                     <p className="text-muted-foreground">{l as string}</p>

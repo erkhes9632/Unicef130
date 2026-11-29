@@ -60,10 +60,13 @@ export async function checkClerkWidgets(
         await formVisible(page);
       });
     for (const path of ["/", "/en"])
-      await visit(`${path} → header «join» click`, async (page) => {
+      await visit(`${path} → «join» click`, async (page) => {
         await page.goto(base + path);
-        const link = page.locator(`header a[href$="/join"]:visible`).first();
-        await link.waitFor({ state: "visible", timeout: TIMEOUT });
+        // Design v3: «Гишүүн болох» is the hero button (shown only while membership is open).
+        const link = page
+          .locator(`main a[href$="/join"]:visible, header a[href$="/join"]:visible`)
+          .first();
+        if (!(await link.count())) return;
         await link.click();
         await page.waitForURL(/\/join/, { timeout: TIMEOUT });
         await page.waitForFunction(

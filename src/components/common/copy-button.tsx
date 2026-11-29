@@ -5,8 +5,9 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Copies `value` (an e-mail address): the icon turns into a tick and a polite live region says
- * so (no toast library on public pages). Labels come from the server.
+ * Copies `value` (an e-mail address): the icon turns into a tick, an ink toast appears at the
+ * bottom right for 2 s and a polite live region says so (no toast library on public pages).
+ * Labels come from the server.
  */
 export function CopyButton({
   value,
@@ -33,7 +34,7 @@ export function CopyButton({
   }
   const Icon = done ? Check : Copy;
   return (
-    <>
+    <span className="relative inline-flex shrink-0">
       <button
         type="button"
         onClick={copy}
@@ -46,9 +47,19 @@ export function CopyButton({
       >
         <Icon className="size-4" aria-hidden="true" />
       </button>
+      {/* Ink toast at the bottom right (no layout shift); read out via the status below. */}
+      {done && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none fixed right-5 bottom-5 z-[100] inline-flex items-center gap-2 rounded-2xl bg-foreground px-4 py-3 text-sm font-semibold whitespace-nowrap text-background shadow-float"
+        >
+          <Check className="size-4" aria-hidden="true" />
+          {copied}
+        </span>
+      )}
       <span role="status" className="sr-only">
         {done ? copied : ""}
       </span>
-    </>
+    </span>
   );
 }

@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { CoverImage } from "@/components/common/cover-image";
-import { categoryTone, coverIconFor } from "@/components/common/cover-image";
 import { RichText } from "@/components/common/rich-text";
 import { ActivityFacts } from "@/components/impact/activity-facts";
 import { SdgBadges } from "@/components/impact/sdg-badges";
@@ -111,31 +110,20 @@ export default async function EventDetailPage({ params }: PageProps<"/[locale]/e
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
           {past && (
-            <Badge variant="outline" className="rounded-full">
+            <Badge variant="outline" className="rounded-sm">
               {t("pastBadge")}
             </Badge>
           )}
-          <h1 className="text-3xl leading-tight font-extrabold sm:text-5xl">{e.title}</h1>
+          <h1 className="text-3xl leading-tight font-bold sm:text-5xl">{e.title}</h1>
           <p className="text-lg text-muted-foreground">{e.summary}</p>
           <div className="@container aspect-[16/9] overflow-hidden rounded-3xl">
-            <CoverImage
-              src={e.coverUrl}
-              date={e.startsAt}
-              locale={locale}
-              alt={e.title}
-              tone={e.direction ? categoryTone[e.direction] : "purple"}
-              icon={coverIconFor(e.direction)}
-              sdgs={e.sdgs}
-              priority
-            />
+            <CoverImage src={e.coverUrl} alt={e.title} priority />
           </div>
           <RichText doc={e.content} />
           <ActivityFacts facts={e.facts} />
           {e.sdgs.length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-bold tracking-wide text-muted-foreground uppercase">
-                {ta("sdgTitle")}
-              </h2>
+              <h2 className="text-sm font-bold text-muted-foreground">{ta("sdgTitle")}</h2>
               <SdgBadges sdgs={e.sdgs} />
             </div>
           )}
@@ -144,22 +132,22 @@ export default async function EventDetailPage({ params }: PageProps<"/[locale]/e
           </div>
         </div>
 
-        <div className="h-fit space-y-4 rounded-3xl bg-brand-purple-soft p-6 lg:sticky lg:top-24">
+        <div className="h-fit space-y-4 rounded-3xl bg-surface-2 p-6 lg:sticky lg:top-24">
           <dl className="space-y-4">
             {facts.map(({ icon: Icon, label, value }) => (
               <div key={label} className="grid grid-cols-[2.5rem_1fr] gap-x-3">
                 <dt className="contents">
-                  <span className="row-span-2 flex size-10 items-center justify-center rounded-xl bg-background text-brand-purple-strong">
+                  <span className="row-span-2 flex size-10 items-center justify-center rounded-xl bg-background text-link">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
-                  <span className="text-xs font-bold text-muted-foreground uppercase">{label}</span>
+                  <span className="text-xs font-bold text-muted-foreground">{label}</span>
                 </dt>
                 <dd className="font-semibold">{value}</dd>
               </div>
             ))}
           </dl>
           {signup && !past && (
-            <div className="rounded-2xl bg-brand-green-soft p-4 text-sm">
+            <div className="rounded-2xl bg-card p-4 text-sm">
               <p className="font-bold">{signup.open ? t("signupOpen") : t("signupClosed")}</p>
               {signup.open && (
                 <p className="mt-1">

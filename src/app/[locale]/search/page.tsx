@@ -50,7 +50,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
       : [[], [], { albums: [], faqs: [], about: null }];
   const total =
     news.length + events.length + other.albums.length + other.faqs.length + (other.about ? 1 : 0);
-  const card = "block rounded-2xl bg-card p-5 ring-1 ring-border hover:shadow-lift";
+  const card = "block rounded-2xl bg-card p-5 ring-1 ring-border";
 
   return (
     <>
@@ -70,7 +70,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             type="search"
             defaultValue={query}
             placeholder={t("placeholder")}
-            className="h-12 rounded-full bg-background px-5 text-base"
+            className="h-12 rounded-lg bg-background px-5 text-base"
             minLength={2}
             maxLength={100}
             required
@@ -92,7 +92,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             </p>
             {news.length > 0 && (
               <section aria-labelledby="search-news">
-                <h2 id="search-news" className="mb-4 text-2xl font-extrabold">
+                <h2 id="search-news" className="mb-4 text-2xl font-bold">
                   {t("news")}
                 </h2>
                 <div className="reveal-group grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -104,7 +104,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             )}
             {events.length > 0 && (
               <section aria-labelledby="search-events">
-                <h2 id="search-events" className="mb-4 text-2xl font-extrabold">
+                <h2 id="search-events" className="mb-4 text-2xl font-bold">
                   {t("events")}
                 </h2>
                 <div className="reveal-group grid gap-4 md:grid-cols-2">
@@ -116,7 +116,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             )}
             {other.albums.length > 0 && (
               <section aria-labelledby="search-albums">
-                <h2 id="search-albums" className="mb-4 text-2xl font-extrabold">
+                <h2 id="search-albums" className="mb-4 text-2xl font-bold">
                   {t("albums")}
                 </h2>
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -140,7 +140,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             )}
             {other.faqs.length > 0 && (
               <section aria-labelledby="search-faq">
-                <h2 id="search-faq" className="mb-4 text-2xl font-extrabold">
+                <h2 id="search-faq" className="mb-4 text-2xl font-bold">
                   {t("faq")}
                 </h2>
                 <ul className="space-y-3">
@@ -159,7 +159,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             )}
             {other.about && (
               <section aria-labelledby="search-about">
-                <h2 id="search-about" className="mb-4 text-2xl font-extrabold">
+                <h2 id="search-about" className="mb-4 text-2xl font-bold">
                   {t("about")}
                 </h2>
                 <Link href="/about" className={card}>

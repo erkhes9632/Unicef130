@@ -54,15 +54,13 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
               aria-labelledby="me-hours"
               className="space-y-4 rounded-3xl bg-card p-6 ring-1 ring-border"
             >
-              <h2 id="me-hours" className="flex items-center gap-2 text-xl font-extrabold">
-                <Clock className="size-5 text-brand-cyan-strong" aria-hidden="true" />
+              <h2 id="me-hours" className="flex items-center gap-2 text-xl font-bold">
+                <Clock className="size-5 text-link" aria-hidden="true" />
                 {t("hoursTitle")}
               </h2>
               <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
                 <p>
-                  <span className="block font-heading text-4xl font-extrabold">
-                    {hours(thisYear)}
-                  </span>
+                  <span className="block font-heading text-4xl font-bold">{hours(thisYear)}</span>
                   <span className="text-sm text-muted-foreground">{t("thisYear", { year })}</span>
                 </p>
                 {page.totals
@@ -88,24 +86,19 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-label={t("activeGoal")}
-                    className="h-3 overflow-hidden rounded-full bg-muted"
+                    className="h-3 overflow-hidden rounded-sm bg-muted"
                   >
-                    <div
-                      className="h-full rounded-full bg-brand-green"
-                      style={{ width: `${progress}%` }}
-                    />
+                    <div className="h-full rounded-sm bg-link" style={{ width: `${progress}%` }} />
                   </div>
                   {progress >= 100 && (
-                    <p className="mt-2 text-sm font-semibold text-brand-green-strong">
-                      {t("activeReached")}
-                    </p>
+                    <p className="mt-2 text-sm font-semibold text-success">{t("activeReached")}</p>
                   )}
                 </div>
               )}
               {page.totals.some((y) => y.hours > 0) && (
                 <Link
                   href="/me/certificate"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-brand-cyan-strong underline"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-link underline"
                 >
                   <Award className="size-4" aria-hidden="true" /> {t("certificate")}
                 </Link>
@@ -144,8 +137,8 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
             aria-labelledby="me-events"
             className="space-y-4 rounded-3xl bg-card p-6 ring-1 ring-border"
           >
-            <h2 id="me-events" className="flex items-center gap-2 text-xl font-extrabold">
-              <CalendarDays className="size-5 text-brand-purple-strong" aria-hidden="true" />
+            <h2 id="me-events" className="flex items-center gap-2 text-xl font-bold">
+              <CalendarDays className="size-5 text-link" aria-hidden="true" />
               {t("upcomingTitle")}
             </h2>
             {page.upcoming.length === 0 ? (
@@ -176,12 +169,12 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
                         )}
                       </p>
                       {e.myStatus === "registered" && (
-                        <p className="mt-1 text-xs font-semibold text-brand-green-strong">
+                        <p className="mt-1 text-xs font-semibold text-success">
                           {t("youAreRegistered")}
                         </p>
                       )}
                       {e.myStatus === "waitlist" && (
-                        <p className="mt-1 text-xs font-semibold text-brand-gold-strong">
+                        <p className="mt-1 text-xs font-semibold text-warning">
                           {t("youAreWaitlisted")}
                         </p>
                       )}
@@ -217,10 +210,10 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
           {page.member ? (
             <section
               aria-labelledby="me-member"
-              className="space-y-4 rounded-3xl bg-brand-cyan-soft p-6"
+              className="space-y-4 rounded-3xl bg-sky p-6 text-on-accent"
             >
               <h2 id="me-member" className="flex items-center gap-2 font-bold">
-                <Users className="size-5 text-brand-cyan-strong" aria-hidden="true" />
+                <Users className="size-5 text-link" aria-hidden="true" />
                 {t("memberTitle")}
               </h2>
               <dl className="space-y-2 text-sm">
@@ -242,7 +235,7 @@ export default async function MePage({ params }: PageProps<"/[locale]/me">) {
           ) : (
             // An admin needs no member record: no warning for them.
             me.role !== "admin" && (
-              <section className="flex flex-col items-center gap-4 rounded-3xl bg-brand-cyan-soft p-6 text-center">
+              <section className="flex flex-col items-center gap-4 rounded-3xl bg-sky p-6 text-center text-on-accent">
                 <BrandLockup variant="stacked" height={140} />
                 <p className="text-sm text-muted-foreground">{t("noMemberRecord")}</p>
               </section>

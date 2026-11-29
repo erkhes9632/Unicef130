@@ -93,18 +93,6 @@ export async function listAllNews(locale: Locale) {
   return rows.map((r) => toItem(locale, r));
 }
 
-export async function getLatestNews(locale: Locale, limit = 3) {
-  const db = await getDb();
-  const rows = await db
-    .select(columns)
-    .from(news)
-    .where(visible())
-    // Featured posts first (home page), then the newest.
-    .orderBy(desc(news.featured), desc(news.publishedAt))
-    .limit(limit);
-  return rows.map((r) => toItem(locale, r));
-}
-
 export async function getNewsBySlug(locale: Locale, slug: string) {
   const db = await getDb();
   const [row] = await db

@@ -156,9 +156,9 @@ export function SchoolYearWizard({
     return (
       <section
         aria-labelledby="wizard-done"
-        className="max-w-2xl space-y-4 rounded-2xl bg-brand-green-soft p-6 ring-1 ring-border"
+        className="max-w-2xl space-y-4 rounded-2xl bg-success-soft p-6 ring-1 ring-border"
       >
-        <h2 id="wizard-done" className="flex items-center gap-2 text-xl font-extrabold">
+        <h2 id="wizard-done" className="flex items-center gap-2 text-xl font-bold">
           <Check className="size-6" aria-hidden="true" /> {displayYear(s.year)} хичээлийн жил
           эхэллээ
         </h2>
@@ -191,8 +191,8 @@ export function SchoolYearWizard({
             key={label}
             aria-current={i === step ? "step" : undefined}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 font-semibold ring-1 ring-border",
-              i === step && "bg-brand-cyan text-brand-ink ring-brand-cyan",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 font-semibold ring-1 ring-border",
+              i === step && "bg-primary text-primary-foreground ring-primary",
               i < step && "bg-muted",
             )}
           >
@@ -209,7 +209,7 @@ export function SchoolYearWizard({
           <h2 id="step-year" className="text-lg font-bold">
             Хичээлийн жил
           </h2>
-          <p className="text-2xl font-extrabold" data-testid="wizard-years">
+          <p className="text-2xl font-bold" data-testid="wizard-years">
             Одоогийн жил: {from ? displayYear(from) : "—"} → Шинэ жил: {displayYear(to)}
           </p>
           <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
@@ -288,7 +288,7 @@ export function SchoolYearWizard({
               {extra.map((l) => (
                 <li
                   key={l.key}
-                  className="flex flex-wrap items-center gap-3 rounded-xl bg-brand-cyan-soft p-3"
+                  className="flex flex-wrap items-center gap-3 rounded-xl bg-sky p-3 text-on-accent"
                 >
                   <span className="min-w-40 flex-1 font-semibold">
                     {l.name}
@@ -386,7 +386,7 @@ export function SchoolYearWizard({
           </fieldset>
 
           {anyPublic && (
-            <div className="flex items-start gap-2 rounded-xl bg-brand-gold-soft p-3">
+            <div className="flex items-start gap-2 rounded-xl bg-warning-soft p-3">
               <Checkbox
                 id="wizard-consent"
                 checked={consent}

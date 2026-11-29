@@ -108,7 +108,7 @@ export function MemberForm({
             </Label>
           </div>
           {showPublic && !wasPublic && (
-            <div className="flex items-start gap-2 rounded-xl bg-brand-gold-soft p-3">
+            <div className="flex items-start gap-2 rounded-xl bg-warning-soft p-3">
               <Checkbox id="consent" name="consent" className="mt-0.5" required />
               <Label htmlFor="consent" className="leading-snug">
                 Энэ сурагчийн нэрийг сайтад нийтлэхэд эцэг эх / асран хамгаалагч зөвшөөрсөн.

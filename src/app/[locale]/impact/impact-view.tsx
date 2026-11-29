@@ -24,14 +24,11 @@ import { statKind } from "@/lib/stat-icon";
 import { clubDirections } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+/** Chart series per direction: the category colours (sky / lavender / yellow), dark text. */
 const directionColor: Record<string, { bar: string; soft: string; text: string }> = {
-  activity: { bar: "bg-brand-cyan", soft: "bg-brand-cyan-soft", text: "text-brand-cyan-strong" },
-  education: {
-    bar: "bg-brand-purple",
-    soft: "bg-brand-purple-soft",
-    text: "text-brand-purple-strong",
-  },
-  charity: { bar: "bg-brand-gold", soft: "bg-brand-gold-soft", text: "text-brand-gold-strong" },
+  activity: { bar: "bg-sky", soft: "bg-sky", text: "text-on-accent" },
+  education: { bar: "bg-lavender", soft: "bg-lavender", text: "text-on-accent" },
+  charity: { bar: "bg-yellow", soft: "bg-yellow", text: "text-on-accent" },
 };
 
 /** The requested school year, if it has numbers; otherwise the latest (null when none). */
@@ -69,18 +66,18 @@ function Bars({
 }) {
   const max = Math.max(1, ...rows.map(value));
   return (
-    <figure className="reveal rounded-3xl bg-card p-5 shadow-soft ring-1 ring-border sm:p-6">
+    <figure className="reveal rounded-3xl bg-card p-5 ring-1 ring-border sm:p-6">
       <figcaption className="mb-4 font-bold">{title}</figcaption>
       <dl className="space-y-3">
         {rows.map((r) => (
           <div key={r.direction}>
             <dt className="mb-1 flex flex-wrap justify-between gap-x-2 text-sm">
               <span className="font-semibold">{directionLabel(r.direction)}</span>
-              <span className="font-heading font-extrabold">{label(r)}</span>
+              <span className="font-heading font-bold">{label(r)}</span>
             </dt>
-            <dd aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-muted">
+            <dd aria-hidden="true" className="h-3 overflow-hidden rounded-sm bg-muted">
               <span
-                className={cn("grow-x block h-full rounded-full", directionColor[r.direction]?.bar)}
+                className={cn("grow-x block h-full rounded-sm", directionColor[r.direction]?.bar)}
                 style={{ width: `${Math.max(2, (value(r) / max) * 100)}%` }}
               />
             </dd>
@@ -189,7 +186,7 @@ export async function ImpactView({ locale, requested }: { locale: Locale; reques
     <>
       <PageHero
         eyebrow={t("eyebrow")}
-        eyebrowColor="green"
+
         title={t("title", { year: displayYear(year) })}
         description={t("description")}
       />
@@ -203,8 +200,8 @@ export async function ImpactView({ locale, requested }: { locale: Locale; reques
                   href={y === years[0] ? "/impact" : `/impact/${y}`}
                   aria-current={y === year ? "page" : undefined}
                   className={cn(
-                    "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 ring-border hover:bg-muted",
-                    y === year && "bg-brand-green text-brand-ink ring-brand-green",
+                    "inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold ring-1 ring-border hover:bg-muted",
+                    y === year && "bg-primary text-primary-foreground ring-primary",
                   )}
                 >
                   {displayYear(y)}
@@ -219,9 +216,10 @@ export async function ImpactView({ locale, requested }: { locale: Locale; reques
         <Section className="pt-8 sm:pt-10">
           <h2 className="sr-only">{t("totalsTitle")}</h2>
           {/* Odd counts: the first tile spans two columns so rows end evenly (7 → 2 + 1×5). */}
+          {/* The year's numbers on the blue band (design v3). */}
           <ul
             className={cn(
-              "grid gap-3 sm:grid-cols-2",
+              "grid gap-x-[18px] gap-y-8 rounded-2xl bg-primary p-6 text-primary-foreground sm:grid-cols-2 sm:rounded-4xl sm:p-12",
               headline.length % 4 === 3 || headline.length === 4
                 ? "lg:grid-cols-4"
                 : "lg:grid-cols-3",
@@ -237,16 +235,15 @@ export async function ImpactView({ locale, requested }: { locale: Locale; reques
                 <li
                   key={`${s.label}-${i}`}
                   className={cn(
-                    "rounded-3xl bg-card p-4 shadow-soft ring-1 ring-border sm:p-5",
+                    "border-t-2 border-primary-foreground/50 pt-3.5",
                     wide && "sm:col-span-2",
-                    i === 0 && "bg-brand-cyan-soft",
                   )}
                 >
                   <StatTile
                     icon={STAT_ICONS[statKind(s.label, s.value)]}
                     value={s.value}
                     label={s.label}
-                    tone={(["cyan", "purple", "green", "gold"] as const)[i % 4]}
+                    tone="onPrimary"
                   />
                 </li>
               );
@@ -274,7 +271,7 @@ export async function ImpactView({ locale, requested }: { locale: Locale; reques
                 <li
                   key={r.direction}
                   className={cn(
-                    "rounded-3xl bg-card p-4 shadow-soft ring-1 ring-border",
+                    "rounded-3xl bg-card p-4 ring-1 ring-border",
                     isTotal && "bg-muted",
                   )}
                 >
@@ -296,7 +293,7 @@ export async function ImpactView({ locale, requested }: { locale: Locale; reques
                     {cells.map(([label, value]) => (
                       <div key={label} className="flex min-w-0 flex-col">
                         <dt className="text-xs text-muted-foreground">{label}</dt>
-                        <dd className="font-heading font-extrabold tabular-nums">{value}</dd>
+                        <dd className="font-heading font-bold tabular-nums">{value}</dd>
                       </div>
                     ))}
                   </dl>
@@ -305,9 +302,9 @@ export async function ImpactView({ locale, requested }: { locale: Locale; reques
             })}
           </ul>
           <div className="reveal hidden md:block">
-            <table className="w-full overflow-hidden rounded-2xl bg-card text-sm shadow-soft ring-1 ring-border">
+            <table className="w-full overflow-hidden rounded-2xl bg-card text-sm ring-1 ring-border">
               <caption className="sr-only">{t("directionsTitle")}</caption>
-              <thead className="bg-muted/60 text-left text-xs text-muted-foreground uppercase">
+              <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
                 <tr>
                   <th scope="col" className="p-3 sm:p-4">
                     {t("direction")}

@@ -1,42 +1,48 @@
-import { cn } from "@/lib/utils";
-import { DecorativeShapes } from "./decorative-shapes";
-import { Eyebrow, type BrandColor } from "./section";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Tone } from "./section";
 
-/** Header block for inner pages (title + intro on a soft colorful background). */
-export function PageHero({
+/**
+ * Page header for inner pages (design v3): breadcrumb («Нүүр / <section>»), H1 and lead.
+ * `eyebrow` names the section in the breadcrumb.
+ */
+export async function PageHero({
   eyebrow,
-  eyebrowColor = "cyan",
   title,
   description,
   children,
   className,
 }: {
   eyebrow?: string;
-  eyebrowColor?: BrandColor;
+  /** Kept for callers (v3 page headers have no eyebrow pill). */
+  eyebrowColor?: Tone;
   title: string;
   description?: string;
   children?: React.ReactNode;
   className?: string;
 }) {
+  const t = await getTranslations("Nav");
   return (
-    <div
-      className={cn(
-        "relative isolate overflow-hidden border-b border-border/60 bg-linear-to-b from-surface-2 to-background",
-        className,
-      )}
-    >
-      <DecorativeShapes />
-      <div className="container-page py-12 sm:py-16">
-        <div className="max-w-3xl space-y-4">
-          {eyebrow && (
-            <Eyebrow color={eyebrowColor} className="animate-rise-in">
-              {eyebrow}
-            </Eyebrow>
+    <div className={className}>
+      <div className="container-page pt-14 pb-6">
+        <nav aria-label={t("breadcrumb")} className="mb-3.5 text-sm text-muted-foreground">
+          <ol className="flex flex-wrap items-center gap-1.5">
+            <li>
+              <Link href="/" className="rounded-sm hover:text-foreground hover:underline">
+                {t("home")}
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="text-foreground">
+              {eyebrow ?? title}
+            </li>
+          </ol>
+        </nav>
+        <div className="flex max-w-3xl flex-col gap-4">
+          <h1 className="type-h1">{title}</h1>
+          {description && (
+            <p className="max-w-[640px] type-lead text-muted-foreground">{description}</p>
           )}
-          <h1 className="text-[clamp(2rem,1.5rem+2.4vw,3rem)] leading-[1.12] font-extrabold">
-            {title}
-          </h1>
-          {description && <p className="text-lg text-muted-foreground">{description}</p>}
           {children}
         </div>
       </div>

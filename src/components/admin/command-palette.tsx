@@ -74,13 +74,18 @@ export function CommandPalette() {
 
   return (
     <>
+      {/* In the sidebar: full width when expanded, an icon when collapsed to the rail. */}
       <Button
-        variant="outline"
-        size="sm"
-        className="hidden text-muted-foreground sm:inline-flex"
+        variant="ghost"
+        className="h-10 w-full justify-start gap-3 border border-border px-2.5 text-sm font-medium text-muted-foreground group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
         onClick={() => setOpen(true)}
+        aria-label="Хайх ⌘K"
       >
-        <Search /> Хайх <kbd className="ml-2 rounded bg-muted px-1.5 text-[10px]">⌘K</kbd>
+        <Search className="size-[18px]" strokeWidth={1.75} />
+        <span className="flex-1 text-left group-data-[collapsible=icon]:hidden">Хайх</span>
+        <kbd className="rounded-sm bg-muted px-1.5 text-[11px] group-data-[collapsible=icon]:hidden">
+          ⌘K
+        </kbd>
       </Button>
       <Dialog
         open={open}
@@ -137,7 +142,7 @@ export function CommandPalette() {
                 aria-selected={i === active}
                 onMouseEnter={() => setActive(i)}
                 onClick={() => go(r)}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm ${i === active ? "bg-brand-cyan-soft" : ""}`}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm ${i === active ? "bg-sky text-on-accent" : ""}`}
               >
                 <span className="truncate">{r.label}</span>
                 <span className="shrink-0 text-xs text-muted-foreground">{r.kind}</span>

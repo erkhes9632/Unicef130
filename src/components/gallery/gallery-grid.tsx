@@ -23,14 +23,14 @@ export function GalleryGrid({ images, title }: { images: GalleryImage[]; title: 
 
   return (
     <>
-      <ul className="reveal-group columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
+      <ul className="reveal-group grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {images.map((img, i) => (
-          <li key={img.id} className="mb-3 break-inside-avoid sm:mb-4">
+          <li key={img.id}>
             <button
               type="button"
               onClick={() => setIndex(i)}
               aria-label={t("openImage", { alt: img.alt })}
-              className="group block w-full overflow-hidden rounded-2xl ring-1 ring-border focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="group block aspect-[4/3] w-full overflow-hidden rounded-sm bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- R2 thumbnails */}
               <img
@@ -46,7 +46,7 @@ export function GalleryGrid({ images, title }: { images: GalleryImage[]; title: 
                 loading={i < 2 ? "eager" : "lazy"}
                 fetchPriority={i === 0 ? "high" : undefined}
                 decoding="async"
-                className="h-auto w-full transition-transform duration-500 group-hover:scale-105"
+                className="size-full object-cover transition-opacity duration-150 group-hover:opacity-90"
               />
             </button>
           </li>

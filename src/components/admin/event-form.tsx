@@ -348,7 +348,7 @@ export function EventForm({
               rows={3}
               defaultValue={initial?.adminNote ?? ""}
               maxLength={2000}
-              className={initial?.adminNote ? "border-brand-gold bg-brand-gold-soft" : undefined}
+              className={initial?.adminNote ? "border-warning bg-warning-soft" : undefined}
             />
           </AdminField>
         </FormSection>

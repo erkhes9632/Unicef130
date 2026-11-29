@@ -112,7 +112,7 @@ export function GalleryManager({
               key={img.id}
               className={cn(
                 "space-y-2 rounded-xl border p-2",
-                coverUrl === img.thumbUrl && "ring-2 ring-brand-gold",
+                coverUrl === img.thumbUrl && "ring-2 ring-link",
               )}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- admin thumbnail */}
@@ -176,9 +176,7 @@ export function GalleryManager({
                   disabled={busy || coverUrl === img.thumbUrl}
                   onClick={() => start(async () => notify(await setCover(img.id)))}
                 >
-                  <Star
-                    className={cn(coverUrl === img.thumbUrl && "fill-brand-gold text-brand-gold")}
-                  />
+                  <Star className={cn(coverUrl === img.thumbUrl && "fill-link text-link")} />
                 </Button>
                 <Button
                   type="button"

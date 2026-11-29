@@ -51,10 +51,10 @@ export async function joinMetadata(locale: Locale): Promise<Metadata> {
 type MyApplication = Awaited<ReturnType<typeof listMyApplications>>[number];
 
 const statusStyle: Record<PublicStatus, { icon: typeof Check; tone: string }> = {
-  pending: { icon: Hourglass, tone: "bg-brand-cyan-soft text-brand-cyan-strong" },
-  accepted: { icon: CheckCircle2, tone: "bg-brand-green-soft text-brand-green-strong" },
+  pending: { icon: Hourglass, tone: "bg-sky text-on-accent" },
+  accepted: { icon: CheckCircle2, tone: "bg-success-soft text-success" },
   rejected: { icon: XCircle, tone: "bg-muted text-muted-foreground" },
-  waitlist: { icon: ListOrdered, tone: "bg-brand-gold-soft text-brand-gold-strong" },
+  waitlist: { icon: ListOrdered, tone: "bg-warning-soft text-warning" },
 };
 
 /** The applicant's own application: public status + the admin's optional message. */
@@ -68,7 +68,7 @@ async function StatusCard({ app, locale }: { app: MyApplication; locale: Locale 
   return (
     <section
       aria-labelledby="my-status"
-      className="flex flex-col items-start space-y-5 rounded-3xl bg-card p-6 shadow-soft ring-1 ring-border sm:p-8"
+      className="flex flex-col items-start space-y-5 rounded-3xl bg-card p-6 ring-1 ring-border sm:p-8"
     >
       <div className="flex items-start gap-4">
         <span className={cn("flex size-14 shrink-0 items-center justify-center rounded-2xl", tone)}>
@@ -79,7 +79,7 @@ async function StatusCard({ app, locale }: { app: MyApplication; locale: Locale 
             {periodName ? `${periodName} · ` : ""}
             {t("submittedOn", { date: formatDate(locale, app.createdAt, "long") })}
           </p>
-          <h2 id="my-status" className="text-2xl font-extrabold">
+          <h2 id="my-status" className="text-2xl font-bold">
             {t(`status.${status}`)}
           </h2>
           <p className="mt-1 text-muted-foreground">{t(`statusBody.${status}`)}</p>
@@ -107,7 +107,7 @@ async function StatusCard({ app, locale }: { app: MyApplication; locale: Locale 
         <ol className="space-y-3">
           {steps.map((step, i) => (
             <li key={i} className="flex gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted font-bold">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted font-bold">
                 {i + 1}
               </span>
               <span className="pt-0.5">{step}</span>
@@ -120,10 +120,9 @@ async function StatusCard({ app, locale }: { app: MyApplication; locale: Locale 
 }
 
 const noticeTones = {
-  cyan: "bg-brand-cyan-soft text-brand-cyan-strong",
-  green: "bg-brand-green-soft text-brand-green-strong",
-  purple: "bg-brand-purple-soft text-brand-purple-strong",
-  coral: "bg-brand-coral-soft text-brand-coral-strong",
+  primary: "bg-sky text-on-accent",
+  success: "bg-success-soft text-success",
+  danger: "bg-destructive-soft text-destructive",
   muted: "bg-muted text-muted-foreground",
 } as const;
 
@@ -132,7 +131,7 @@ function Notice({
   icon: Icon,
   title,
   body,
-  tone = "purple",
+  tone = "primary",
   logo,
   children,
 }: {
@@ -145,7 +144,7 @@ function Notice({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-5 rounded-3xl bg-card p-6 text-center shadow-soft ring-1 ring-border sm:p-10">
+    <div className="flex flex-col items-center gap-5 rounded-3xl bg-card p-6 text-center ring-1 ring-border sm:p-10">
       {logo ?? (
         <span
           className={cn("flex size-16 items-center justify-center rounded-3xl", noticeTones[tone])}
@@ -154,7 +153,7 @@ function Notice({
         </span>
       )}
       <div className="max-w-md">
-        <h2 className="text-2xl font-extrabold">{title}</h2>
+        <h2 className="text-2xl font-bold">{title}</h2>
         <p className="mt-1 text-muted-foreground">{body}</p>
       </div>
       {children}
@@ -199,9 +198,9 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
   const aside = (
     <aside className="space-y-4">
       {open && (
-        <div className="rounded-3xl bg-brand-green-soft p-6">
+        <div className="rounded-3xl bg-surface-2 p-6 ring-1 ring-border">
           <h2 className="mb-2 flex items-center gap-2 font-bold">
-            <CalendarClock className="size-5 text-brand-green-strong" aria-hidden="true" />
+            <CalendarClock className="size-5 text-on-accent dark:text-link" aria-hidden="true" />
             {t("openUntil", { date: formatDate(locale, open.closesAt, "long") })}
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -209,18 +208,18 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
           </p>
           {open.placesLeft !== null && open.intake === "accept" && (
             <p className="mt-2 flex items-center gap-2 text-sm font-semibold">
-              <Users className="size-4 text-brand-green-strong" aria-hidden="true" />
+              <Users className="size-4 text-muted-foreground" aria-hidden="true" />
               {t("placesLeft", { count: open.placesLeft })}
             </p>
           )}
         </div>
       )}
-      <div className="rounded-3xl bg-brand-cyan-soft p-6">
-        <h2 className="mb-4 text-xl font-extrabold">{t("whyTitle")}</h2>
+      <div className="rounded-3xl bg-sky p-6 text-on-accent">
+        <h2 className="mb-4 text-xl font-bold">{t("whyTitle")}</h2>
         <ul className="space-y-3">
           {(t.raw("why") as string[]).map((w) => (
             <li key={w} className="flex gap-3">
-              <Check className="mt-0.5 size-5 shrink-0 text-brand-cyan-strong" aria-hidden="true" />
+              <Check className="mt-0.5 size-5 shrink-0 text-link" aria-hidden="true" />
               <span>{w}</span>
             </li>
           ))}
@@ -228,7 +227,7 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
       </div>
       <div className="rounded-3xl bg-surface-2 p-6 ring-1 ring-border">
         <h2 className="mb-2 flex items-center gap-2 font-bold">
-          <ShieldCheck className="size-5 text-brand-green-strong" aria-hidden="true" />
+          <ShieldCheck className="size-5 text-link" aria-hidden="true" />
           {t("privacyTitle")}
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -242,7 +241,7 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
     state.phase === "closed" && state.next ? (
       <Notice
         icon={CalendarClock}
-        tone="purple"
+        tone="primary"
         title={state.next.name}
         body={t("opensOn", {
           date: `${formatDate(locale, state.next.opensAt, "long")} ${formatDate(locale, state.next.opensAt, "time")}`,
@@ -270,7 +269,7 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
     main = canApplyNow ? (
       <Notice
         icon={LogIn}
-        tone="cyan"
+        tone="primary"
         title={t("signInFirstTitle")}
         body={t("signInFirstBody")}
         logo={<BrandLockup variant="stacked" height={140} />}
@@ -288,7 +287,7 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
     main = (
       <Notice
         icon={CheckCircle2}
-        tone="green"
+        tone="success"
         title={me.role === "admin" ? t("adminTitle") : t("memberTitle")}
         body={me.role === "admin" ? t("adminBody") : t("memberBody")}
       >
@@ -303,7 +302,7 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
     main = <StatusCard app={current} locale={locale} />;
   } else if (view === "blocked") {
     main = (
-      <Notice icon={Ban} tone="coral" title={t("blockedTitle")} body={t("blockedBody")}>
+      <Notice icon={Ban} tone="danger" title={t("blockedTitle")} body={t("blockedBody")}>
         <Button asChild variant="outline">
           <Link href="/support#contact-us">{t("contactUs")}</Link>
         </Button>
@@ -312,7 +311,7 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
   } else if (view === "form" && open) {
     const name = me.name.trim();
     main = (
-      <div className="rounded-3xl bg-card p-5 shadow-soft ring-1 ring-border sm:p-8">
+      <div className="rounded-3xl bg-card p-5 ring-1 ring-border sm:p-8">
         <JoinForm
           helpOptions={settings.helpOptions.map((o) => ({
             key: o.key,

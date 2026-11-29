@@ -53,7 +53,7 @@ export function SdgPicker({
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-lg font-heading text-sm font-extrabold"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-lg font-heading text-sm font-bold"
                   style={{
                     // A darker chip under white digits, a lighter one under dark digits (contrast).
                     backgroundColor: on

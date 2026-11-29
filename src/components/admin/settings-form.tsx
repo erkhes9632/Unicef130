@@ -136,7 +136,7 @@ export function SettingsForm({
             type="checkbox"
             name="announcement.enabled"
             defaultChecked={initial.announcement.enabled}
-            className="size-4 accent-[var(--brand-cyan)]"
+            className="size-4 accent-[var(--link)]"
           />
           Зарлалыг харуулах
         </label>
@@ -356,7 +356,7 @@ export function SettingsForm({
               <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2">
                 <input
                   type="checkbox"
-                  className="size-4 accent-[var(--brand-cyan)]"
+                  className="size-4 accent-[var(--link)]"
                   checked={s.featured}
                   onChange={(e) => update({ featured: e.target.checked })}
                 />
@@ -566,7 +566,7 @@ export function SettingsForm({
         <p className="text-sm">
           <Link
             href="/admin/school-year"
-            className="inline-flex min-h-11 items-center font-semibold text-brand-cyan-strong hover:underline"
+            className="inline-flex min-h-11 items-center font-semibold text-link hover:underline"
           >
             Шинэ хичээлийн жил эхлүүлэх →
           </Link>

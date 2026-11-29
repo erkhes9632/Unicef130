@@ -34,16 +34,17 @@ export async function generateMetadata({
 }
 
 const valueStyles = [
-  { icon: HeartHandshake, tone: "bg-brand-cyan-soft text-brand-cyan-strong" },
-  { icon: Scale, tone: "bg-brand-purple-soft text-brand-purple-strong" },
-  { icon: Users, tone: "bg-brand-green-soft text-brand-green-strong" },
-  { icon: Shield, tone: "bg-brand-gold-soft text-brand-gold-strong" },
+  { icon: HeartHandshake, tone: "bg-sky text-on-accent" },
+  { icon: Scale, tone: "bg-lavender text-on-accent" },
+  { icon: Users, tone: "bg-yellow text-on-accent" },
+  { icon: Shield, tone: "bg-sky text-on-accent" },
 ] as const;
 
+/** Direction columns: filled with the category colour (sky / lavender / yellow), dark text. */
 const directionStyles = {
-  activity: { tone: "bg-brand-cyan-soft", check: "text-brand-cyan-strong" },
-  education: { tone: "bg-brand-purple-soft", check: "text-brand-purple-strong" },
-  charity: { tone: "bg-brand-gold-soft", check: "text-brand-gold-strong" },
+  activity: { tone: "bg-sky text-on-accent", check: "text-on-accent" },
+  education: { tone: "bg-lavender text-on-accent", check: "text-on-accent" },
+  charity: { tone: "bg-yellow text-on-accent", check: "text-on-accent" },
 } as const;
 
 export default async function AboutPage({ params }: PageProps<"/[locale]/about">) {
@@ -104,7 +105,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
           >
             {history.length > 0 && (
               <div className="space-y-4">
-                <h2 className="text-3xl font-extrabold">{t("storyTitle")}</h2>
+                <h2 className="text-3xl font-bold">{t("storyTitle")}</h2>
                 {history.map((p, i) => (
                   <p key={i} className="text-lg text-muted-foreground">
                     {p}
@@ -114,10 +115,10 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
             )}
             <div className={cn("grid gap-4", history.length === 0 && "sm:grid-cols-[auto_1fr]")}>
               {club.foundedYear && (
-                <div className="flex items-center justify-between gap-4 rounded-3xl bg-brand-cyan p-6 text-brand-ink">
+                <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6">
                   <div>
-                    <p className="text-sm font-bold uppercase">{t("foundedLabel")}</p>
-                    <p className="font-heading text-6xl font-extrabold">{club.foundedYear}</p>
+                    <p className="text-sm font-bold">{t("foundedLabel")}</p>
+                    <p className="font-heading text-6xl font-bold">{club.foundedYear}</p>
                   </div>
                   {/* The school's own logo (admin upload): small, on this page only. */}
                   {branding.schoolLogo && (
@@ -134,8 +135,8 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
                 </div>
               )}
               {mission && (
-                <div className="rounded-3xl bg-brand-purple-soft p-6">
-                  <h2 className="mb-2 text-xl font-extrabold">{t("missionTitle")}</h2>
+                <div className="rounded-3xl bg-sky p-6 text-on-accent">
+                  <h2 className="mb-2 text-xl font-bold">{t("missionTitle")}</h2>
                   <p>{mission}</p>
                 </div>
               )}
@@ -182,7 +183,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
           <div className={cn("reveal-group grid gap-6", columns.length > 1 && "lg:grid-cols-3")}>
             {columns.map((col) => (
               <div key={col.key} className={cn("flex flex-col rounded-3xl p-6 sm:p-8", col.tone)}>
-                <h3 className="text-2xl font-extrabold">{col.title}</h3>
+                <h3 className={cn("text-2xl font-bold", col.check)}>{col.title}</h3>
                 <p className="mt-2 mb-4 text-base text-muted-foreground sm:text-sm">{col.body}</p>
                 <ul className="flex-1 space-y-3">
                   {col.items.map((item) => (
@@ -202,10 +203,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
                 </ul>
                 <Link
                   href={{ pathname: "/news", query: { category: col.key } }}
-                  className={cn(
-                    "mt-3 inline-flex min-h-11 items-center text-sm font-bold hover:underline",
-                    col.check,
-                  )}
+                  className="mt-3 inline-flex min-h-11 items-center text-sm font-bold text-link hover:underline"
                 >
                   {t("directionAll", { direction: col.title })} →
                 </Link>

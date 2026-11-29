@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { displayYear, groupByYear } from "@/lib/school-year";
 import { cn } from "@/lib/utils";
 
@@ -21,48 +22,51 @@ export function pickYear(value: string | null, years: readonly string[]) {
   return value && years.includes(value) ? value : "";
 }
 
-const chip = (active: boolean) =>
-  cn(
-    "inline-flex min-h-11 items-center rounded-full bg-card px-4 text-sm font-semibold whitespace-nowrap ring-1 ring-border transition-colors hover:bg-muted",
-    active && "bg-brand-green text-brand-ink ring-brand-green hover:bg-brand-green",
-  );
+const ALL = "all";
 
 /**
- * "Бүгд · 2026–2027 · 2025–2026": filters a cached list by school year (?year=). Hidden when
- * there is only one year (a filter with one option says nothing). Links work without JS.
+ * School-year filter (?year=): «Бүгд» or one year. A native select styled like the shadcn Select
+ * (public pages stay light: no popover library). Hidden when there is only one year.
  */
 export function YearChips({
   years,
   active,
   labels,
-  href,
   onPick,
+  className,
 }: {
   /** Years that have items, newest first. */
   years: readonly string[];
   active: string;
   labels: YearLabels;
-  href: (year: string) => string;
   onPick: (year: string) => (e: React.MouseEvent) => void;
+  className?: string;
 }) {
   if (years.length < 2) return null;
   return (
-    <nav aria-label={labels.label} className="mb-6">
-      <ul className="flex flex-wrap gap-2">
-        {["", ...years].map((y) => (
-          <li key={y || "all"}>
-            <a
-              href={href(y)}
-              onClick={onPick(y)}
-              className={chip(active === y)}
-              aria-current={active === y ? "page" : undefined}
-            >
-              {y ? displayYear(y) : labels.all}
-            </a>
-          </li>
+    <span className={cn("relative inline-flex", className)}>
+      <select
+        aria-label={labels.label}
+        value={active || ALL}
+        onChange={(e) =>
+          onPick(e.target.value === ALL ? "" : e.target.value)({
+            preventDefault() {},
+          } as unknown as React.MouseEvent)
+        }
+        className="h-10 min-w-40 appearance-none rounded-full border border-input bg-card pr-9 pl-4 text-sm font-semibold transition-colors outline-none hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:h-11"
+      >
+        <option value={ALL}>{labels.all}</option>
+        {years.map((y) => (
+          <option key={y} value={y}>
+            {fill(labels.heading, y)}
+          </option>
         ))}
-      </ul>
-    </nav>
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      />
+    </span>
   );
 }
 
@@ -93,7 +97,7 @@ export function YearGroups<T extends { id: string; year: string }>({
         <section key={g.year} aria-labelledby={`year-${g.year}`}>
           <Heading
             id={`year-${g.year}`}
-            className="mb-5 flex items-center gap-3 text-xl font-extrabold sm:text-2xl"
+            className="mb-5 flex items-center gap-3 text-[26px] leading-8 font-bold"
           >
             <span>
               {fill(i === 0 && before?.year === g.year ? labels.continued : labels.heading, g.year)}

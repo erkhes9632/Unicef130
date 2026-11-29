@@ -52,10 +52,9 @@ export function SdgExplorer({
                   onClick={() => setSelected(g.n)}
                   style={{ backgroundColor: g.color }}
                   className={cn(
-                    "relative flex aspect-square w-full flex-col items-center justify-center rounded-xl font-heading font-extrabold shadow-soft transition-[scale] duration-200 hover:scale-105 hover:shadow-lift focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none sm:rounded-2xl",
+                    "relative flex aspect-square w-full flex-col items-center justify-center rounded-xl font-heading font-bold focus-visible:ring-3 focus-visible:ring-ring/60 focus-visible:outline-none sm:rounded-2xl",
                     g.light ? "text-white" : "text-black",
-                    isSelected &&
-                      "scale-105 shadow-lift ring-3 ring-foreground ring-offset-2 ring-offset-background",
+                    isSelected && "ring-3 ring-foreground ring-offset-2 ring-offset-background",
                   )}
                 >
                   <span className="text-[0.55rem] leading-none sm:text-xs">SDG</span>
@@ -65,14 +64,14 @@ export function SdgExplorer({
                   </span>
                   <span
                     aria-hidden="true"
-                    className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-background text-[0.65rem] text-foreground shadow ring-1 ring-border sm:size-6 sm:text-xs"
+                    className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-sm bg-background text-[0.65rem] text-foreground shadow ring-1 ring-border sm:size-6 sm:text-xs"
                   >
                     {g.activities.length}
                   </span>
                 </button>
               ) : (
                 <span
-                  className="flex aspect-square w-full flex-col items-center justify-center rounded-xl bg-muted font-heading font-extrabold text-muted-foreground sm:rounded-2xl"
+                  className="flex aspect-square w-full flex-col items-center justify-center rounded-xl bg-muted font-heading font-bold text-muted-foreground sm:rounded-2xl"
                   title={g.name}
                 >
                   <span aria-hidden="true" className="text-[0.55rem] leading-none sm:text-xs">
@@ -101,7 +100,7 @@ export function SdgExplorer({
             style={{ backgroundColor: goal.color }}
             className={cn("p-5 sm:p-6", goal.light ? "text-white" : "text-black")}
           >
-            <p className="font-heading text-4xl font-extrabold">SDG {goal.n}</p>
+            <p className="font-heading text-4xl font-bold">SDG {goal.n}</p>
             <p className="mt-1 text-lg font-bold">{goal.name}</p>
             <p className="mt-1 text-sm font-semibold">{goal.countLabel}</p>
           </div>
@@ -126,7 +125,7 @@ export function SdgExplorer({
             </ul>
             <Link
               href={{ pathname: "/news", query: { sdg: String(goal.n) } }}
-              className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand-cyan-strong hover:underline"
+              className="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-bold text-link hover:underline"
             >
               {labels.news} <ArrowRight className="size-4" aria-hidden="true" />
             </Link>

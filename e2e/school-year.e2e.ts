@@ -118,9 +118,8 @@ test("news: grouped by school year, newest first", async ({ page }) => {
   });
   const headings = await page.locator("#news-list h2").allTextContents();
   expect(headings).toEqual(["2026–2027 хичээлийн жил", "2025–2026 хичээлийн жил"]);
-  await expect(page.getByRole("link", { name: "2025–2026" })).toBeVisible();
-  // Year chip: only that year, kept in the address.
-  await page.getByRole("link", { name: "2025–2026" }).click();
+  // School-year Select: only that year, kept in the address.
+  await page.getByRole("combobox", { name: "Хичээлийн жил" }).selectOption("2025-2026");
   await expect(page).toHaveURL(/\?year=2025-2026/);
   expect(await page.locator("#news-list h2").allTextContents()).toEqual([
     "2025–2026 хичээлийн жил",

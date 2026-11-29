@@ -49,7 +49,7 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
             {items.map((f) => (
               <details
                 key={f.id}
-                className="group rounded-2xl bg-card ring-1 ring-border open:ring-brand-cyan"
+                className="group rounded-2xl bg-card ring-1 ring-border open:ring-link"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-bold [&::-webkit-details-marker]:hidden">
                   {f.question}

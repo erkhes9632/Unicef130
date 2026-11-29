@@ -1,24 +1,33 @@
 import { getLocale } from "next-intl/server";
+import { categoryClasses } from "@/lib/category-colors";
 import { formatDate } from "@/lib/dates/format";
 import { cn } from "@/lib/utils";
 
-/** Calendar-page style date: month on top, big day number. */
-export async function DateBadge({ date, className }: { date: string; className?: string }) {
+/** Date block (design v3): big day over the month, on the category colour, 84 px, radius 20. */
+export async function DateBadge({
+  date,
+  category,
+  className,
+}: {
+  date: string;
+  /** Club direction / news category (its colour); sky when unknown. */
+  category?: string | null;
+  className?: string;
+}) {
   const locale = await getLocale();
   const d = new Date(date);
   return (
     <div
       className={cn(
-        "flex w-16 shrink-0 flex-col items-center self-start overflow-hidden rounded-2xl bg-card text-center ring-1 ring-border",
+        "flex size-[84px] shrink-0 flex-col items-center justify-center rounded-xl text-center text-on-accent",
+        categoryClasses(category).fill,
         className,
       )}
     >
-      <span className="w-full bg-brand-cyan py-1 text-[11px] font-bold text-brand-ink">
-        {formatDate(locale, d, "monthShort")}
-      </span>
-      <span className="py-1.5 font-heading text-2xl leading-none font-extrabold">
+      <span className="text-[30px] leading-[30px] font-bold tabular-nums">
         {formatDate(locale, d, "day")}
       </span>
+      <span className="mt-1 text-xs font-semibold">{formatDate(locale, d, "monthShort")}</span>
     </div>
   );
 }

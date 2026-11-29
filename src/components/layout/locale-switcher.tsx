@@ -28,28 +28,27 @@ function useSwitch() {
   return { target, go, pending };
 }
 
-/** Header: compact button «EN» / «МН». */
-export function LocaleSwitcher() {
+/** Header: the language button (Languages icon + «EN» / «МН», the language it switches to). */
+export function LocaleSwitcher({ className }: { className?: string }) {
   const t = useTranslations("Locale");
   const { target, go, pending } = useSwitch();
   const label = t("switchTo", { language: t(target) });
   return (
-    <Button
-      variant="ghost"
-      size="icon"
+    <button
+      type="button"
       onClick={go}
       disabled={pending}
       title={label}
-      className="w-auto min-w-11 gap-1 px-2.5"
+      className={cn(
+        "inline-flex h-10 items-center gap-1 rounded-full px-2.5 text-sm font-semibold transition-colors duration-150 hover:bg-surface-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50",
+        className,
+      )}
     >
-      <Languages className="size-4.5" aria-hidden="true" />
+      <Languages className="size-[19px]" aria-hidden="true" />
       {/* Name = visible "EN" + the full action (WCAG 2.5.3: the label contains the visible text). */}
-      {/* Icon only at lg–2xl, where the desktop nav needs the room. */}
-      <span lang={target} className="text-xs font-bold max-sm:sr-only lg:max-2xl:sr-only">
-        {SHORT[target]}
-      </span>
+      <span lang={target}>{SHORT[target]}</span>
       <span className="sr-only">{label}</span>
-    </Button>
+    </button>
   );
 }
 

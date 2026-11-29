@@ -42,7 +42,7 @@ export default async function SignInPage({
       ) : (
         <>
           {/* The Clerk card brings its own heading; without Clerk the page needs one. */}
-          <h1 className="text-3xl font-extrabold">{t("signInTitle")}</h1>
+          <h1 className="text-3xl font-bold">{t("signInTitle")}</h1>
           <p role="status" className="max-w-md rounded-2xl bg-muted/60 p-6 text-center">
             {t("unavailable")}
           </p>

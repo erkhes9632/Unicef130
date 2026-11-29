@@ -116,7 +116,7 @@ export function FormAlert({
       role={state.ok ? "status" : "alert"}
       className={cn(
         "flex items-center gap-2 rounded-xl p-3 text-sm font-medium",
-        state.ok ? "bg-brand-green-soft text-foreground" : "bg-destructive/10 text-destructive",
+        state.ok ? "bg-success-soft text-foreground" : "bg-destructive/10 text-destructive",
       )}
     >
       {state.ok ? <CheckCircle2 className="size-4" /> : <AlertCircle className="size-4" />}

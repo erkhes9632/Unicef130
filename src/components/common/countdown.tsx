@@ -70,7 +70,7 @@ export function Countdown({
         <div key={label} className="rounded-2xl bg-card p-3 text-center ring-1 ring-border">
           <div
             suppressHydrationWarning
-            className="font-heading text-2xl font-extrabold tabular-nums sm:text-4xl"
+            className="font-heading text-2xl font-bold tabular-nums sm:text-4xl"
           >
             {pad(value)}
           </div>

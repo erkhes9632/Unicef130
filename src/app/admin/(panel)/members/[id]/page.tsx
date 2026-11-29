@@ -82,8 +82,8 @@ export default async function EditMemberPage({
                 href={`/admin/members/${id}?year=${y.schoolYear}`}
                 aria-current={y.schoolYear === year ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-4 font-semibold ring-1 ring-border hover:bg-muted",
-                  y.schoolYear === year && "bg-brand-cyan text-brand-ink ring-brand-cyan",
+                  "inline-flex min-h-11 items-center rounded-lg px-4 font-semibold ring-1 ring-border hover:bg-muted",
+                  y.schoolYear === year && "bg-primary text-primary-foreground ring-primary",
                 )}
               >
                 {displayYear(y.schoolYear)} · {y.role === "leadership" ? "Удирдлага" : "Гишүүн"}
@@ -98,12 +98,7 @@ export default async function EditMemberPage({
                 description="Гишүүнээр нэмэгдэнэ (нэр нийтэд харагдахгүй). Дараа нь үүргийг засна."
                 confirmLabel="Нэмэх"
                 trigger={
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="min-h-11 rounded-full"
-                  >
+                  <Button type="button" variant="outline" size="sm" className="min-h-11 rounded-lg">
                     + {displayYear(y)}
                   </Button>
                 }
@@ -112,7 +107,7 @@ export default async function EditMemberPage({
           ))}
         </ul>
         {past && (
-          <p className="mt-3 rounded-xl bg-brand-gold-soft p-3 text-sm">
+          <p className="mt-3 rounded-xl bg-warning-soft p-3 text-sm">
             <strong>Өмнөх жилийн мэдээлэл</strong> ({displayYear(year)}) — засах боломжтой.
           </p>
         )}

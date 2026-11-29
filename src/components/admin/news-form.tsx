@@ -167,7 +167,7 @@ export function NewsForm({
               type="checkbox"
               name="featured"
               defaultChecked={initial?.featured ?? false}
-              className="size-4 accent-[var(--brand-cyan)]"
+              className="size-4 accent-[var(--link)]"
             />
             Онцлох мэдээ (нүүр хуудсанд эхэнд)
           </label>

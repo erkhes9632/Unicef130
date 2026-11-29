@@ -92,16 +92,6 @@ export async function getAlbumBySlug(locale: Locale, slug: string) {
   return toItem(locale, a, imgs.get(a.id) ?? []);
 }
 
-/** A few recent images across albums for the homepage preview. */
-export async function getGalleryPreview(locale: Locale, limit = 6) {
-  const albumsList = await listAlbums(locale);
-  return albumsList
-    .flatMap((a) =>
-      a.images.slice(0, 3).map((img) => ({ ...img, albumSlug: a.slug, albumTitle: a.title })),
-    )
-    .slice(0, limit);
-}
-
 /** A published album by id (photos under a news post, the album of an activity). */
 export async function getAlbumById(locale: Locale, id: string) {
   const db = await getDb();

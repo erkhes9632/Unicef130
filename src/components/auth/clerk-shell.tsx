@@ -22,7 +22,8 @@ export async function ClerkShell({
   const toaster = (
     <Toaster
       richColors
-      position="top-center"
+      position="bottom-right"
+      duration={2500}
       customAriaLabel={locale === "en" ? "Notifications" : "Мэдэгдлүүд"}
     />
   );

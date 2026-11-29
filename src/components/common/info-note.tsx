@@ -16,7 +16,7 @@ export function InfoNote({
         className,
       )}
     >
-      <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
+      <Info className="mt-0.5 size-4 shrink-0 text-link" aria-hidden="true" />
       <span>{children}</span>
     </p>
   );

@@ -9,6 +9,7 @@ import { UB_OFFSET_MS } from "./ub-time";
  */
 type DateStyle =
   | "long" // 2026 оны 11-р сарын 5  | November 5, 2026
+  | "numeric" // 2026.11.05 (both locales: card meta lines)
   | "full" // 2026 оны 11-р сарын 20, Баасан гараг | Friday, November 20, 2026
   | "monthShort" // 11-р сар | Nov
   | "monthYear" // 2026 оны 11-р сар | November 2026
@@ -33,6 +34,7 @@ function ub(date: Date | string | number) {
 
 const EN_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   long: { year: "numeric", month: "long", day: "numeric" },
+  numeric: { year: "numeric", month: "2-digit", day: "2-digit" },
   full: { weekday: "long", year: "numeric", month: "long", day: "numeric" },
   monthShort: { month: "short" },
   monthYear: { year: "numeric", month: "long" },
@@ -42,6 +44,10 @@ const EN_OPTIONS: Record<DateStyle, Intl.DateTimeFormatOptions> = {
 };
 
 export function formatDate(locale: Locale, date: Date | string | number, style: DateStyle): string {
+  if (style === "numeric") {
+    const p = ub(date);
+    return `${p.year}.${String(p.month).padStart(2, "0")}.${String(p.day).padStart(2, "0")}`;
+  }
   if (locale !== "mn") {
     return new Intl.DateTimeFormat("en-US", {
       ...EN_OPTIONS[style],

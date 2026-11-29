@@ -13,7 +13,9 @@ const token = (name: string) => {
   return m[1];
 };
 const dark = css.slice(css.indexOf(".dark {"));
-const darkToken = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,8})`).exec(dark)![1];
+// Tokens shared by both themes (primary, …) are defined once in :root.
+const darkToken = (name: string) =>
+  new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,8})`).exec(dark)?.[1] ?? token(name);
 
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -36,12 +38,12 @@ export function notFoundHtml(locale: "mn" | "en") {
 <title>${escape(t.title)} | ${escape(t.name)}</title>
 <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light dark;--bg:${token("brand-paper")};--fg:${token("brand-ink")};--muted:${token("muted-foreground")};--accent:${token("brand-cyan-strong")};--btn:${token("brand-cyan")};--btn-fg:${token("brand-ink")}}
-@media (prefers-color-scheme:dark){:root{--bg:${token("brand-night")};--fg:${darkToken("foreground")};--muted:${darkToken("muted-foreground")};--accent:${darkToken("brand-cyan-strong")}}.light{display:none}}
+:root{color-scheme:light dark;--bg:${token("background")};--fg:${token("foreground")};--muted:${token("muted-foreground")};--accent:${token("link")};--btn:${token("primary")};--btn-fg:${token("primary-foreground")}}
+@media (prefers-color-scheme:dark){:root{--bg:${darkToken("background")};--fg:${darkToken("foreground")};--muted:${darkToken("muted-foreground")};--accent:${darkToken("link")};--btn:${darkToken("primary")};--btn-fg:${darkToken("primary-foreground")}}.light{display:none}}
 @media (prefers-color-scheme:light){.dark{display:none}}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:2rem}
 main{max-width:28rem}img{display:block;margin:0 auto 1.5rem}
-.code{font-size:4.5rem;font-weight:800;line-height:1;color:var(--accent);margin:0}
+.code{font-size:4.5rem;font-weight:700;line-height:1;color:var(--accent);margin:0}
 h1{font-size:1.75rem;margin:1rem 0 .5rem}p{color:var(--muted);margin:0}
 a.btn{display:inline-flex;align-items:center;min-height:44px;margin-top:2rem;padding:0 1.5rem;border-radius:999px;background:var(--btn);color:var(--btn-fg);font-weight:700;text-decoration:none}
 a.btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}

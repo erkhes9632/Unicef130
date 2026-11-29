@@ -6,6 +6,7 @@ import { FilterBar } from "@/components/admin/filter-bar";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Pager } from "@/components/admin/pager";
 import { EditProfileDialog, UserRowActions } from "@/components/admin/users-client";
+import { EmailText } from "@/components/common/email-text";
 import { profileLabels, splitLegacyName } from "@/components/me/profile-card";
 import { Badge } from "@/components/ui/badge";
 import { getDb } from "@/db";
@@ -141,15 +142,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                     {hasName ? (
                       <>
                         <span className="font-bold">{r.name}</span>
-                        <span className="text-sm break-all text-muted-foreground">{r.email}</span>
+                        <EmailText value={r.email} className="text-sm text-muted-foreground" />
                       </>
                     ) : (
                       <>
-                        <span className="font-bold break-all">{r.email}</span>
+                        <EmailText value={r.email} className="font-bold" />
                         <Badge variant="outline">Нэр оруулаагүй</Badge>
                       </>
                     )}
-                    <Badge variant={role === "admin" ? "default" : "secondary"}>
+                    <Badge variant={role === "admin" ? "sky" : "secondary"}>
                       {roleLabel(role)}
                     </Badge>
                     {r.className && <Badge variant="outline">{r.className}</Badge>}
@@ -172,7 +173,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                       </Link>
                     )}
                     {role === "admin" && !r.twoFactorEnabled && (
-                      <span className="font-semibold text-brand-gold-strong">
+                      <span className="font-semibold text-warning">
                         Хоёр шаттай баталгаажуулалт асаагаагүй
                       </span>
                     )}

@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { SDGS } from "@/lib/sdg";
 import { cn } from "@/lib/utils";
 
-/** Official-color SDG badges: number + short name, each linking to the posts for that goal. */
+/** SDG badges (blue tint): number + short name, each linking to the posts for that goal. */
 export async function SdgBadges({
   sdgs,
   size = "default",
@@ -26,13 +26,12 @@ export async function SdgBadges({
         const label = locale === "en" ? info.en : info.mn;
         const body = (
           <>
-            <span className="font-heading font-extrabold">SDG {n}</span>
+            <span className="font-heading font-bold">SDG {n}</span>
             {size === "default" && <span className="font-medium">{label}</span>}
           </>
         );
         const cls = cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs shadow-sm",
-          info.text === "light" ? "text-white" : "text-black",
+          "inline-flex items-center gap-1.5 rounded-sm bg-sky px-3 py-1 text-xs text-on-accent",
           linked && "tap-target transition-opacity hover:opacity-85",
         );
         return (
@@ -40,14 +39,13 @@ export async function SdgBadges({
             {linked ? (
               <Link
                 href={{ pathname: "/news", query: { sdg: String(n) } }}
-                style={{ backgroundColor: info.color }}
                 className={cls}
                 title={`SDG ${n}: ${label}`}
               >
                 {body}
               </Link>
             ) : (
-              <span style={{ backgroundColor: info.color }} className={cls} title={label}>
+              <span className={cls} title={label}>
                 {body}
               </span>
             )}

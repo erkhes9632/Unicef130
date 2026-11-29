@@ -19,7 +19,11 @@ test("dashboard: official totals, working «Хийх зүйлс» links, CSV, an
   page,
 }) => {
   await signInAsAdmin(page);
+  // The full statistics live on «Статистик» (/admin/statistics); «Өнөөдөр» keeps the to-do list.
   await page.goto("/admin");
+  await expect(page.locator("h1").first()).toBeVisible();
+  await page.goto("/admin/statistics");
+  await expect(page.getByRole("heading", { level: 1, name: "Статистик" })).toBeVisible();
   const total = localQuery<{
     members_joined: number;
     members_active: number;
@@ -33,8 +37,10 @@ test("dashboard: official totals, working «Хийх зүйлс» links, CSV, an
       await expect(
         main.getByText(new RegExp(`\\b${n.toLocaleString("en-US")}\\b`)).first(),
       ).toBeVisible();
-  await expect(main.getByText(/Зочдын статистик холбогдоогүй/)).toBeVisible();
+  await expect(main.getByText(/Зочдын статистик холбогдоогүй/).first()).toBeVisible();
 
+  await page.goto("/admin");
+  await expect(main.getByText(/Зочдын статистик холбогдоогүй/)).toBeVisible();
   const todoLinks = await page
     .locator('section[aria-labelledby="todo-title"] a')
     .evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).getAttribute("href")!));

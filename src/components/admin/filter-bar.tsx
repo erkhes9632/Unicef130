@@ -197,7 +197,7 @@ export function FilterBar({
                 <input
                   type="checkbox"
                   name={f.name}
-                  className="size-5 accent-brand-cyan"
+                  className="size-5 accent-link"
                   checked={params.get(f.name) === "1"}
                   onChange={(e) => apply({ [f.name]: e.target.checked ? "1" : "" })}
                 />

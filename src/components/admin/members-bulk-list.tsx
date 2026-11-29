@@ -60,7 +60,7 @@ function WhereShown({ group }: { group: AdminMemberRow["group"] }) {
       href="/members"
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 font-semibold text-brand-green-strong underline-offset-4 hover:underline"
+      className="inline-flex items-center gap-1 font-semibold text-success underline-offset-4 hover:underline"
     >
       <Eye className="size-3" aria-hidden="true" />
       Нийтэд харагдана → {group === "leadership" ? "«Бидний тухай», /members" : "/members"} хуудсанд
@@ -123,7 +123,7 @@ export function MembersBulkList({
         <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
           <input
             type="checkbox"
-            className="size-5 accent-[var(--brand-cyan)]"
+            className="size-5 accent-[var(--link)]"
             checked={allSelected}
             onChange={() => setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))}
           />
@@ -156,26 +156,24 @@ export function MembersBulkList({
           <li key={m.id} className="flex flex-wrap items-center gap-3 p-3 sm:flex-nowrap sm:p-4">
             <input
               type="checkbox"
-              className="size-5 shrink-0 accent-[var(--brand-cyan)]"
+              className="size-5 shrink-0 accent-[var(--link)]"
               aria-label={`Сонгох: ${m.name}`}
               checked={selected.has(m.id)}
               onChange={() => toggle(m.id)}
             />
             <div className="min-w-0 flex-1">
-              <Link href={editHref(m.id)} className="font-semibold hover:text-brand-cyan-strong">
+              <Link href={editHref(m.id)} className="font-semibold hover:text-link">
                 {m.name}
               </Link>
               {m.nameEn && <span className="ml-2 text-xs text-muted-foreground">{m.nameEn}</span>}
               <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Badge variant={m.group === "leadership" ? "default" : "secondary"}>
+                <Badge variant={m.group === "leadership" ? "sky" : "secondary"}>
                   {memberGroupLabel[m.group]}
                 </Badge>
                 <span>{m.role}</span>
                 {m.className && <span>· {m.className}</span>}
                 {m.team && <span>· {m.team} баг</span>}
-                {m.userId && (
-                  <span className="font-semibold text-brand-cyan-strong">· сайтад бүртгэлтэй</span>
-                )}
+                {m.userId && <span className="font-semibold text-link">· сайтад бүртгэлтэй</span>}
                 {m.volunteerHours !== null && (
                   <span>
                     · {m.volunteerHours} цаг

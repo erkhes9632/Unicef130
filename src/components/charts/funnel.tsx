@@ -37,7 +37,7 @@ export function Funnel({
               aria-hidden="true"
               width="100%"
               height="12"
-              className="block overflow-hidden rounded-full"
+              className="block overflow-hidden rounded-sm"
             >
               <rect width="100%" height="12" className="fill-muted" />
               <rect

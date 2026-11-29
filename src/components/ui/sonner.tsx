@@ -24,25 +24,25 @@ const Toaster = ({ ...props }: ToasterProps) => {
         error: <OctagonXIcon className="size-4" />,
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
+      // Design v3: ink toasts (foreground background, page-colour text) in both themes.
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-          // Rich colours from our tokens (AA in both themes; Sonner's defaults are 4.25:1).
-          "--success-bg": "var(--popover)",
-          "--success-text": "var(--success)",
-          "--success-border": "var(--border)",
-          "--error-bg": "var(--popover)",
-          "--error-text": "var(--destructive)",
-          "--error-border": "var(--border)",
-          "--warning-bg": "var(--popover)",
-          "--warning-text": "var(--warning)",
-          "--warning-border": "var(--border)",
-          "--info-bg": "var(--popover)",
-          "--info-text": "var(--info)",
-          "--info-border": "var(--border)",
+          "--normal-bg": "var(--foreground)",
+          "--normal-text": "var(--background)",
+          "--normal-border": "var(--foreground)",
+          "--border-radius": "16px",
+          "--success-bg": "var(--foreground)",
+          "--success-text": "var(--background)",
+          "--success-border": "var(--foreground)",
+          "--error-bg": "var(--foreground)",
+          "--error-text": "var(--background)",
+          "--error-border": "var(--foreground)",
+          "--warning-bg": "var(--foreground)",
+          "--warning-text": "var(--background)",
+          "--warning-border": "var(--foreground)",
+          "--info-bg": "var(--foreground)",
+          "--info-text": "var(--background)",
+          "--info-border": "var(--foreground)",
         } as React.CSSProperties
       }
       toastOptions={{

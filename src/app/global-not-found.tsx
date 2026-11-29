@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { cn } from "@/lib/utils";
-import { fontBody, fontDisplay } from "./fonts";
+import { fontSans } from "./fonts";
 import "./globals.css";
 
 // 404 for URLs outside the public site (unknown /admin, /api, /auth paths). Public URLs render
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "404 — 130-р сургуулийн 
 
 export default function GlobalNotFound() {
   return (
-    <html lang="mn" className={cn(fontDisplay.variable, fontBody.variable, "h-full")}>
+    <html lang="mn" className={cn(fontSans.variable, "h-full")}>
       <body className="flex min-h-full flex-col items-center justify-center gap-4 p-6 text-center">
         <BrandLogo
           variant="mark"
@@ -20,11 +20,11 @@ export default function GlobalNotFound() {
           height={120}
           tone="light"
         />
-        <h1 className="text-3xl font-extrabold">Хуудас олдсонгүй</h1>
+        <h1 className="text-3xl font-bold">Хуудас олдсонгүй</h1>
         <p className="text-muted-foreground" lang="en">
           Page not found.
         </p>
-        <Link href="/" className="font-semibold text-brand-cyan-strong underline">
+        <Link href="/" className="font-semibold text-link underline">
           Нүүр хуудас руу буцах
         </Link>
       </body>

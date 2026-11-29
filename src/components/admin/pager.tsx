@@ -28,7 +28,7 @@ export function Pager({
     return s ? `${path}?${s}` : path;
   };
   const link =
-    "inline-flex min-h-11 items-center gap-1 rounded-full px-4 font-semibold ring-1 ring-border hover:bg-muted";
+    "inline-flex min-h-11 items-center gap-1 rounded-lg px-4 font-semibold ring-1 ring-border hover:bg-muted";
   return (
     <nav aria-label="Хуудаслалт" className="mt-4 flex items-center justify-between gap-3 text-sm">
       {page > 1 ? (

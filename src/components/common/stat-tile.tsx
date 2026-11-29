@@ -3,12 +3,11 @@ import { CountUp } from "@/components/common/count-up";
 import { cn } from "@/lib/utils";
 
 const tones = {
-  cyan: "bg-brand-cyan-soft text-brand-cyan-strong",
-  purple: "bg-brand-purple-soft text-brand-purple-strong",
-  green: "bg-brand-green-soft text-brand-green-strong",
-  gold: "bg-brand-gold-soft text-brand-gold-strong",
-  coral: "bg-brand-coral-soft text-brand-coral-strong",
-  blue: "bg-brand-blue-soft text-brand-blue-strong",
+  primary: "bg-sky text-on-accent",
+  neutral: "bg-surface-2 text-foreground",
+  accent: "bg-yellow text-on-accent",
+  /** On the blue band: a light icon tile, the label in the band's text colour. */
+  onPrimary: "bg-primary-foreground/15 text-primary-foreground",
 } as const;
 export type StatTone = keyof typeof tones;
 
@@ -20,7 +19,7 @@ export function StatTile({
   icon: Icon,
   value,
   label,
-  tone = "cyan",
+  tone = "primary",
   className,
 }: {
   icon: LucideIcon;
@@ -38,10 +37,17 @@ export function StatTile({
         <Icon className="size-6" />
       </span>
       <div className="min-w-0">
-        <p className="font-heading text-[clamp(1.6rem,1.3rem+1.2vw,2.25rem)] leading-none font-extrabold tabular-nums">
+        <p className="font-heading text-[clamp(1.6rem,1.3rem+1.2vw,2.25rem)] leading-none font-bold tabular-nums">
           <CountUp value={value} />
         </p>
-        <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{label}</p>
+        <p
+          className={cn(
+            "mt-1.5 text-sm leading-snug",
+            tone === "onPrimary" ? "opacity-85" : "text-muted-foreground",
+          )}
+        >
+          {label}
+        </p>
       </div>
     </div>
   );

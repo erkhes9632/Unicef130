@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useActionState, useEffect, useId, useRef } from "react";
 import { toast } from "sonner";
 import { keepValuesOnSubmit } from "@/components/admin/form";
+import { EmailText } from "@/components/common/email-text";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NAME_MAX } from "@/lib/users/profile";
@@ -142,7 +143,9 @@ export function ProfileForm({
       </div>
       <div className="space-y-1 text-sm">
         <p className="font-semibold">{labels.email}</p>
-        <p className="rounded-lg bg-muted/60 px-3 py-2.5 break-all">{email}</p>
+        <p className="rounded-lg bg-muted/60 px-3 py-2.5">
+          <EmailText value={email} />
+        </p>
         <p className="text-xs text-muted-foreground">{labels.emailNote}</p>
       </div>
       <Button type="submit" disabled={pending}>

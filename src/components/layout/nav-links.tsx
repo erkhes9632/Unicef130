@@ -41,8 +41,8 @@ const visible = (items: NavKeyT[], showFaq: boolean) =>
 
 const linkCls = (active: boolean) =>
   cn(
-    "inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-foreground/80 transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-muted",
-    active && "bg-brand-cyan-soft text-brand-cyan-strong",
+    "inline-flex min-h-10 items-center gap-1 rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-surface-1 hover:text-foreground aria-expanded:bg-surface-1 aria-expanded:text-foreground",
+    active && "bg-surface-1 text-foreground",
   );
 
 export function NavLinks({ className, showFaq }: { className?: string; showFaq: boolean }) {
@@ -50,7 +50,7 @@ export function NavLinks({ className, showFaq }: { className?: string; showFaq: 
   const pathname = usePathname();
 
   return (
-    <ul className={cn("flex items-center gap-0.5", className)}>
+    <ul className={cn("flex items-center gap-1.5", className)}>
       {desktopNav.map((entry) => {
         if ("key" in entry) {
           const href = hrefOf(entry.key);
@@ -81,8 +81,8 @@ export function NavLinks({ className, showFaq }: { className?: string; showFaq: 
                       href={href}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold hover:bg-muted focus-visible:bg-muted",
-                        current && "text-brand-cyan-strong",
+                        "flex min-h-10 items-center rounded-[10px] px-3 text-sm hover:bg-surface-1 focus-visible:bg-surface-1",
+                        current && "font-semibold",
                       )}
                     >
                       {t(k)}
@@ -114,9 +114,7 @@ export function MobileNavLinks({
       {mobileNav.map((section, i) => (
         <div key={section.title ?? i}>
           {section.title && (
-            <p className="px-4 pb-1 text-xs font-bold tracking-[0.08em] text-muted-foreground uppercase">
-              {t(section.title)}
-            </p>
+            <p className="px-4 pb-1 text-xs font-bold text-muted-foreground">{t(section.title)}</p>
           )}
           <ul className="flex flex-col">
             {visible(section.items, showFaq).map((key) => {
@@ -130,7 +128,7 @@ export function MobileNavLinks({
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex min-h-11 items-center rounded-2xl px-4 text-base font-semibold transition-colors hover:bg-muted",
-                      active && "bg-brand-cyan-soft text-brand-cyan-strong",
+                      active && "bg-sky font-semibold text-on-accent",
                     )}
                   >
                     {t(key)}

@@ -21,7 +21,7 @@ export function ApplicationStatusSelect({
     <span className="inline-flex items-center gap-2">
       <NativeSelect
         aria-label="Төлөв"
-        className="h-8 w-auto pointer-coarse:h-11"
+        className="h-10 w-auto rounded-full pointer-coarse:h-11"
         defaultValue={value}
         disabled={pending}
         onChange={(e) =>
@@ -39,6 +39,48 @@ export function ApplicationStatusSelect({
         ))}
       </NativeSelect>
       {pending && <Loader2 className="size-4 animate-spin" />}
+    </span>
+  );
+}
+
+/**
+ * Quick decision on an open application: «Татгалзах» (outline) and «Зөвшөөрөх» (blue, = the
+ * «Элссэн» status, which grants membership). The same server action as the status select.
+ */
+export function ApplicationDecisionButtons({
+  name,
+  action,
+}: {
+  name: string;
+  action: (status: string) => Promise<ActionState>;
+}) {
+  const [pending, start] = useTransition();
+  const decide = (status: "accepted" | "rejected") =>
+    start(async () => {
+      const res = await action(status);
+      if (res.ok) toast.success(res.message ?? "OK");
+      else toast.error(res.message ?? "Алдаа");
+    });
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={pending}
+        aria-label={`Татгалзах: ${name}`}
+        onClick={() => decide("rejected")}
+      >
+        Татгалзах
+      </Button>
+      <Button
+        type="button"
+        disabled={pending}
+        aria-label={`Зөвшөөрөх: ${name}`}
+        onClick={() => decide("accepted")}
+      >
+        {pending && <Loader2 className="animate-spin" aria-hidden="true" />}
+        Зөвшөөрөх
+      </Button>
     </span>
   );
 }
