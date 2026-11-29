@@ -51,6 +51,7 @@ next-env.d.ts
 .wrangler
 .dev.vars*
 !.dev.vars.example
+!.dev.vars.prerender
 
 # local working notes and task prompts (kept locally, not published)
 PROGRESS.md

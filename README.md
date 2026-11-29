@@ -292,10 +292,26 @@ more than that, so visitors should only ever get cached pages.
 - **Host header:** every request the Worker passes to the app carries a Host (`withHost` in
   `worker.ts`); OpenNext puts it into the background re-render message, and without it the
   Durable Object failed and stale pages never refreshed.
-- **After a deploy** the cache is empty: `bun run deploy` runs `bun run cache:warm`, which visits
-  every page from the sitemap one at a time, a second apart, reads each response to the end,
-  and retries a 5xx once after 8 s. Any page that still fails makes it exit 1 (with the body of
-  the first failure).
+- **Releases pre-render the public pages** (`src/lib/prerender.ts`): a new version starts with
+  an empty page cache, and a first render on the Worker costs 30–60 ms of CPU locally (several
+  times that on Cloudflare) — the Free plan stops such renders after a short burst (release of
+  2026-11-29: every news and event page answered 503 during the pre-warm). `bun run release`,
+  `deploy` and `upload` build with `bun run cf:build:release` (`PRERENDER_PUBLIC=release`):
+  `next build` renders every locale's sections plus every news, event and album page from the
+  production database, read through the `prerender` environment in `wrangler.jsonc` (remote D1,
+  SELECTs only; `.dev.vars.prerender` keeps the local `.dev.vars` out), and the upload puts them
+  into the new version's page cache. The Worker then serves them as cache hits (~2–5 ms of CPU;
+  measured on every news and event address). The build stops if the data is not production's,
+  and the release stops before uploading if too few pages were pre-rendered.
+  `PRERENDER_PUBLIC=local bun run cf:build` does the same with the local data, for measuring
+  only. Other builds pre-render nothing (pages render on their first visit, ISR).
+- **Cache warm-up** (`bun run cache:warm`, run by `release` on the new version at 0 % and by
+  `deploy`): every page from the sitemap, one at a time, each response read to the end. No pause
+  after a cache hit, `--pause` seconds (default 5) after a page the Worker had to render. Two
+  failures of the same kind in a row (`/news/*`, or a section in mn and en) stop it at once,
+  with the reason (Cloudflare's CPU stop = 503 / error 1102) and the body of the first
+  failure; a single failure is tried once more at the end. Any failure → exit 1 (the release
+  then removes the new version again).
 - **Unknown URLs:** `worker.ts` answers them with a static HTML file per language
   (`public/errors/404.html`, `404-en.html`, status 404) — a path no route can match, or a
   news/event/album address whose slug (or old slug) isn't in D1 (`src/lib/not-found-route.ts`).
@@ -337,7 +353,10 @@ more than that, so visitors should only ever get cached pages.
   only when used (`tests/design.test.ts` guards this). Account areas add Clerk (/join, /sign-in:
   about 360–410 kB gzip).
 - To measure: `bunx wrangler tail` shows `cpuTime` per request; locally, start
-  `bunx wrangler dev --inspector-port 9230` and profile with Chrome DevTools.
+  `bunx wrangler dev --inspector-port 9230` and profile with Chrome DevTools (or the V8 profiler
+  over the inspector socket; a request with `x-prerender-revalidate: <previewModeId>` forces a
+  fresh render, `cloudflare-workers-version-overrides` skips the data-centre copy like the
+  release pre-warm).
 
 ## Privacy
 

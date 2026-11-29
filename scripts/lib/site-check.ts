@@ -26,6 +26,8 @@ export type Result = {
   status: number;
   ray: string;
   body: string;
+  /** `x-opennext-cache` (HIT = served from the page cache, nothing rendered). */
+  cache?: string | null;
   error?: string;
 };
 export type Failure = Result;
@@ -88,6 +90,7 @@ export async function visit(
       status: response.status,
       ray: response.headers.get("cf-ray") ?? "-",
       body: response.status >= 500 ? text : "",
+      cache: response.headers.get("x-opennext-cache"),
     };
   } catch (err) {
     return { path, status: 0, ray: "-", body: "", error: String(err) };

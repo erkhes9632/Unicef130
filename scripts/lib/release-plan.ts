@@ -38,8 +38,9 @@ export function releaseSteps(live: string, next: string) {
   ];
   return {
     pin: deploy(`${live}@100% ${next}@0%`, `release ${next.slice(0, 8)}: pre-warm at 0%`),
-    // Paced: the Free plan's CPU burst budget refills between pages (scripts/warm-cache.ts).
-    warm: ["bun", "scripts/warm-cache.ts", "--version", next, "--pause", "12"],
+    // Pre-rendered pages are cache hits (no pause); a page the Worker renders is followed by a
+    // short pause, and two failures of a kind in a row stop it at once (scripts/warm-cache.ts).
+    warm: ["bun", "scripts/warm-cache.ts", "--version", next],
     check: ["bun", "scripts/smoke.ts", "--version", next],
     unpin: deploy(
       `${live}@100%`,
@@ -48,5 +49,24 @@ export function releaseSteps(live: string, next: string) {
     promote: deploy(`${next}@100%`, `release ${next.slice(0, 8)}: live`),
     smokeLive: ["bun", "scripts/smoke.ts"],
     rollback: `bunx wrangler versions deploy ${live}@100% --yes`,
+  };
+}
+
+/**
+ * Environment of the release build: pre-render the public pages with the production data
+ * (src/lib/prerender.ts, wrangler env "prerender" = remote D1, reads only).
+ */
+export const RELEASE_BUILD_ENV = {
+  PRERENDER_PUBLIC: "release",
+  NEXT_DEV_WRANGLER_ENV: "prerender",
+} as const;
+
+/** The release build must have pre-rendered the pages (else the warm-up renders them all). */
+export function countPrerendered(cacheFiles: string[]) {
+  const pages = cacheFiles.filter((f) => /APP_PAGE\/.+\/(mn|en)(\/|\.cache$)/.test(f));
+  return {
+    pages: pages.length,
+    news: pages.filter((f) => /\/(mn|en)\/news\/[^/]+\.cache$/.test(f)).length,
+    events: pages.filter((f) => /\/(mn|en)\/events\/[^/]+\.cache$/.test(f)).length,
   };
 }

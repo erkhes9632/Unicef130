@@ -1,10 +1,11 @@
 /**
  * Safe production release (replaces `bun run deploy` for production):
  *
- *   1. build, then upload a new Worker version (not live; fills the remote page cache for it)
+ *   1. build with the public pages pre-rendered from the production data, then upload a new
+ *      Worker version (not live; the upload fills its page cache with those pages)
  *   2. deploy it at 0 % next to the live version (visitors stay on the live one)
- *   3. warm every public page ON THE NEW VERSION (cache:warm --version), so it goes live with a
- *      full cache instead of a burst of first renders
+ *   3. warm every public page ON THE NEW VERSION (cache:warm --version): mostly cache hits; it
+ *      stops at once when two pages of a kind fail in a row
  *   4. smoke-test the new version (twice, every public page mn + en, /sign-in, /join)
  *   5. only then give it 100 %, and smoke-test the live site
  *
@@ -17,7 +18,13 @@
  *   bun run release -- --dry-run
  */
 import { parseArgs } from "node:util";
-import { parseLiveVersion, parseUploadedVersion, releaseSteps } from "./lib/release-plan";
+import {
+  countPrerendered,
+  parseLiveVersion,
+  parseUploadedVersion,
+  RELEASE_BUILD_ENV,
+  releaseSteps,
+} from "./lib/release-plan";
 
 const { values } = parseArgs({
   args: Bun.argv.slice(2),
@@ -26,10 +33,16 @@ const { values } = parseArgs({
 const dryRun = !!values["dry-run"];
 
 /** Runs a command with the output shown live; returns exit code and the captured output. */
-async function run(cmd: string[]): Promise<{ code: number; output: string }> {
-  console.log(`\n$ ${cmd.join(" ")}`);
+async function run(
+  cmd: string[],
+  env: Record<string, string> = {},
+): Promise<{ code: number; output: string }> {
+  const prefix = Object.entries(env)
+    .map(([k, v]) => `${k}=${v} `)
+    .join("");
+  console.log(`\n$ ${prefix}${cmd.join(" ")}`);
   if (dryRun) return { code: 0, output: "" };
-  const proc = Bun.spawn(cmd, { stdout: "pipe", stderr: "pipe" });
+  const proc = Bun.spawn(cmd, { stdout: "pipe", stderr: "pipe", env: { ...process.env, ...env } });
   let output = "";
   const pump = async (stream: ReadableStream<Uint8Array>, out: NodeJS.WriteStream) => {
     const decoder = new TextDecoder();
@@ -60,9 +73,28 @@ if (!live)
     "✘ Could not tell which version is live (expected one version at 100 %). Nothing was changed.",
   );
 
-// cf:build = OpenNext build + scripts/patch-bundle.ts (the same bundle as `bun run preview`).
-if ((await run(["bun", "run", "cf:build"])).code !== 0)
-  stop("✘ Build failed. Nothing was changed.");
+// cf:build = OpenNext build + scripts/patch-bundle.ts (the same bundle as `bun run preview`),
+// here with the public pages pre-rendered from the production data (src/lib/prerender.ts):
+// the new version then serves them from its cache instead of rendering them on the Worker
+// (a first render is 30–200 ms of CPU; the Free plan stops them after a short burst).
+if ((await run(["bun", "run", "cf:build"], RELEASE_BUILD_ENV)).code !== 0)
+  stop(
+    "✘ Build failed. Nothing was changed.\n" +
+      'The release build reads the production database (wrangler env "prerender", remote D1):\n' +
+      "check `bunx wrangler whoami` and the output above.",
+  );
+if (!dryRun) {
+  const files = [...new Bun.Glob(".open-next/cache/**/*.cache").scanSync(".")];
+  const counted = countPrerendered(files);
+  console.log(
+    `\nPre-rendered: ${counted.pages} pages (${counted.news} news, ${counted.events} events).`,
+  );
+  if (counted.pages < 20 || counted.news === 0 || counted.events === 0)
+    stop(
+      "✘ The build pre-rendered too few pages, so the new version would have to render them on " +
+        "the Worker (CPU limit). Nothing was uploaded.",
+    );
+}
 const upload = await run(["bunx", "opennextjs-cloudflare", "upload"]);
 const next = dryRun ? "<new-version>" : parseUploadedVersion(upload.output);
 if (upload.code !== 0 || !next) stop("✘ Upload failed. Nothing went live.");

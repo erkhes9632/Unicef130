@@ -83,7 +83,11 @@ const nextConfig: NextConfig = {
   // with them enabled the Worker hangs on workerd ("Cache Components ... setTimeout()" warning).
   // Re-test before enabling again.
   // 404 for URLs outside the two root layouts (app/[locale], app/admin).
-  experimental: { globalNotFound: true },
+  experimental: {
+    globalNotFound: true,
+    // Release pre-render (src/lib/prerender.ts): fewer build workers = fewer remote D1 sessions.
+    ...(process.env.PRERENDER_PUBLIC === "release" ? { cpus: 2 } : {}),
+  },
   images: {
     // Images are served straight from R2 / public (resized in the browser before upload),
     // so the Next.js optimizer (unsupported on Workers without extra bindings) is off.

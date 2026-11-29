@@ -23,13 +23,12 @@ import { getAdjacentNews, getNewsBySlug, getRelatedNews } from "@/lib/data/news"
 import { findSlugRedirect } from "@/lib/data/redirects";
 import { formatDate } from "@/lib/dates/format";
 import { newsCoverTransition } from "@/lib/motion/transitions";
+import { newsParams } from "@/lib/prerender";
 import { withoutRepeatedLead } from "@/lib/rich-text/sanitize";
 import { getSiteUrl, jsonLd, localizedPath, pageMetadata } from "@/lib/seo";
 
-/** Rendered on the first visit, then served from the cache (ISR; see app/[locale]/layout.tsx). */
-export function generateStaticParams() {
-  return [];
-}
+/** Pre-rendered by release builds (lib/prerender.ts); otherwise rendered on the first visit (ISR). */
+export const generateStaticParams = newsParams;
 
 export async function generateMetadata({
   params,

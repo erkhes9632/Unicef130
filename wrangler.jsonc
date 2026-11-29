@@ -77,4 +77,32 @@
   // Local `wrangler dev` / preview would otherwise rewrite request URLs to the route's host above,
   // and Clerk's dev handshake would then send the browser to the live site.
   "dev": { "host": "localhost:8787", "upstream_protocol": "http" },
+  // Release builds only (`bun run release`, src/lib/prerender.ts): `next build` pre-renders the
+  // public pages with the PRODUCTION data, read through these remote D1 bindings (SELECTs only;
+  // nothing is deployed from this environment). Secrets: `.dev.vars.prerender` (none needed,
+  // it only keeps the local `.dev.vars` — localhost SITE_URL, dev keys — out of the build).
+  "env": {
+    "prerender": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "unicef-club-130-db",
+          "database_id": "7f1e5d21-0b3e-4518-93ba-cc30194263ea",
+          "remote": true,
+        },
+        {
+          "binding": "NEXT_TAG_CACHE_D1",
+          "database_name": "unicef-club-130-db",
+          "database_id": "7f1e5d21-0b3e-4518-93ba-cc30194263ea",
+          "remote": true,
+        },
+      ],
+      "vars": {
+        "SITE_URL": "https://130foreverychild.site",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuMTMwZm9yZXZlcnljaGlsZC5zaXRlJA",
+        "GOOGLE_SHEET_TAB": "Applications",
+        "NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION": "1",
+      },
+    },
+  },
 }

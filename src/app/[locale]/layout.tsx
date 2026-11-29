@@ -13,6 +13,7 @@ import { routing } from "@/i18n/routing";
 import { getClubNames } from "@/lib/branding";
 import { pick } from "@/lib/data/localize";
 import { getSiteSettings } from "@/lib/data/settings";
+import { localeParams } from "@/lib/prerender";
 import { getSiteUrl, jsonLd } from "@/lib/seo";
 import { instagramUrl } from "@/lib/settings/types";
 
@@ -24,9 +25,8 @@ import "../globals.css";
  * refreshed in the background (hourly for time-dependent parts like "upcoming events", and on
  * every admin edit via revalidateTag — see lib/admin/revalidate.ts).
  */
-export function generateStaticParams() {
-  return [];
-}
+// Release builds pre-render every locale (lib/prerender.ts); other builds render on first visit.
+export const generateStaticParams = localeParams;
 export const revalidate = 3600;
 export const viewport: Viewport = rootViewport;
 

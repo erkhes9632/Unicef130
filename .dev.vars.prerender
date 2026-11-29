@@ -1,0 +1,4 @@
+# Release pre-render build (wrangler env "prerender", src/lib/prerender.ts). No secrets: this
+# file only exists so that wrangler does not fall back to the local .dev.vars (localhost
+# SITE_URL, Clerk development keys) while the release build reads the production data.
+PRERENDER_BUILD=1

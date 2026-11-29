@@ -12,6 +12,7 @@ import {
   ne,
   sql,
 } from "drizzle-orm";
+import { cache } from "react";
 import { getDb } from "@/db";
 import { news } from "@/db/schema";
 import type { Locale } from "@/i18n/routing";
@@ -49,6 +50,18 @@ const columns = {
   schoolYear: schoolYearSql(sql`coalesce(${news.publishedAt}, ${news.createdAt})`),
 };
 type Row = typeof news.$inferSelect & { schoolYear: string };
+
+/**
+ * Cards and links (related posts, older/newer): every column except the article bodies — the
+ * two rich-text JSON documents are the largest part of a row and would only be parsed and
+ * thrown away (CPU on a cold render).
+ */
+const cardColumns = Object.fromEntries(
+  Object.entries(columns).filter(([key]) => key !== "content" && key !== "contentEn"),
+) as Omit<typeof columns, "content" | "contentEn">;
+const EMPTY_DOC: RichTextDoc = { type: "doc", content: [] };
+const toCard = (locale: Locale, r: Omit<Row, "content" | "contentEn">) =>
+  toItem(locale, { ...r, content: EMPTY_DOC, contentEn: null } as Row);
 
 function toItem(locale: Locale, r: Row): NewsItem {
   return {
@@ -93,7 +106,8 @@ export async function listAllNews(locale: Locale) {
   return rows.map((r) => toItem(locale, r));
 }
 
-export async function getNewsBySlug(locale: Locale, slug: string) {
+/** One query per render: generateMetadata and the page share it (React `cache`). */
+export const getNewsBySlug = cache(async (locale: Locale, slug: string) => {
   const db = await getDb();
   const [row] = await db
     .select(columns)
@@ -101,24 +115,18 @@ export async function getNewsBySlug(locale: Locale, slug: string) {
     .where(and(visible(), eq(news.slug, slug)))
     .limit(1);
   return row ? toItem(locale, row) : null;
-}
+});
 
+/** Up to `limit` other posts: the same category first, then the newest (one light query). */
 export async function getRelatedNews(locale: Locale, item: NewsItem, limit = 3) {
   const db = await getDb();
-  const same = await db
-    .select(columns)
+  const rows = await db
+    .select(cardColumns)
     .from(news)
-    .where(and(visible(), eq(news.category, item.category), ne(news.id, item.id)))
-    .orderBy(desc(news.publishedAt))
+    .where(and(visible(), ne(news.id, item.id)))
+    .orderBy(sql`${news.category} = ${item.category} desc`, desc(news.publishedAt))
     .limit(limit);
-  if (same.length >= limit) return same.map((r) => toItem(locale, r));
-  const rest = await db
-    .select(columns)
-    .from(news)
-    .where(and(visible(), ne(news.category, item.category), ne(news.id, item.id)))
-    .orderBy(desc(news.publishedAt))
-    .limit(limit - same.length);
-  return [...same, ...rest].map((r) => toItem(locale, r));
+  return rows.map((r) => toCard(locale, r));
 }
 
 /** The previous (older) and next (newer) published post, for the article footer. */
@@ -127,21 +135,21 @@ export async function getAdjacentNews(locale: Locale, item: NewsItem) {
   const at = new Date(item.publishedAt);
   const [older, newer] = await Promise.all([
     db
-      .select(columns)
+      .select(cardColumns)
       .from(news)
       .where(and(visible(), lt(news.publishedAt, at), ne(news.id, item.id)))
       .orderBy(desc(news.publishedAt))
       .limit(1),
     db
-      .select(columns)
+      .select(cardColumns)
       .from(news)
       .where(and(visible(), gt(news.publishedAt, at), ne(news.id, item.id)))
       .orderBy(asc(news.publishedAt))
       .limit(1),
   ]);
   return {
-    older: older[0] ? toItem(locale, older[0]) : null,
-    newer: newer[0] ? toItem(locale, newer[0]) : null,
+    older: older[0] ? toCard(locale, older[0]) : null,
+    newer: newer[0] ? toCard(locale, newer[0]) : null,
   };
 }
 

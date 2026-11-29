@@ -12,6 +12,7 @@ import {
   lt,
   or,
 } from "drizzle-orm";
+import { cache } from "react";
 import { getDb } from "@/db";
 import { eventSignups, events } from "@/db/schema";
 import type { Locale } from "@/i18n/routing";
@@ -133,7 +134,8 @@ export async function getUpcomingEvents(locale: Locale, limit = 3) {
   return listEvents(locale, "upcoming", limit);
 }
 
-export async function getEventBySlug(locale: Locale, slug: string) {
+/** One query per render: generateMetadata and the page share it (React `cache`). */
+export const getEventBySlug = cache(async (locale: Locale, slug: string) => {
   const db = await getDb();
   const [row] = await db
     .select(columns)
@@ -141,7 +143,7 @@ export async function getEventBySlug(locale: Locale, slug: string) {
     .where(and(eq(events.published, true), eq(events.slug, slug)))
     .limit(1);
   return row ? toItem(locale, row) : null;
-}
+});
 
 /** See searchNews for why matching happens in JS. */
 export async function searchEvents(locale: Locale, query: string, limit = 20) {

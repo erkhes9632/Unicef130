@@ -11,12 +11,11 @@ import { getEventById } from "@/lib/data/events";
 import { getAlbumBySlug } from "@/lib/data/gallery";
 import { findSlugRedirect } from "@/lib/data/redirects";
 import { formatDate, fromIsoDate } from "@/lib/dates/format";
+import { albumParams } from "@/lib/prerender";
 import { localizedPath, pageMetadata } from "@/lib/seo";
 
-/** Rendered on the first visit, then served from the cache (ISR; see app/[locale]/layout.tsx). */
-export function generateStaticParams() {
-  return [];
-}
+/** Pre-rendered by release builds (lib/prerender.ts); otherwise rendered on the first visit (ISR). */
+export const generateStaticParams = albumParams;
 
 export async function generateMetadata({
   params,
