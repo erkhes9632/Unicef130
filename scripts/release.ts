@@ -84,15 +84,17 @@ if ((await run(["bun", "run", "cf:build"], RELEASE_BUILD_ENV)).code !== 0)
       "check `bunx wrangler whoami` and the output above.",
   );
 if (!dryRun) {
-  const files = [...new Bun.Glob(".open-next/cache/**/*.cache").scanSync(".")];
+  // `dot: true`: Bun.Glob skips dot-directories (.open-next) by default and found nothing.
+  const files = [...new Bun.Glob(".open-next/cache/**/*.cache").scanSync({ cwd: ".", dot: true })];
   const counted = countPrerendered(files);
   console.log(
     `\nPre-rendered: ${counted.pages} pages (${counted.news} news, ${counted.events} events).`,
   );
   if (counted.pages < 20 || counted.news === 0 || counted.events === 0)
     stop(
-      "✘ The build pre-rendered too few pages, so the new version would have to render them on " +
-        "the Worker (CPU limit). Nothing was uploaded.",
+      `✘ The build pre-rendered too few pages (${files.length} cache files in .open-next/cache), ` +
+        "so the new version would have to render them on the Worker (CPU limit). Nothing was " +
+        "uploaded. Check the build output above for the pre-render step.",
     );
 }
 const upload = await run(["bunx", "opennextjs-cloudflare", "upload"]);

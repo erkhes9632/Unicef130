@@ -4,6 +4,7 @@ import { routing } from "@/i18n/routing";
 import { listAllEvents } from "@/lib/data/events";
 import { listAlbums } from "@/lib/data/gallery";
 import { listAllNews } from "@/lib/data/news";
+import { logger } from "@/lib/logger";
 
 /**
  * Build-time pre-rendering of the public pages (release builds only).
@@ -54,18 +55,45 @@ type LocaleParams = { params: Promise<{ locale: string }> | { locale: string } }
 const localeOf = async ({ params }: LocaleParams) =>
   (await params).locale === "en" ? ("en" as const) : ("mn" as const);
 
+/**
+ * Reads the slugs of one kind. A release build never pre-renders "nothing" quietly: a failed
+ * read (login, database, binding) or an empty list stops the build with the reason, since the
+ * new version would otherwise have to render those pages on the Worker.
+ */
+async function slugs(kind: string, read: () => Promise<{ slug: string }[]>) {
+  let rows: { slug: string }[];
+  try {
+    rows = await read();
+  } catch (err) {
+    throw new Error(
+      `Pre-render: reading the ${kind} from D1 failed (${MODE === "release" ? "remote production D1, wrangler env prerender — check \`bunx wrangler whoami\`" : "local D1"}): ${err instanceof Error ? err.message : String(err)}`,
+      { cause: err },
+    );
+  }
+  if (MODE === "release" && rows.length === 0)
+    throw new Error(
+      `Pre-render: the production database returned no published ${kind}. Refusing to build a ` +
+        "release that would render them on the Worker (check the wrangler env prerender binding).",
+    );
+  logger.info("prerender", "slugs read", { kind, count: rows.length });
+  return rows.map((r) => r.slug);
+}
+
 /** Published news slugs of a locale (untranslated posts have an English page too). */
 export async function newsParams(props: LocaleParams) {
   if (!PRERENDER) return [];
-  return (await listAllNews(await localeOf(props))).map((n) => ({ slug: n.slug }));
+  const locale = await localeOf(props);
+  return (await slugs(`news (${locale})`, () => listAllNews(locale))).map((slug) => ({ slug }));
 }
 
 export async function eventParams(props: LocaleParams) {
   if (!PRERENDER) return [];
-  return (await listAllEvents(await localeOf(props))).map((e) => ({ slug: e.slug }));
+  const locale = await localeOf(props);
+  return (await slugs(`events (${locale})`, () => listAllEvents(locale))).map((slug) => ({ slug }));
 }
 
 export async function albumParams(props: LocaleParams) {
   if (!PRERENDER) return [];
-  return (await listAlbums(await localeOf(props))).map((a) => ({ album: a.slug }));
+  const locale = await localeOf(props);
+  return (await slugs(`albums (${locale})`, () => listAlbums(locale))).map((album) => ({ album }));
 }

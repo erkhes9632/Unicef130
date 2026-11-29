@@ -83,6 +83,9 @@
   // it only keeps the local `.dev.vars` — localhost SITE_URL, dev keys — out of the build).
   "env": {
     "prerender": {
+      // Never a deploy target: no custom domain (else it would inherit the live one).
+      "routes": [],
+      "workers_dev": false,
       "d1_databases": [
         {
           "binding": "DB",
