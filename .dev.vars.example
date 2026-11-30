@@ -32,3 +32,7 @@ SITE_URL=
 CF_ANALYTICS_API_TOKEN=
 CF_ACCOUNT_ID=
 CF_WEB_ANALYTICS_SITE_TAG=
+
+# Release builds (`bun run cf:build:release`) do NOT read this file: wrangler env "prerender"
+# uses `.dev.vars.prerender` (tracked, no secrets) so that localhost values never end up in the
+# pre-rendered production pages.

@@ -1,6 +1,7 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { routing } from "@/i18n/routing";
+import { clerkPublishableKey } from "@/lib/auth/clerk";
 import { listAllEvents } from "@/lib/data/events";
 import { listAlbums } from "@/lib/data/gallery";
 import { listAllNews } from "@/lib/data/news";
@@ -37,6 +38,11 @@ async function assertReleaseData() {
   if (MODE !== "release") return;
   if (process.env.NEXT_DEV_WRANGLER_ENV !== "prerender")
     throw new Error("PRERENDER_PUBLIC=release needs NEXT_DEV_WRANGLER_ENV=prerender (remote D1).");
+  // The cached /join shell must load Clerk (production key, see next.config.ts).
+  if (!clerkPublishableKey().startsWith("pk_live_"))
+    throw new Error(
+      "Release pre-render: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY must be the production key.",
+    );
   const { env } = await getCloudflareContext({ async: true });
   const site = String((env as { SITE_URL?: string }).SITE_URL ?? "");
   if (!site.startsWith("https://") || /localhost|127\.0\.0\.1/.test(site))
@@ -96,4 +102,9 @@ export async function albumParams(props: LocaleParams) {
   if (!PRERENDER) return [];
   const locale = await localeOf(props);
   return (await slugs(`albums (${locale})`, () => listAlbums(locale))).map((album) => ({ album }));
+}
+
+/** The bare /sign-in shell (Clerk's own sub-steps such as /sign-in/factor-one render on demand). */
+export function signInParams() {
+  return PRERENDER ? [{ "sign-in": [] as string[] }] : [];
 }

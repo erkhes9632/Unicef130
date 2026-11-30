@@ -5,11 +5,13 @@ import { BrandLockup } from "@/components/brand/brand-lockup";
 import { resolveLocale } from "@/i18n/locale";
 import { clerkPublishableKey } from "@/lib/auth/clerk";
 import { AFTER_SIGN_IN_PATH, SIGN_IN_PATH } from "@/lib/auth/roles";
+import { signInParams } from "@/lib/prerender";
 
-/** The same shell for everyone (Clerk renders in the browser): cached like the public pages. */
-export function generateStaticParams() {
-  return [];
-}
+/**
+ * The same shell for everyone (Clerk renders in the browser): cached like the public pages, and
+ * pre-rendered (the bare /sign-in) by release builds (lib/prerender.ts).
+ */
+export const generateStaticParams = signInParams;
 
 export async function generateMetadata({
   params,

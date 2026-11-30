@@ -6,7 +6,9 @@ There is no CI deploy. Details and commands: [README.md](./README.md#deploying).
 ## Every deploy
 
 1. `git pull && bun install`
-2. `bun run check` (lint, types, format, knip, unit tests) and `bun run cf:build` are green.
+2. `bun run check` (lint, types, format, knip, unit tests) and `bun run cf:build` are green;
+   optionally `bun run cf:build:release` alone (reads production, uploads nothing) to see the
+   pre-render count first.
 3. If sign-in, roles or account pages changed: `bun run preview` in one terminal, then
    `bun run test:e2e` (includes the cold-cache test: every public page answers 200 on a cold
    Worker, and 300 requests in bursts of 20 give no 5xx).
@@ -15,9 +17,18 @@ There is no CI deploy. Details and commands: [README.md](./README.md#deploying).
    `bunx wrangler d1 export DB --remote --output private/backups/before-deploy-$(date +%F-%H%M).sql`
 6. `bunx wrangler d1 migrations list DB --remote` — if anything is pending, run
    `bun run db:migrate:remote` now (right before the deploy, not hours earlier).
-7. `bun run release`: uploads the new version, pre-warms and smoke-tests it at 0 % (visitors stay
-   on the live version), then makes it live and smoke-tests the live site. On a failure before
-   the switch nothing goes live; after the switch it prints the rollback command.
+7. `bun run release`:
+   - builds with `cf:build:release`: the public pages are pre-rendered from the production
+     database (wrangler env `prerender`, remote D1, reads only) — the output shows
+     `Pre-rendered: N pages (… news, … events)`; too few pages or a failed read stops it before
+     anything is uploaded;
+   - uploads the new version, adds it at 0 % (visitors stay on the live version), warms every
+     page on it (mostly cache hits; two failures of a kind in a row stop it at once, with the
+     reason), smoke-tests it (every page twice + the Clerk card in a browser on /sign-in and
+     /join), then makes it live and smoke-tests the live site.
+   - On a failure before the switch the new version is removed again (nothing went live); after
+     the switch it prints the rollback command
+     (`bunx wrangler versions deploy <previous>@100% --yes`).
 8. `bunx wrangler tail --format pretty --status error` for 2 minutes: no errors.
 9. Open the home page, `/en`, `/members`, `/join`, `/sign-in` and `/admin` (as an admin).
 

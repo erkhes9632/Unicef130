@@ -84,24 +84,31 @@ If there's a new migration, back up first, then run `bun run db:migrate:remote` 
 
 **`bun run release`** never lets visitors see a version that hasn't passed its checks:
 
-1. builds and uploads a new version (not live) and adds it at **0 %** next to the live one;
-2. `cache:warm --version <new>` fills the new version's page cache, page by page, using the
-   `Cloudflare-Workers-Version-Overrides` header (only these requests reach it);
-3. `smoke --version <new>` requests every public page (mn + en), `/sign-in` and `/join` twice;
-4. only then gives the new version **100 %**, and runs `bun run smoke` against the live site.
+1. builds with `cf:build:release` — the public pages are **pre-rendered from the production
+   database** (see Performance & caching) and the count is printed (`Pre-rendered: N pages`);
+   a failed read or too few pages stop here, before anything is uploaded;
+2. uploads the new version (its page cache is filled with those pages) and adds it at **0 %**
+   next to the live one;
+3. `cache:warm --version <new>` visits every page on it with the
+   `Cloudflare-Workers-Version-Overrides` header (only these requests reach it): mostly cache
+   hits; two failures of a kind in a row stop it at once and print why;
+4. `smoke --version <new>` requests every public page (mn + en), `/sign-in` and `/join` twice,
+   and checks the Clerk card in a browser (20 s each, one more try after a timeout);
+5. only then gives the new version **100 %**, and runs `bun run smoke` against the live site.
 
-If step 2 or 3 fails, the new version is removed again and the live one keeps 100 % — the
-first failing address, its status, ray id and response body are printed. If the live smoke
-test fails after the switch, it prints the rollback command
+If step 1, 3 or 4 fails, the new version is removed again (or never uploaded) and the live one
+keeps 100 % — the first failing address, its status, ray id, the reason and the response body
+are printed. If the live smoke test fails after the switch, it prints the rollback command
 (`bunx wrangler versions deploy <previous>@100% --yes`, or `bunx wrangler rollback`).
 `bun run release -- --dry-run` shows the commands without running them.
 
-`bun run deploy` (build → deploy → `cache:warm` → `smoke`) still exists for emergencies: it
+`bun run deploy` (release build → deploy → `cache:warm` → `smoke`) still exists for emergencies: it
 switches all traffic first and only then checks, so a failure there means rolling back.
 
 Why: a new version starts with an empty page cache, and a burst of first renders on the Free
-plan (each 40–330 ms of CPU) can get a request stopped (Error 1102). Warming before the switch
-means visitors only ever get cached pages. A stopped render used to leave its page answering 500
+plan (each 40–330 ms of CPU) gets requests stopped (Error 1102 / 503 — the release of
+2026-11-29 lost every news and event page that way). Pre-rendering at build time and checking
+before the switch mean visitors only ever get cached pages. A stopped render used to leave its page answering 500
 in that isolate for every later request (2026-11-27, version 70bc22ea) — fixed by the bundle
 patch below.
 
@@ -297,8 +304,10 @@ more than that, so visitors should only ever get cached pages.
   times that on Cloudflare) — the Free plan stops such renders after a short burst (release of
   2026-11-29: every news and event page answered 503 during the pre-warm). `bun run release`,
   `deploy` and `upload` build with `bun run cf:build:release` (`PRERENDER_PUBLIC=release`):
-  `next build` renders every locale's sections plus every news, event and album page from the
-  production database, read through the `prerender` environment in `wrangler.jsonc` (remote D1,
+  `next build` renders every locale's sections, the signed-out `/join` and the `/sign-in` shell,
+  plus every news, event and album page from the production database (the Clerk publishable
+  key comes from the `wrangler.jsonc` vars at build time, `next.config.ts` — without it the
+  cached `/join` had no Clerk and the release smoke failed, 2026-11-29), read through the `prerender` environment in `wrangler.jsonc` (remote D1,
   SELECTs only; `.dev.vars.prerender` keeps the local `.dev.vars` out), and the upload puts them
   into the new version's page cache. The Worker then serves them as cache hits (~2–5 ms of CPU;
   measured on every news and event address). The build stops if the data is not production's,
@@ -338,7 +347,7 @@ more than that, so visitors should only ever get cached pages.
 - **Links into account areas** are full page loads (`Link` in `src/i18n/navigation.ts` turns
   them into a plain `<a>`): the proxy's CSP that lets Clerk load only arrives with a full page,
   and a client-side navigation from a public page left /sign-in without its card (2026-11-28).
-  `bun run smoke` checks the card in a real browser (signed out, within 10 s): /sign-in,
+  `bun run smoke` checks the card in a real browser (signed out, within 20 s, one more try after a timeout): /sign-in,
   /en/sign-in, «Нэвтрэх» clicked on / and /en, and /join.
 - **Admin edits show within seconds:** `revalidatePublic` / `revalidatePublicItem` also drop
   the data-centre copies of the affected pages (both languages, old and new slug) in the admin's

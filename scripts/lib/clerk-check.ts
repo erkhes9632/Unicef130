@@ -2,14 +2,16 @@ import { chromium, type Page } from "@playwright/test";
 
 /**
  * Browser part of `bun run smoke` (system Chrome via Playwright, signed out): the Clerk sign-in
- * card must appear within 10 s — opened directly (/sign-in, /en/sign-in), reached by clicking
+ * card must appear within 20 s (a cold clerk-js download can take several seconds; one more try
+ * in a fresh browser context only after a timeout, so a slow first load does not fail the release
+ * but a page without Clerk still fails twice) — opened directly (/sign-in, /en/sign-in), reached by clicking
  * the header's «Нэвтрэх» on a public page (the 2026-11-28 outage: a client-side navigation kept
  * the public CSP and clerk-js was blocked), and on /join (its sign-in button while enrollment is
  * open; while it is closed clerk-js must still load there). Any CSP violation fails the check.
  * With a pinned version, only requests to the site itself carry the version-override header.
  */
 const FORM = 'input[name="identifier"], .cl-socialButtonsBlockButton__google';
-const TIMEOUT = 10_000;
+const TIMEOUT = 20_000;
 
 export async function checkClerkWidgets(
   base: string,
@@ -20,6 +22,17 @@ export async function checkClerkWidgets(
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
     const visit = async (name: string, run: (page: Page) => Promise<void>) => {
+      const before = failures.length;
+      await attempt(name, run);
+      // Timed out (not a CSP block): one more try, then the failure stands.
+      if (failures.length > before && /Timeout/i.test(failures.at(-1)!)) {
+        const first = failures.pop()!;
+        await attempt(name, run);
+        if (failures.length > before)
+          failures[failures.length - 1] += ` (2 tries; first: ${first})`;
+      }
+    };
+    const attempt = async (name: string, run: (page: Page) => Promise<void>) => {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       if (Object.keys(headers).length)
         await context.route(
@@ -85,6 +98,10 @@ export async function checkClerkWidgets(
           return;
         }
         // Enrollment closed: no sign-in button, but Clerk must still load on the page.
+        if (!/clerk/i.test(await page.content()))
+          throw new Error(
+            "the page has no Clerk at all (cached without the publishable key? see next.config.ts)",
+          );
         await page.waitForFunction(
           () => (window as unknown as { Clerk?: { loaded?: boolean } }).Clerk?.loaded === true,
           undefined,

@@ -17,6 +17,25 @@ if (process.env.NODE_ENV === "development" && existsSync(".dev.vars")) {
 }
 
 /**
+ * Pre-rendered pages (src/lib/prerender.ts) are rendered at build time, where wrangler vars are
+ * not in process.env: without this the account-area shell of /join (ClerkShell) was built
+ * WITHOUT Clerk, and the cached signed-out /join never loaded the sign-in widget (release smoke
+ * of 2026-11-29). The publishable key (public, not a secret) comes from the same place as at
+ * runtime: wrangler.jsonc vars for a release build, .dev.vars for a local pre-render test.
+ */
+function prerenderClerkKey(): string | undefined {
+  const mode = process.env.PRERENDER_PUBLIC;
+  if (!mode || process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) return undefined;
+  const file = mode === "release" ? "wrangler.jsonc" : ".dev.vars";
+  if (!existsSync(file)) return undefined;
+  return /NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"?\s*[:=]\s*"?(pk_(?:live|test)_[A-Za-z0-9_$=-]+)/.exec(
+    readFileSync(file, "utf8"),
+  )?.[1];
+}
+const buildClerkKey = prerenderClerkKey();
+if (buildClerkKey) process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY = buildClerkKey;
+
+/**
  * Paths handled by the proxy (Clerk, sign-in gate, CSP with Clerk's origin). Everything else is a
  * public page served from the cache, with the headers below.
  */
