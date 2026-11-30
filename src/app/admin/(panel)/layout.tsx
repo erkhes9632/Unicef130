@@ -7,17 +7,9 @@ import { AdminShell } from "@/components/admin/admin-sidebar";
 import { CommandPalette } from "@/components/admin/command-palette";
 import { SavedToast } from "@/components/admin/saved-toast";
 import { UnsavedChangesGuard } from "@/components/admin/unsaved-changes-guard";
-import { AccountMenu } from "@/components/auth/account-menu";
 import { SIGN_IN_PATH } from "@/lib/auth/roles";
 import { getAdminAccess } from "@/lib/auth/session";
 import { logger } from "@/lib/logger";
-
-const accountLabels = {
-  signIn: "Нэвтрэх",
-  admin: "Админ",
-  me: "Миний хэсэг",
-  application: "Өргөдөл",
-};
 
 /** Sidebar badges: new applications and news drafts (two indexed counts, one D1 batch). */
 async function sidebarCounts() {
@@ -53,11 +45,9 @@ export default async function AdminPanelLayout({ children }: LayoutProps<"/admin
     <AdminShell
       defaultOpen={saved === undefined ? undefined : saved === "true"}
       counts={counts}
-      role={user.name ? `${user.name} · Админ` : "Админ"}
+      name={user.name}
       email={user.email}
       search={<CommandPalette />}
-      account={<AccountMenu labels={accountLabels} compact />}
-      mobileAccount={<AccountMenu labels={accountLabels} compact />}
     >
       <UnsavedChangesGuard />
       <Suspense>

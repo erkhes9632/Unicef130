@@ -120,7 +120,7 @@ describe("Clerk is loaded only in the account areas", () => {
     // Server-only entry points (/server, /webhooks) never reach the browser.
     const allowed = new Set([
       "src/components/auth/clerk-shell.tsx",
-      "src/components/auth/account-menu.tsx", // admin header (inside ClerkShell)
+      "src/components/admin/admin-user-menu.tsx", // admin sidebar account card (inside ClerkShell)
       "src/components/auth/member-area-link.tsx", // /join
       "src/components/auth/sign-out-runner.tsx", // /sign-out
       "src/components/me/me-client.tsx", // /me

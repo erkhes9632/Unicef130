@@ -21,9 +21,10 @@ import {
   SidebarProvider,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { adminNavGroups, isActiveHref } from "./admin-nav";
+import { AdminUserMenu } from "./admin-user-menu";
 
 export type AdminCounts = { applications: number; drafts: number };
 
@@ -38,34 +39,73 @@ function TabletDefault({ chosen }: { chosen: boolean }) {
   return null;
 }
 
-function ThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme();
+const iconButton =
+  "inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:size-11";
+
+/** A 32 px round icon control with a tooltip (on the side that has room). */
+function IconTip({
+  label,
+  side,
+  children,
+}: {
+  label: string;
+  side: "top" | "right";
+  children: React.ReactElement;
+}) {
   return (
-    <button
-      type="button"
-      aria-label="Өнгөний горим солих"
-      title="Өнгөний горим солих"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <Sun className="size-4 dark:hidden" aria-hidden="true" />
-      <Moon className="hidden size-4 dark:block" aria-hidden="true" />
-    </button>
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side={side}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function ThemeButton({ side }: { side: "top" | "right" }) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const label = resolvedTheme === "dark" ? "Гэрэл горим руу шилжих" : "Харанхуй горим руу шилжих";
+  return (
+    <IconTip label={label} side={side}>
+      <button
+        type="button"
+        aria-label={label}
+        data-admin-theme=""
+        onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+        className={iconButton}
+      >
+        <Sun className="size-4 dark:hidden" aria-hidden="true" />
+        <Moon className="hidden size-4 dark:block" aria-hidden="true" />
+      </button>
+    </IconTip>
+  );
+}
+
+function SiteButton({ side }: { side: "top" | "right" }) {
+  return (
+    <IconTip label="Сайтыг шинэ цонхонд нээх" side={side}>
+      <a
+        href="/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Сайтыг шинэ цонхонд нээх"
+        data-admin-site=""
+        className={iconButton}
+      >
+        <ExternalLink className="size-4" aria-hidden="true" />
+      </a>
+    </IconTip>
   );
 }
 
 function AdminSidebar({
   counts,
-  role,
+  name,
   email,
   search,
-  account,
 }: {
   counts: AdminCounts;
-  role: string;
+  name: string;
   email: string;
   search: React.ReactNode;
-  account: React.ReactNode;
 }) {
   const pathname = usePathname();
   const { state, peek, toggleSidebar, isMobile, setOpenMobile } = useSidebar();
@@ -174,51 +214,29 @@ function AdminSidebar({
         </nav>
       </SidebarContent>
 
-      <SidebarFooter className="gap-3 px-3.5 pb-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-2">
+      {/*
+        Footer: a row of icon controls (theme, public site), then the account card. Collapsed: the
+        same controls stacked, then the avatar; every control has a tooltip.
+      */}
+      <SidebarFooter
+        data-admin-footer=""
+        className={cn("gap-2 px-3.5 pb-4", collapsed && "items-center px-2")}
+      >
         <div
-          className={cn(
-            "flex items-center justify-between gap-1.5 px-2",
-            collapsed && "flex-col gap-2 px-0",
-          )}
+          className={cn("flex items-center gap-2 px-2", collapsed && "flex-col px-0")}
+          role="group"
+          aria-label="Тохиргоо"
         >
-          <ThemeButton />
+          <ThemeButton side={collapsed ? "right" : "top"} />
+          <SiteButton side={collapsed ? "right" : "top"} />
         </div>
-        <div
-          className={cn(
-            "flex items-center gap-2.5 border-t border-border px-2 pt-3.5 text-[13px] leading-5",
-            collapsed && "flex-col px-0",
-          )}
-        >
-          {account}
-          {!collapsed && (
-            <span className="min-w-0">
-              <span className="block truncate font-medium">{role}</span>
-              <span className="block truncate text-xs text-muted-foreground">{email}</span>
-              {/* The admin panel is Mongolian only; these open the public site in a new tab. */}
-              <span className="flex flex-wrap gap-x-3">
-                <a
-                  href="/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
-                >
-                  Сайт руу буцах
-                  <ExternalLink className="size-[13px]" aria-hidden="true" />
-                  <span className="sr-only"> (шинэ цонхонд)</span>
-                </a>
-                <a
-                  href="/en"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  lang="mn"
-                  className="inline-flex min-h-10 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
-                >
-                  Англи хувилбар
-                  <span className="sr-only"> (шинэ цонхонд)</span>
-                </a>
-              </span>
-            </span>
-          )}
+        <div className={cn("border-t border-border pt-2", collapsed && "flex justify-center")}>
+          <AdminUserMenu
+            name={name}
+            email={email}
+            compact={collapsed}
+            side={collapsed ? "right" : "top"}
+          />
         </div>
       </SidebarFooter>
     </Sidebar>
@@ -226,7 +244,7 @@ function AdminSidebar({
 }
 
 /** Phones: a top bar with the menu button (the sidebar opens as a Sheet). */
-function MobileBar({ account }: { account: React.ReactNode }) {
+function MobileBar({ name, email }: { name: string; email: string }) {
   const { toggleSidebar } = useSidebar();
   const pathname = usePathname();
   // The current section's name (the longest matching menu item).
@@ -244,7 +262,9 @@ function MobileBar({ account }: { account: React.ReactNode }) {
         <BrandLogo variant="mark" locale="mn" alt="" height={32} />
       </Link>
       <span className="min-w-0 truncate text-[15px] font-bold">{title}</span>
-      <div className="ml-auto flex items-center">{account}</div>
+      <div className="ml-auto flex items-center">
+        <AdminUserMenu name={name} email={email} compact side="bottom" />
+      </div>
     </div>
   );
 }
@@ -256,21 +276,18 @@ function MobileBar({ account }: { account: React.ReactNode }) {
 export function AdminShell({
   defaultOpen,
   counts,
-  role,
+  name,
   email,
   search,
-  account,
-  mobileAccount,
   children,
 }: {
   /** From the cookie; undefined = not chosen yet (tablets then start collapsed). */
   defaultOpen: boolean | undefined;
   counts: AdminCounts;
-  role: string;
+  /** The admin's own name and e-mail (D1). */
+  name: string;
   email: string;
   search: React.ReactNode;
-  account: React.ReactNode;
-  mobileAccount: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -281,9 +298,9 @@ export function AdminShell({
         className="min-h-dvh bg-surface-1"
       >
         <TabletDefault chosen={defaultOpen !== undefined} />
-        <AdminSidebar counts={counts} role={role} email={email} search={search} account={account} />
+        <AdminSidebar counts={counts} name={name} email={email} search={search} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <MobileBar account={mobileAccount} />
+          <MobileBar name={name} email={email} />
           {children}
         </div>
       </SidebarProvider>
