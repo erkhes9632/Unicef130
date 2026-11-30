@@ -5,7 +5,7 @@ import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { processImage, uploadImage } from "@/lib/media/client";
-import { FULL_MAX_EDGE, type MediaKind } from "@/lib/media/constants";
+import { FULL_MAX_EDGE, MAX_SOURCE_BYTES, type MediaKind } from "@/lib/media/constants";
 
 /**
  * Image picker: resizes in the browser, uploads to R2 and stores the resulting URL in a hidden
@@ -109,7 +109,8 @@ export function ImageField({
         )}
       </div>
       <p id={hintId} className="text-xs text-muted-foreground">
-        JPG, PNG, WebP. Автоматаар {maxEdge}px хүртэл багасгаж, байршлын (GPS) мэдээллийг арилгана.
+        JPG, PNG, WebP · {MAX_SOURCE_BYTES / 1024 / 1024} МБ хүртэл. Автоматаар {maxEdge}px хүртэл
+        багасгаж, байршлын (GPS) мэдээллийг арилгана.
       </p>
       {name && <input type="hidden" name={name} value={url} />}
     </div>

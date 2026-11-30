@@ -136,6 +136,11 @@ async function fetchTraffic(env: Secrets, p: Period): Promise<TrafficStats> {
   };
 }
 
+/** Whether the Web Analytics secrets are set (the admin page lays out the visitor charts). */
+export function trafficConfigured(env: Env): boolean {
+  return !!(env.CF_ANALYTICS_API_TOKEN && env.CF_ACCOUNT_ID && env.CF_WEB_ANALYTICS_SITE_TAG);
+}
+
 export async function trafficStats(env: Env, p: Period): Promise<TrafficStats | null> {
   const {
     CF_ANALYTICS_API_TOKEN: token,

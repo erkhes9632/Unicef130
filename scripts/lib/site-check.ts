@@ -142,3 +142,29 @@ export function describeFailure(
     "=".repeat(72),
   ].join("\n");
 }
+
+/**
+ * Read-only freshness check: a page answered STALE must turn fresh (HIT) shortly after — the
+ * background re-render replaced it. A page that stays STALE means admin edits do not reach the
+ * site (2026-11-30: pages stuck STALE for an hour). The query string skips the data-centre copy
+ * (worker.ts) but not the page cache, which ignores it. Returns the paths still stale.
+ */
+export async function stuckStale(
+  base: string,
+  stale: string[],
+  headers: Record<string, string> = {},
+  timeoutMs = 45_000,
+): Promise<string[]> {
+  let left = [...stale];
+  const until = Date.now() + timeoutMs;
+  for (let n = 0; left.length && Date.now() < until; n++) {
+    await Bun.sleep(5000);
+    const now = await Promise.all(
+      left.map((p) =>
+        visit(base, `${p}${p.includes("?") ? "&" : "?"}_fresh=${Date.now()}-${n}`, headers),
+      ),
+    );
+    left = now.filter((r) => r.cache === "STALE").map((r) => r.path.replace(/[?&]_fresh=.*$/, ""));
+  }
+  return left;
+}

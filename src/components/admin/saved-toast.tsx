@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
+import { publicNotice } from "@/lib/admin/public-notice";
 
 /**
  * After a save that redirects to a list (`?saved=1`): one toast, then the flag leaves the
@@ -15,7 +16,7 @@ export function SavedToast({ message = "Хадгалагдлаа." }: { message?
   const saved = params.get("saved") === "1";
   useEffect(() => {
     if (!saved) return;
-    toast.success(message);
+    toast.success(message, { description: publicNotice(pathname) });
     const next = new URLSearchParams(params.toString());
     next.delete("saved");
     const qs = next.toString();

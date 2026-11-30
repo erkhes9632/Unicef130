@@ -3,7 +3,11 @@
  * OpenNext app is even called. Only plain GETs of public HTML pages that came out of the ISR
  * cache are copied; account areas, API, RSC/Server Action requests and files never are.
  */
-export const EDGE_TTL = 120;
+/**
+ * Seconds a data-centre copy is served. Admin edits drop the copies of the editor's data centre
+ * at once; in other data centres an edit shows after at most this long.
+ */
+export const EDGE_TTL = 60;
 
 const NOT_A_PUBLIC_PAGE =
   /^\/(?:(?:en|mn)\/)?(?:me|join|sign-in|sign-out|search)(?:\/|$)|^\/(?:admin|api|auth|media|brand|_next|cdn-cgi)(?:\/|$)/;

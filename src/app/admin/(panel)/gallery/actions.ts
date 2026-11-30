@@ -7,7 +7,7 @@ import { getDb } from "@/db";
 import { albums, images } from "@/db/schema";
 import { actionError, fd, validationError, type ActionState } from "@/lib/admin/action-state";
 import { logActivity } from "@/lib/admin/activity";
-import { revalidatePublic, revalidatePublicItem } from "@/lib/admin/revalidate";
+import { revalidatePublicItem } from "@/lib/admin/revalidate";
 import { assertAdmin } from "@/lib/auth/session";
 import { recordSlugRename } from "@/lib/data/redirects";
 import { deleteMediaUrls, isOwnMediaUrl } from "@/lib/media/server";
@@ -109,6 +109,16 @@ export async function deleteAlbum(id: string): Promise<ActionState> {
   }
 }
 
+/** The album's public page (refreshed with the gallery after a photo change). */
+async function albumPage(db: Awaited<ReturnType<typeof getDb>>, albumId: string) {
+  const [row] = await db
+    .select({ slug: albums.slug })
+    .from(albums)
+    .where(eq(albums.id, albumId))
+    .limit(1);
+  return row ? [`/gallery/${row.slug}`] : [];
+}
+
 /** Registers images that the browser already uploaded to R2 (via /api/admin/upload). */
 export async function addAlbumImages(albumId: string, input: unknown): Promise<ActionState> {
   try {
@@ -140,7 +150,7 @@ export async function addAlbumImages(albumId: string, input: unknown): Promise<A
       id: albumId,
       summary: `«${album.title}» цомогт ${parsed.data.length} зураг нэмэв`,
     });
-    revalidatePublic("albums");
+    revalidatePublicItem("albums", await albumPage(db, albumId));
     return { ok: true, message: `${parsed.data.length} зураг нэмэгдлээ.` };
   } catch (err) {
     return actionError(err);
@@ -159,7 +169,7 @@ export async function deleteAlbumImage(imageId: string): Promise<ActionState> {
       .set({ coverUrl: null })
       .where(and(eq(albums.id, img.albumId), eq(albums.coverUrl, img.thumbUrl)));
     await deleteMediaUrls([img.url, img.thumbUrl]);
-    revalidatePublic("albums");
+    revalidatePublicItem("albums", await albumPage(db, img.albumId));
     return { ok: true, message: "Зураг устгагдлаа." };
   } catch (err) {
     return actionError(err);
@@ -193,7 +203,7 @@ export async function moveAlbumImage(
       db.update(images).set({ sortOrder: neighbor.sortOrder }).where(eq(images.id, img.id)),
       db.update(images).set({ sortOrder: img.sortOrder }).where(eq(images.id, neighbor.id)),
     ]);
-    revalidatePublic("albums");
+    revalidatePublicItem("albums", await albumPage(db, img.albumId));
     return { ok: true };
   } catch (err) {
     return actionError(err);
@@ -211,11 +221,13 @@ export async function updateImageAlt(
       .object({ alt: z.string().trim().max(200), lang: z.enum(["mn", "en"]) })
       .parse({ alt: String(alt), lang });
     const db = await getDb();
-    await db
+    const [img] = await db
       .update(images)
       .set(parsed.lang === "en" ? { altEn: parsed.alt || null } : { alt: parsed.alt })
-      .where(eq(images.id, imageId));
-    revalidatePublic("albums");
+      .where(eq(images.id, imageId))
+      .returning({ albumId: images.albumId });
+    if (!img) return { ok: false, message: "Зураг олдсонгүй." };
+    revalidatePublicItem("albums", await albumPage(db, img.albumId));
     return { ok: true, message: "Тайлбар хадгалагдлаа." };
   } catch (err) {
     return actionError(err);
@@ -233,7 +245,7 @@ export async function setAlbumCover(albumId: string, imageId: string): Promise<A
       .limit(1);
     if (!img) return { ok: false, message: "Зураг олдсонгүй." };
     await db.update(albums).set({ coverUrl: img.thumbUrl }).where(eq(albums.id, albumId));
-    revalidatePublic("albums");
+    revalidatePublicItem("albums", await albumPage(db, albumId));
     return { ok: true, message: "Нүүр зураг солигдлоо." };
   } catch (err) {
     return actionError(err);

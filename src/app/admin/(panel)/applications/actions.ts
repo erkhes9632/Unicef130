@@ -12,6 +12,7 @@ import { syncApplicationToSheets } from "@/lib/applications/sheets-sync";
 import { assertAdmin } from "@/lib/auth/session";
 import { applyStatus, purgeApplications } from "@/lib/recruitment/admin-ops";
 import { applicationStatusLabels } from "@/lib/recruitment/logic";
+import { refreshRecruitmentPages } from "@/lib/recruitment/public-refresh";
 
 const statusSchema = z.enum(applicationStatuses);
 const idsSchema = z.array(z.string().min(1).max(64)).min(1).max(500);
@@ -24,6 +25,7 @@ export async function setApplicationStatus(id: string, status: string): Promise<
     const changed = await applyStatus(user, [id], parsed.data);
     if (changed === 0) return { ok: false, message: "Өргөдөл олдсонгүй эсвэл төлөв ижил байна." };
     revalidatePath("/admin/applications");
+    await refreshRecruitmentPages();
     return {
       ok: true,
       message:
@@ -46,6 +48,7 @@ export async function bulkSetStatus(_prev: ActionState, data: FormData): Promise
     if (!status.success) return { ok: false, message: "Төлөв сонгоно уу." };
     const changed = await applyStatus(user, ids.data, status.data);
     revalidatePath("/admin/applications");
+    if (changed > 0) await refreshRecruitmentPages(changed);
     return {
       ok: true,
       message: `${changed} өргөдлийг «${applicationStatusLabels[status.data]}» болголоо.`,
@@ -154,6 +157,7 @@ export async function deleteApplication(id: string): Promise<ActionState> {
     if ((await purgeApplications(await getDb(), user, [id])) === 0)
       return { ok: false, message: "Өргөдөл олдсонгүй." };
     revalidatePath("/admin/applications");
+    await refreshRecruitmentPages();
     return { ok: true, message: "Өргөдөл устгагдлаа." };
   } catch (err) {
     return actionError(err);

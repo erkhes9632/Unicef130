@@ -104,8 +104,13 @@ const nextConfig: NextConfig = {
   // 404 for URLs outside the two root layouts (app/[locale], app/admin).
   experimental: {
     globalNotFound: true,
-    // Release pre-render (src/lib/prerender.ts): fewer build workers = fewer remote D1 sessions.
-    ...(process.env.PRERENDER_PUBLIC === "release" ? { cpus: 2 } : {}),
+    // Pre-render (src/lib/prerender.ts): fewer build workers = fewer D1 sessions. Remote: fewer
+    // connections; local: one SQLite file, concurrent workers failed with "internal error".
+    ...(process.env.PRERENDER_PUBLIC === "release"
+      ? { cpus: 2 }
+      : process.env.PRERENDER_PUBLIC === "local"
+        ? { cpus: 1 }
+        : {}),
   },
   images: {
     // Images are served straight from R2 / public (resized in the browser before upload),

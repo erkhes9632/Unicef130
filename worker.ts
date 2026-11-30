@@ -1,11 +1,11 @@
 /**
- * Worker entry: the OpenNext app (fetch) plus a daily cron job (wrangler.jsonc → triggers).
+ * Worker entry: the OpenNext app (fetch) plus a cron job every minute (wrangler.jsonc → triggers).
  * Built by `opennextjs-cloudflare build` first, then bundled by wrangler with this file as main.
  *
  * Edge fast path (Free plan: 10 ms CPU per request): a plain GET for a public page is answered
  * from the data centre's Cache API copy when there is one, without loading the Next.js / OpenNext
- * code at all. Copies live for EDGE_TTL seconds, so admin edits show up within minutes (the
- * OpenNext cache behind it is refreshed right away, see src/lib/admin/revalidate.ts).
+ * code at all. Copies live for EDGE_TTL seconds; admin edits drop them in the editor's data
+ * centre and refresh the OpenNext cache behind them at once (src/lib/admin/revalidate.ts).
  *
  * Startup: the Next.js server and every route module (`routePreloadingBehavior: "onStart"`) are
  * loaded when the isolate starts, not by the first request. Loaded lazily, that work cost a cold
@@ -32,10 +32,10 @@ import {
   toFileCopy,
 } from "./src/lib/edge-cache";
 import { finishEvenIfCancelled } from "./src/lib/finish-request";
+import { runScheduled } from "./src/lib/jobs/scheduled";
 import { logger } from "./src/lib/logger";
 import { serveMedia } from "./src/lib/media/serve";
 import { checkRoute, notFoundPath, type RouteCheck } from "./src/lib/not-found-route";
-import { purgeExpiredRejected, purgeStaleRateLimits } from "./src/lib/recruitment/retention";
 
 const app = handler;
 
@@ -46,7 +46,8 @@ const startupContext = {
   props: {},
 } as unknown as ExecutionContext;
 
-const origin = startupEnv.SITE_URL || "http://localhost";
+// Local dev leaves SITE_URL empty: the address `wrangler dev` serves (data-centre copy keys).
+const origin = (startupEnv.SITE_URL || "http://localhost:8787").replace(/\/+$/, "");
 
 /**
  * Every request the app sees carries a Host header. Requests built inside the Worker (startup,
@@ -165,18 +166,23 @@ export default {
     if (copy) ctx.waitUntil(cache.put(key, copy));
     return response;
   },
-  async scheduled(_controller, env, ctx) {
+  /**
+   * Every minute (wrangler.jsonc → triggers): refreshes public pages whose content changed with
+   * the clock (scheduled news, past events, recruitment opening/closing…) and, once a day, the
+   * privacy clean-up. See src/lib/jobs/scheduled.ts.
+   */
+  async scheduled(controller, env, ctx) {
     const db = drizzle(env.DB, { schema });
     ctx.waitUntil(
-      purgeExpiredRejected(db).then(
-        (n) => logger.info("retention", "deleted expired rejected applications", { count: n }),
-        (err) => logger.error("retention", "failed", err),
-      ),
-    );
-    ctx.waitUntil(
-      purgeStaleRateLimits(db).catch((err) =>
-        logger.error("retention", "rate-limit clean-up failed", err),
-      ),
+      runScheduled({
+        db,
+        d1: env.NEXT_TAG_CACHE_D1 ?? env.DB,
+        buildId: process.env.OPEN_NEXT_BUILD_ID,
+        origin,
+        fetcher: env.WORKER_SELF_REFERENCE,
+        cache: (caches as unknown as { default?: Cache }).default,
+        now: controller.scheduledTime,
+      }).catch((err) => logger.error("cron", "scheduled job failed", err)),
     );
   },
 } satisfies ExportedHandler<CloudflareEnv>;

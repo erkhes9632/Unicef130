@@ -24,13 +24,19 @@ There is no CI deploy. Details and commands: [README.md](./README.md#deploying).
      anything is uploaded;
    - uploads the new version, adds it at 0 % (visitors stay on the live version), warms every
      page on it (mostly cache hits; two failures of a kind in a row stop it at once, with the
-     reason), smoke-tests it (every page twice + the Clerk card in a browser on /sign-in and
-     /join), then makes it live and smoke-tests the live site.
+     reason), smoke-tests it (every page twice, pages answered STALE must turn fresh within
+     45 s, the Clerk card in a browser on /sign-in and /join), then makes it live and
+     smoke-tests the live site.
    - On a failure before the switch the new version is removed again (nothing went live); after
      the switch it prints the rollback command
      (`bunx wrangler versions deploy <previous>@100% --yes`).
 8. `bunx wrangler tail --format pretty --status error` for 2 minutes: no errors.
 9. Open the home page, `/en`, `/members`, `/join`, `/sign-in` and `/admin` (as an admin).
+10. Within 2 minutes: Admin → Тохиргоо → «Автомат ажлууд» shows a run of «Цагаас хамаарах
+    шинэчлэл» from the last minute (the cron trigger works on the new version).
+11. Optional live check of the admin → site path: edit something harmless (e.g. a FAQ answer),
+    reload `/faq` a few seconds later. `bun run smoke` checks the same path read-only (pages
+    marked STALE must turn fresh).
 
 ## New migration
 
@@ -47,6 +53,9 @@ There is no CI deploy. Details and commands: [README.md](./README.md#deploying).
   members if wanted). Until then the site shows the 2025–2026 team with a "coming soon" note.
 - Admin → Түгээмэл асуулт: review and publish the FAQ drafts. Admin → Дэмжих хуудас: confirm the
   text with the club.
+- Release of the cache fix (2026-11-30): no migration and no new secret. `wrangler.jsonc`
+  changes the cron to every minute and adds `NEXT_CACHE_DO_QUEUE_DISABLE_SQLITE`; the R2 page
+  cache bucket and the D1 tag table stay as they are. Steps for the dashboard: private/HANDOVER.md.
 - If not done yet: delete the old Turnstile secret and widget
   (`bunx wrangler secret delete TURNSTILE_SECRET_KEY`; Cloudflare → Turnstile → delete) and the old
   `BETTER_AUTH_SECRET`.

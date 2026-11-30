@@ -54,6 +54,21 @@ export function intakeFor(
   return period.whenFull === "waitlist" ? "waitlist" : "full";
 }
 
+/**
+ * Which cached public pages an application change affects (lib/recruitment/public-refresh.ts):
+ * none without an open period with a capacity; the banner (every page) only when the change
+ * may have crossed the "full" line of a period that closes when full; otherwise /join (places
+ * left). `taken` is counted after the change, which moved it by at most `changed`.
+ */
+export function capacityRefresh(
+  open: { capacity: number | null; whenFull: "close" | "waitlist"; taken: number } | null,
+  changed = 1,
+): "none" | "join" | "all" {
+  if (!open || open.capacity === null) return "none";
+  const edge = open.taken >= open.capacity - changed && open.taken <= open.capacity + changed - 1;
+  return open.whenFull === "close" && edge ? "all" : "join";
+}
+
 /** "6–12 × а–г" style class list for the admin form. */
 export function buildClassList(fromGrade: number, toGrade: number, sections: string[]) {
   const out: string[] = [];

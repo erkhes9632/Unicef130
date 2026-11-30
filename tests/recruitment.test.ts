@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { parseUbInputValue } from "@/lib/dates/ub-input";
 import {
+  capacityRefresh,
   buildClassList,
   containsUrl,
   findNextPeriod,
@@ -150,5 +151,22 @@ describe("public status and names", () => {
     expect(memberDisplayName("Батын Анужин")).toBe("Б.Анужин");
     expect(memberDisplayName("б.анужин")).toBe("Б.анужин");
     expect(memberDisplayName("Мөнх-Эрдэнийн Номин-Эрдэнэ")).toBe("М.Номин-Эрдэнэ");
+  });
+});
+
+describe("capacityRefresh (cached /join and banner after an application change)", () => {
+  test("no open period or no capacity → nothing to refresh", () => {
+    expect(capacityRefresh(null)).toBe("none");
+    expect(capacityRefresh({ capacity: null, whenFull: "close", taken: 9 })).toBe("none");
+  });
+  test("places left change → /join only", () => {
+    expect(capacityRefresh({ capacity: 10, whenFull: "close", taken: 4 })).toBe("join");
+    expect(capacityRefresh({ capacity: 10, whenFull: "waitlist", taken: 10 })).toBe("join");
+  });
+  test("crossing the full line of a closing period → every page (banner)", () => {
+    expect(capacityRefresh({ capacity: 10, whenFull: "close", taken: 10 })).toBe("all");
+    expect(capacityRefresh({ capacity: 10, whenFull: "close", taken: 9 })).toBe("all");
+    expect(capacityRefresh({ capacity: 10, whenFull: "close", taken: 5 }, 5)).toBe("all");
+    expect(capacityRefresh({ capacity: 10, whenFull: "close", taken: 4 }, 5)).toBe("join");
   });
 });

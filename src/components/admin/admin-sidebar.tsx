@@ -4,7 +4,7 @@ import { ExternalLink, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lu
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,33 +21,11 @@ import {
   SidebarProvider,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { adminNavGroups, isActiveHref } from "./admin-nav";
 
 export type AdminCounts = { applications: number; drafts: number };
-
-const SITE_LOCALE_KEY = "admin-site-locale";
-const noop = () => () => {};
-
-/** The language of the public site the admin opens from here («Сайт руу буцах»). */
-function useSiteLocale(): ["mn" | "en", (l: "mn" | "en") => void] {
-  const stored = useSyncExternalStore(
-    noop,
-    () => localStorage.getItem(SITE_LOCALE_KEY),
-    () => null,
-  );
-  const [locale, setLocale] = useState<"mn" | "en" | null>(null);
-  const value = locale ?? (stored === "en" ? "en" : "mn");
-  return [
-    value,
-    (l) => {
-      localStorage.setItem(SITE_LOCALE_KEY, l);
-      setLocale(l);
-    },
-  ];
-}
 
 /** Tablets (768–1279 px) start collapsed when the admin has not chosen yet (no cookie). */
 function TabletDefault({ chosen }: { chosen: boolean }) {
@@ -92,8 +70,6 @@ function AdminSidebar({
   const pathname = usePathname();
   const { state, peek, toggleSidebar, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !peek && !isMobile;
-  const [siteLocale, setSiteLocale] = useSiteLocale();
-  const siteHref = siteLocale === "en" ? "/en" : "/";
   const close = () => isMobile && setOpenMobile(false);
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
 
@@ -205,32 +181,6 @@ function AdminSidebar({
             collapsed && "flex-col gap-2 px-0",
           )}
         >
-          {collapsed ? (
-            <button
-              type="button"
-              onClick={() => setSiteLocale(siteLocale === "mn" ? "en" : "mn")}
-              aria-label={`Сайтын хэл: ${siteLocale === "mn" ? "Монгол" : "English"}. Солих`}
-              title="Сайтын хэл"
-              className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-surface-1 px-2 text-xs font-semibold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {siteLocale === "mn" ? "МН" : "EN"}
-            </button>
-          ) : (
-            <ToggleGroup
-              type="single"
-              variant="compact"
-              value={siteLocale}
-              onValueChange={(v) => v && setSiteLocale(v as "mn" | "en")}
-              aria-label="Сайтын хэл («Сайт руу буцах»)"
-            >
-              <ToggleGroupItem value="mn" lang="mn" aria-label="Монгол">
-                МН
-              </ToggleGroupItem>
-              <ToggleGroupItem value="en" lang="en" aria-label="English">
-                EN
-              </ToggleGroupItem>
-            </ToggleGroup>
-          )}
           <ThemeButton />
         </div>
         <div
@@ -244,16 +194,29 @@ function AdminSidebar({
             <span className="min-w-0">
               <span className="block truncate font-medium">{role}</span>
               <span className="block truncate text-xs text-muted-foreground">{email}</span>
-              <a
-                href={siteHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
-              >
-                Сайт руу буцах
-                <ExternalLink className="size-[13px]" aria-hidden="true" />
-                <span className="sr-only"> (шинэ цонхонд)</span>
-              </a>
+              {/* The admin panel is Mongolian only; these open the public site in a new tab. */}
+              <span className="flex flex-wrap gap-x-3">
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
+                >
+                  Сайт руу буцах
+                  <ExternalLink className="size-[13px]" aria-hidden="true" />
+                  <span className="sr-only"> (шинэ цонхонд)</span>
+                </a>
+                <a
+                  href="/en"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  lang="mn"
+                  className="inline-flex min-h-10 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
+                >
+                  Англи хувилбар
+                  <span className="sr-only"> (шинэ цонхонд)</span>
+                </a>
+              </span>
             </span>
           )}
         </div>

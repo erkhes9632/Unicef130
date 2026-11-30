@@ -9,6 +9,7 @@ interface __BaseEnv_CloudflareEnv {
 	ASSETS: Fetcher;
 	GOOGLE_SHEET_TAB: "Applications";
 	NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION: "1";
+	NEXT_CACHE_DO_QUEUE_DISABLE_SQLITE: "true";
 	NEXTJS_ENV: string;
 	SITE_URL: string;
 	NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: string;
@@ -28,7 +29,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "GOOGLE_SHEET_TAB" | "NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION" | "NEXTJS_ENV" | "SITE_URL" | "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" | "CLERK_SECRET_KEY">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "GOOGLE_SHEET_TAB" | "NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION" | "NEXT_CACHE_DO_QUEUE_DISABLE_SQLITE" | "NEXTJS_ENV" | "SITE_URL" | "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" | "CLERK_SECRET_KEY">> {}
 }
 declare module "*.txt" {
 	const value: string;

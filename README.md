@@ -93,7 +93,9 @@ If there's a new migration, back up first, then run `bun run db:migrate:remote` 
    `Cloudflare-Workers-Version-Overrides` header (only these requests reach it): mostly cache
    hits; two failures of a kind in a row stop it at once and print why;
 4. `smoke --version <new>` requests every public page (mn + en), `/sign-in` and `/join` twice,
-   and checks the Clerk card in a browser (20 s each, one more try after a timeout);
+   checks that pages answered `STALE` turn fresh within 45 s (read-only proof that admin edits
+   reach the site) and checks the Clerk card in a browser (20 s each, one more try after a
+   timeout);
 5. only then gives the new version **100 %**, and runs `bun run smoke` against the live site.
 
 If step 1, 3 or 4 fails, the new version is removed again (or never uploaded) and the live one
@@ -117,7 +119,8 @@ patch below.
 - Worker: `unicef-club-130`
 - D1: `unicef-club-130-db`
 - R2: `unicef-club-130-media` and `unicef-club-130-opennext-cache`
-- Cron: runs daily at 03:30 Ulaanbaatar time to clean up expired applications and rate limits
+- Cron: every minute — refreshes pages whose content changed with the clock, and once a day
+  (from 03:00 Ulaanbaatar time) deletes expired rejected applications and old rate limits
 
 ### Backups
 
@@ -285,17 +288,41 @@ and applications are stored in D1 only.
 The site runs on the Workers **Free plan**: 10 ms of CPU per request. Rendering a page takes far
 more than that, so visitors should only ever get cached pages.
 
-- **Public pages** (`app/[locale]`) are ISR: rendered on the first visit, then served from the
-  OpenNext cache (R2 + a per-data-centre copy). `worker.ts` answers repeat visits from the
-  Cache API before OpenNext even loads (about 1–2 ms of CPU). Images under `/media/` come straight
-  from R2 with a one-year `immutable` cache header.
-- **Freshness:** pages refresh in the background every hour, and right after an admin save
-  (`revalidateTag(..., "max")`: visitors get the cached page while a Durable Object re-renders it,
-  with retries). An edit marks only the sections that show it (`revalidatePublic("albums")` →
-  home, gallery, events, news; see `src/lib/admin/revalidate.ts`); site settings, FAQ and
-  enrollment mark every page. In production a re-render costs 40–280 ms of CPU, so the queue
-  runs one at a time (`NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION=1`). The data-centre copy lives two
-  minutes and only fresh (`HIT`) pages are copied; an admin save drops the affected copies.
+- **Public pages** (`app/[locale]`) are ISR: rendered on the first visit (or pre-rendered by
+  the release build), then served from the OpenNext page cache in **R2** (one copy for every
+  data centre). `worker.ts` answers repeat visits from a per-data-centre Cache API copy
+  (`EDGE_TTL`, 60 s, fresh `HIT` pages only) before OpenNext even loads (about 1–2 ms of CPU).
+  Images under `/media/` come straight from R2 with a one-year `immutable` cache header.
+- **Admin edits reach the site within seconds** (`src/lib/admin/revalidate.ts`, measured locally
+  ≤ 1 s, `e2e/public-refresh.e2e.ts`):
+  1. the action marks the cache tags of the sections that show the content stale
+     (`revalidateTag(tag, "max")`, table `revalidations`; `AFFECTS` in
+     `src/lib/cache/public-sections.ts`: `revalidatePublic("albums")` → home, gallery, events,
+     news; settings, FAQ and enrollment mark every page);
+  2. after the response (`after`) it requests those pages (mn + en, the item's own pages first)
+     through the Worker itself (`WORKER_SELF_REFERENCE`, `src/lib/cache/warm.ts`) and drops their
+     data-centre copies: each stale page is handed to the Durable Object queue and re-rendered
+     at once (40–450 ms of CPU in that background request, never in a visitor's), a new page
+     (new news post) is rendered by that request.
+     Visitors keep getting the cached page meanwhile. In the editor's data centre the new page shows
+     as soon as its re-render is done (a few seconds); in other data centres after at most
+     `EDGE_TTL` (60 s).
+- **No regional cache** (`withRegionalCache` was removed, 2026-11-30): its per-data-centre copies
+  were only replaced in the data centre that re-rendered the page (the queue's Durable Object),
+  so Ulaanbaatar visitors kept the old page for 30–60 minutes after every admin edit, and the
+  queue skipped further re-renders as "already done".
+- **Queue without its SQLite sync table** (`NEXT_CACHE_DO_QUEUE_DISABLE_SQLITE=true`): the table
+  skips a re-render when its last success (rounded to seconds) looks newer than the stale page,
+  which left pages stale for good. Running re-renders are still de-duplicated in memory; one at a
+  time (`NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION=1`).
+- **Time-based changes** (`src/lib/jobs/scheduled.ts`, cron every minute): a scheduled news post
+  going live, an event starting/ending or closing sign-up, a recruitment period opening or
+  closing (banner, `/join`), 1 September (school year) and 1 January (footer year) mark and
+  refresh exactly the affected pages (`src/lib/cache/public-clock.ts`), within a minute. Member
+  sign-ups refresh the event page (places left); application changes refresh `/join` (places
+  left) and, when a "close when full" period fills up or frees a place, every page (banner).
+  Pages also refresh every hour (`revalidate = 3600`) as a safety net.
+- **Admin → Тохиргоо → «Автомат ажлууд»** shows when the cron last ran (settings row `jobs`).
 - **Host header:** every request the Worker passes to the app carries a Host (`withHost` in
   `worker.ts`); OpenNext puts it into the background re-render message, and without it the
   Durable Object failed and stale pages never refreshed.
@@ -349,9 +376,6 @@ more than that, so visitors should only ever get cached pages.
   and a client-side navigation from a public page left /sign-in without its card (2026-11-28).
   `bun run smoke` checks the card in a real browser (signed out, within 20 s, one more try after a timeout): /sign-in,
   /en/sign-in, «Нэвтрэх» clicked on / and /en, and /join.
-- **Admin edits show within seconds:** `revalidatePublic` / `revalidatePublicItem` also drop
-  the data-centre copies of the affected pages (both languages, old and new slug) in the admin's
-  data centre, and refresh the admin page itself.
 - **Account areas** (`/admin`, `/me`, signed-in `/join`, `/search`) are rendered per request. The
   proxy runs only there and decides per request; `/join` for signed-out visitors (the same view
   for everyone) and the `/sign-in` shell (Clerk runs in the browser) are cached. The data-centre
@@ -410,7 +434,7 @@ Design v3: bright, colourful and rounded. A white page (`#0E1116` in dark mode),
 - **Languages.** Every string lives in both `messages/mn.json` and `messages/en.json` (a test checks that they match). On English pages, news or events without an English version are shown in Mongolian with an "Available in Mongolian" badge.
 - **Header.** Sticky, translucent with blur, 76 px (64 px below 1024 px): logo mark + two-line name, pill menu items with dropdown cards (hover, click, keyboard), search, the language button, theme, the outline «Админ» pill for admins, then the avatar menu or the ink «Нэвтрэх» pill. Below 1024 px a Sheet holds everything, with the yellow «Гишүүн болох» while membership is open.
 - **Footer.** Always dark: brand, Цэс, Оролцох, Холбоо барих (copy e-mail with a «Хуулагдлаа» toast), bottom bar.
-- **Admin.** Canvas `surface-1`, white cards (20 px). shadcn Sidebar (`components/ui/sidebar.tsx` + `components/admin/admin-sidebar.tsx`): 256 px, collapses to a 76 px icon rail (Tooltips, a club-orange dot for new items), slides out over the content on hover when collapsed, remembered in the `sidebar_state` cookie, Ctrl/⌘ + B, a Sheet on phones; active item ink fill, yellow count pills, footer «МН | EN» segmented switch + theme. «Өнөөдөр» (`/admin`) shows four KPI cards, the to-do list, this week, the latest news and the school year; the full statistics are on `/admin/statistics`.
+- **Admin.** Canvas `surface-1`, white cards (20 px). shadcn Sidebar (`components/ui/sidebar.tsx` + `components/admin/admin-sidebar.tsx`): 256 px, collapses to a 76 px icon rail (Tooltips, a club-orange dot for new items), slides out over the content on hover when collapsed, remembered in the `sidebar_state` cookie, Ctrl/⌘ + B, a Sheet on phones; active item ink fill, yellow count pills, footer theme button and two links to the public site («Сайт руу буцах», «Англи хувилбар»; the admin panel itself is Mongolian only). «Өнөөдөр» (`/admin`) shows four KPI cards, the to-do list, this week, the latest news and the school year; the full statistics are on `/admin/statistics`.
 
 ## School years
 

@@ -16,6 +16,7 @@ import {
   normalizeClass,
   normalizeMnPhone,
 } from "@/lib/recruitment/logic";
+import { refreshRecruitmentPages } from "@/lib/recruitment/public-refresh";
 import { buildJoinSchema } from "@/lib/validation/forms";
 
 type JoinActionResult =
@@ -129,6 +130,7 @@ export async function submitJoinApplication(input: unknown): Promise<JoinActionR
       if (isUniqueViolation(err)) return { ok: false, error: "duplicate" };
       throw err;
     }
+    await refreshRecruitmentPages();
     return { ok: true, waitlisted: status === "waitlist" };
   } catch (err) {
     logger.error("join", "failed to store application", err);

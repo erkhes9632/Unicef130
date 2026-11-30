@@ -163,6 +163,10 @@ mock.module("@/lib/recruitment/data", () => ({
   listPeriods: async () => periods,
   countTaken: async () => taken,
 }));
+const recruitmentRefreshes: number[] = [];
+mock.module("@/lib/recruitment/public-refresh", () => ({
+  refreshRecruitmentPages: async (changed = 1) => void recruitmentRefreshes.push(changed),
+}));
 mock.module("@/lib/rate-limit", () => ({
   consumeRateLimit: async (key: string) => {
     rateKeys.push(key);

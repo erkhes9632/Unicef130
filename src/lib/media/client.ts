@@ -14,7 +14,8 @@ export async function processImage(
   quality = 0.82,
 ): Promise<ProcessedImage> {
   if (!file.type.startsWith("image/")) throw new Error("Зөвхөн зураг сонгоно уу.");
-  if (file.size > MAX_SOURCE_BYTES) throw new Error("Зураг хэт том байна (25MB хүртэл).");
+  if (file.size > MAX_SOURCE_BYTES)
+    throw new Error("Зураг хэт том байна: 25 МБ хүртэл файл сонгоно уу.");
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -23,7 +24,10 @@ export async function processImage(
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas not supported");
+  if (!ctx)
+    throw new Error(
+      "Энэ хөтөч зургийг боловсруулж чадсангүй. Chrome эсвэл Safari-ийн шинэ хувилбар ашиглана уу.",
+    );
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();

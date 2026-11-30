@@ -1,12 +1,14 @@
 "use client";
 
 import { AlertCircle, CheckCircle2, Loader2, Save } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { startTransition, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { ActionState } from "@/lib/admin/action-state";
+import { publicNotice } from "@/lib/admin/public-notice";
 import { cn } from "@/lib/utils";
 
 /**
@@ -105,11 +107,12 @@ export function FormAlert({
   /** Off where the form shows its own toast (e.g. a form that remounts after saving). */
   toast?: boolean;
 }) {
+  const notice = publicNotice(usePathname());
   useEffect(() => {
     if (!state.message || !withToast) return;
-    if (state.ok) toast.success(state.message);
+    if (state.ok) toast.success(state.message, { description: notice });
     else toast.error(state.message);
-  }, [state, withToast]);
+  }, [state, withToast, notice]);
   if (!state.message) return null;
   return (
     <p
@@ -119,8 +122,17 @@ export function FormAlert({
         state.ok ? "bg-success-soft text-foreground" : "bg-destructive/10 text-destructive",
       )}
     >
-      {state.ok ? <CheckCircle2 className="size-4" /> : <AlertCircle className="size-4" />}
-      {state.message}
+      {state.ok ? (
+        <CheckCircle2 className="size-4 shrink-0" />
+      ) : (
+        <AlertCircle className="size-4 shrink-0" />
+      )}
+      <span>
+        {state.message}
+        {state.ok && notice && (
+          <span className="block font-normal text-muted-foreground">{notice}</span>
+        )}
+      </span>
     </p>
   );
 }

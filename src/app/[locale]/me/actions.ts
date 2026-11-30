@@ -4,6 +4,7 @@ import { and, asc, count, eq, inArray, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { eventSignups, events } from "@/db/schema";
+import { revalidatePublicPage } from "@/lib/admin/revalidate";
 import { AuthError, assertMember, assertSignedIn } from "@/lib/auth/session";
 import { logger } from "@/lib/logger";
 import {
@@ -112,6 +113,8 @@ export async function signUpForEvent(eventId: string): Promise<MeResult> {
       await db.insert(eventSignups).values({ eventId, userId: me.id, status });
     }
     revalidateMe();
+    // The public event page shows the places left.
+    if (status === "registered") revalidatePublicPage(`/events/${event.slug}`);
     return { ok: true, status };
   } catch (err) {
     return fail(err);
@@ -148,6 +151,14 @@ export async function cancelSignup(eventId: string): Promise<MeResult> {
           .where(eq(eventSignups.id, next.id));
     }
     revalidateMe();
+    if (row.status === "registered") {
+      const [event] = await db
+        .select({ slug: events.slug })
+        .from(events)
+        .where(eq(events.id, eventId))
+        .limit(1);
+      if (event) revalidatePublicPage(`/events/${event.slug}`);
+    }
     return { ok: true, status: "cancelled" };
   } catch (err) {
     return fail(err);

@@ -156,7 +156,7 @@ const parts = (list: Count[], name: (s: string) => string = (s) => s) =>
  * The statistics part of the dashboard, drawn in the browser from /api/admin/stats (aggregates
  * only). The status line and the to-do list are rendered by the server page above it.
  */
-export function StatsDashboard() {
+export function StatsDashboard({ traffic = true }: { traffic?: boolean }) {
   const { query, setQuery } = useUrlQuery();
   const period = parsePeriod(query.get("period") ?? undefined);
   // Result per period: while the selected period has no result yet, the page shows skeletons.
@@ -182,7 +182,9 @@ export function StatsDashboard() {
   const loading = !data && !failed;
   const t = data?.traffic ?? null;
   const c = data?.club;
-  const noTraffic = !!data && !t;
+  // Without Web Analytics there are no visitor charts: no skeletons for them either (they would
+  // collapse when the data arrives and move the whole page).
+  const noTraffic = !traffic || (!!data && !t);
 
   // Top pages: Mongolian and English versions of the same page side by side.
   const pages = new Map<string, { mn: number; en: number }>();

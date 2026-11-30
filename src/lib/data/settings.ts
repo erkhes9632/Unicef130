@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { getLatestImpact, getReportMembership } from "@/lib/data/impact";
 import { formatNumber } from "@/lib/dates/format";
 import { nowMs } from "@/lib/dates/ub-time";
+import { JOBS_KEY, type JobsState, parseJobs } from "@/lib/jobs/state";
 import { logger } from "@/lib/logger";
 import { currentSchoolYear } from "@/lib/school-year";
 import {
@@ -160,4 +161,20 @@ export function paragraphs(text: string): string[] {
 export async function getCurrentSchoolYear(): Promise<string> {
   const s = await getSiteSettings();
   return currentSchoolYear(s.schoolYear.current, nowMs());
+}
+
+/** Last runs of the Worker's cron job (admin → Тохиргоо → «Автомат ажлууд»). */
+export async function getJobsState(): Promise<JobsState> {
+  try {
+    const db = await getDb();
+    const [row] = await db
+      .select({ value: settings.value })
+      .from(settings)
+      .where(eq(settings.key, JOBS_KEY))
+      .limit(1);
+    return parseJobs(row?.value);
+  } catch (err) {
+    logger.error("settings", "jobs state read failed", err);
+    return {};
+  }
 }

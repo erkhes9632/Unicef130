@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ActionState } from "@/lib/admin/action-state";
 import { processImage, uploadImage } from "@/lib/media/client";
-import { FULL_MAX_EDGE, THUMB_MAX_EDGE } from "@/lib/media/constants";
+import { FULL_MAX_EDGE, MAX_SOURCE_BYTES, THUMB_MAX_EDGE } from "@/lib/media/constants";
 import { cn } from "@/lib/utils";
 
 type Img = { id: string; url: string; thumbUrl: string; alt: string; altEn: string | null };
 type NewImage = { url: string; thumbUrl: string; width: number; height: number; alt: string };
+
+/** Photos per upload round. */
+const MAX_BATCH = 50;
 
 export function GalleryManager({
   albumTitle,
@@ -44,7 +47,9 @@ export function GalleryManager({
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
-    const list = Array.from(files).slice(0, 50);
+    if (files.length > MAX_BATCH)
+      toast.warning(`Нэг удаад ${MAX_BATCH} хүртэл зураг: эхний ${MAX_BATCH}-ыг нэмнэ.`);
+    const list = Array.from(files).slice(0, MAX_BATCH);
     const uploaded: NewImage[] = [];
     setProgress({ done: 0, total: list.length });
     for (const [i, file] of list.entries()) {
@@ -80,8 +85,9 @@ export function GalleryManager({
         <div>
           <h2 className="font-bold">Зургууд ({images.length})</h2>
           <p className="text-xs text-muted-foreground">
-            Олон зураг зэрэг сонгож болно. Автоматаар багасгаж, GPS мэдээллийг арилгана. Хүүхдийн
-            зургийг зөвшөөрөлтэйгээр нийтэлнэ үү.
+            JPG, PNG, WebP · нэг файл {MAX_SOURCE_BYTES / 1024 / 1024} МБ хүртэл · нэг удаад{" "}
+            {MAX_BATCH} хүртэл зураг. Автоматаар багасгаж, GPS мэдээллийг арилгана. Хүүхдийн зургийг
+            зөвшөөрөлтэйгээр нийтэлнэ үү.
           </p>
         </div>
         <input

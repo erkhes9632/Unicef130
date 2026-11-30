@@ -96,6 +96,18 @@ export const getRecruitmentState = cache(async (locale: Locale): Promise<Recruit
   };
 });
 
+/** The open period's capacity and places taken (fresh, not the request-cached list). */
+export async function getOpenPeriodCapacity() {
+  const db = await getDb();
+  const open = findOpenPeriod(await db.select().from(recruitmentPeriods));
+  if (!open) return null;
+  return {
+    capacity: open.capacity,
+    whenFull: open.whenFull,
+    taken: open.capacity === null ? 0 : await countTaken(open.id),
+  };
+}
+
 /** The account's applications, newest first (what /join shows as "your status"). */
 export async function listMyApplications(userId: string) {
   const db = await getDb();

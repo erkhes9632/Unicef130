@@ -7,6 +7,9 @@
  * Any 5xx in the second round (or twice in a row for the same address) fails with exit 1, the
  * body of the first failure and the command to roll back. GET requests only.
  *
+ * Pages answered STALE (marked by an admin edit) must turn fresh within 45 s: read-only proof
+ * that the background re-render works (scripts/lib/site-check.ts → stuckStale).
+ *
  * Then a signed-out browser check (scripts/lib/clerk-check.ts): the Clerk sign-in card must
  * appear within 10 s on /sign-in, /en/sign-in, after clicking «Нэвтрэх» on / and /en, and on
  * /join (+ en). The HTML can be fine while clerk-js is blocked in the browser (2026-11-28).
@@ -20,6 +23,7 @@ import { checkClerkWidgets } from "./lib/clerk-check";
 import {
   describeFailure,
   publicPaths,
+  stuckStale,
   type Result,
   siteConfig,
   versionHeaders,
@@ -71,6 +75,28 @@ if (failed.length) {
   process.exit(1);
 }
 console.log("✓ No 5xx on any public page, /sign-in or /join (mn + en).");
+
+// Admin edits mark pages stale; the background queue must replace them within seconds.
+const stale = second.filter((r) => r.cache === "STALE").map((r) => r.path);
+if (stale.length) {
+  console.log(`${stale.length} page(s) answered STALE: waiting for their background re-render…`);
+  const stuck = await stuckStale(base, stale, headers);
+  if (stuck.length) {
+    console.error(
+      [
+        "",
+        "=".repeat(72),
+        `✘ smoke test FAILED on ${base}: ${stuck.length} page(s) stay STALE (old content).`,
+        "Admin edits would not reach these pages. Check the re-render queue:",
+        "  bunx wrangler tail --format pretty   (HEAD requests from DOQueueHandler)",
+        "=".repeat(72),
+        ...stuck.map((p) => `  ${p}`),
+      ].join("\n"),
+    );
+    process.exit(1);
+  }
+  console.log("✓ Stale pages were re-rendered in the background (admin edits reach the site).");
+}
 
 const clerk = await checkClerkWidgets(base, headers);
 if (clerk.length) {

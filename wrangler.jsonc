@@ -12,8 +12,10 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
-  // Daily at 03:30 Ulaanbaatar time: delete expired rejected applications (privacy).
-  "triggers": { "crons": ["30 19 * * *"] },
+  // Every minute (src/lib/jobs/scheduled.ts): refresh cached pages whose content changed with the
+  // clock (scheduled news, past events, recruitment opening/closing) and, once a day from 03:00
+  // Ulaanbaatar time, delete expired rejected applications (privacy). One trigger (Free plan).
+  "triggers": { "crons": ["* * * * *"] },
   "observability": {
     "enabled": true,
   },
@@ -71,6 +73,10 @@
     // Background re-renders of stale pages one at a time (default 5): each costs 40–280 ms of
     // CPU on the Free plan, so several at once in one isolate risk Error 1102 for visitors too.
     "NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION": "1",
+    // The queue's SQLite "sync" table skipped re-renders it believed done (its last success,
+    // rounded to seconds, was newer than the stale page): pages then stayed stale for good.
+    // In-memory de-duplication of running re-renders is kept. README → Performance & caching.
+    "NEXT_CACHE_DO_QUEUE_DISABLE_SQLITE": "true",
   },
   // Custom domain: created/attached by `wrangler deploy` (DNS record managed by Cloudflare).
   "routes": [{ "pattern": "130foreverychild.site", "custom_domain": true }],
@@ -105,6 +111,7 @@
         "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuMTMwZm9yZXZlcnljaGlsZC5zaXRlJA",
         "GOOGLE_SHEET_TAB": "Applications",
         "NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION": "1",
+        "NEXT_CACHE_DO_QUEUE_DISABLE_SQLITE": "true",
       },
     },
   },

@@ -99,6 +99,7 @@ mock.module("@/lib/admin/revalidate", () => ({
   revalidatePublic: record("revalidatePublic"),
   revalidatePublicItem: record("revalidatePublicItem"),
   refreshPublicPages: record("refreshPublicPages"),
+  revalidatePublicPage: record("revalidatePublicPage"),
 }));
 mock.module("@/lib/rate-limit", () => ({
   consumeRateLimit: async () => {
