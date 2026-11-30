@@ -35,7 +35,12 @@ export type NewsItem = {
   schoolYear: string;
   sdgs: number[];
   eventId: string | null;
+  /**
+   * «Нүүрэнд тогтоох» (pinned to the home page hero) and when it was pinned: the post's last
+   * save (no separate column, so a release needs no migration).
+   */
   featured: boolean;
+  featuredAt: string | null;
   /** Search-engine title / description (empty → title / excerpt). */
   metaTitle: string;
   metaDescription: string;
@@ -81,6 +86,7 @@ function toItem(locale: Locale, r: Row): NewsItem {
     sdgs: normalizeSdgs(r.sdgs),
     eventId: r.eventId,
     featured: r.featured,
+    featuredAt: r.featured ? r.updatedAt.toISOString() : null,
     // SEO fields are written in Mongolian only.
     metaTitle: locale === "mn" ? r.metaTitle : "",
     metaDescription: locale === "mn" ? r.metaDescription : "",

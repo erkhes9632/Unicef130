@@ -182,6 +182,12 @@ Admins can't demote, ban or delete themselves, and the last admin can't be remov
 - **Users:** search, correct a name and class («Нэр засах»), change roles, deactivate (can be undone) or delete for good. Deleting removes personal data, but the volunteer hours stay in the totals anonymously. People also fix their own name and class in «Миний мэдээлэл» (`/me`, or `/me/profile` for applicants); the name is written to Clerk and to D1, and a late Clerk webhook never undoes it (`users.profile_updated_at`).
 - **Lists:** every admin list has the same filter bar: results update while typing (300 ms, from 2 letters), selects apply at once, filters stay in the address, 25 rows per page.
 - **Events:** mark attendance. Marking someone as present adds their volunteer hours.
+- **Home page hero:** the newest published post with a cover photo, automatically — a new post
+  takes over as soon as it is published. «Нүүрэнд тогтоох» on a post pins it instead (several
+  pins → the one saved last; `src/lib/news/hero.ts`). The dashboard and the news list show
+  «Нүүрэнд одоо харагдаж байгаа: … (тогтоосон / хамгийн шинэ)», warn about other pins and cancel
+  a pin in one click. Posts without a photo never take the hero. «Сүүлийн мэдээ» below lists the
+  three newest posts and may repeat the hero post (by design: teaser vs. plain list).
 - **Content:** news, gallery, FAQ, about page and site settings. Sections left empty are simply hidden. If an English field is empty, the Mongolian text is shown instead.
 - **Menu:** grouped as Агуулга (news, events, gallery, About, support page, FAQ), Гишүүд (members, volunteer hours, enrollment, applications), Тайлан (yearly results) and Бусад (site settings, users). On phones the menu is a drawer and lists turn into cards.
 - **Dashboard (Хяналтын самбар):** greeting, one status line, "Хийх зүйлс" (with the newest applications when there are any), quick actions, this school year's numbers, then the statistics with their own period selector ("Хугацаа:"; see "Analytics").

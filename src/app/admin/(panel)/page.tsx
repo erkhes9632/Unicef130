@@ -16,6 +16,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
+import { HomeHeroStatusCard } from "@/components/admin/home-hero-status";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { WeekTraffic } from "@/components/admin/week-traffic";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +43,7 @@ import { getCurrentSchoolYear } from "@/lib/data/settings";
 import { formatDate, formatNumber } from "@/lib/dates/format";
 import { nowMs } from "@/lib/dates/ub-time";
 import { latestTeamYear, wizardYears, yearTotalsForDashboard } from "@/lib/members/years";
+import { getHomeHeroStatus } from "@/lib/news/hero-status";
 import { displayYear } from "@/lib/school-year";
 import { siteStatus } from "@/lib/stats/status";
 import { todayFacts } from "@/lib/stats/today";
@@ -171,6 +173,7 @@ export default async function AdminDashboard() {
   for (const s of status) rows.push({ icon: TriangleAlert, tone: "text-warning", title: s });
 
   const n = rows.length;
+  const heroStatus = await getHomeHeroStatus();
 
   return (
     <>
@@ -226,6 +229,8 @@ export default async function AdminDashboard() {
           Сайт хэвийн ажиллаж байна
         </p>
       )}
+
+      <HomeHeroStatusCard status={heroStatus} />
 
       {/* KPI cards: each opens the matching task. */}
       <ul className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">

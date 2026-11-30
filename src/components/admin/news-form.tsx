@@ -162,14 +162,20 @@ export function NewsForm({
               defaultValue={initial?.publishedAt}
             />
           </AdminField>
-          <label className="flex items-center gap-2 text-sm font-semibold">
+          <label className="flex items-start gap-2 text-sm font-semibold">
             <input
               type="checkbox"
               name="featured"
               defaultChecked={initial?.featured ?? false}
-              className="size-4 accent-[var(--link)]"
+              className="mt-0.5 size-4 accent-[var(--link)]"
             />
-            Онцлох мэдээ (нүүр хуудсанд эхэнд)
+            <span>
+              Нүүрэнд тогтоох
+              <span className="block font-normal text-muted-foreground">
+                Чагтлахгүй бол нүүр зурагтай хамгийн шинэ мэдээ автоматаар гарна. Чагталбал шинэ
+                мэдээ нэмэгдсэн ч энэ мэдээ нүүрэнд үлдэнэ (хэд байвал хамгийн сүүлд тогтоосон).
+              </span>
+            </span>
           </label>
         </FormSection>
         <FormSection title="Зургийн цомог">

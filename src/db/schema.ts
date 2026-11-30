@@ -122,7 +122,10 @@ export const news = sqliteTable(
     eventId: text("event_id").references((): AnySQLiteColumn => events.id, {
       onDelete: "set null",
     }),
-    /** Shown first on the home page and in the news list. */
+    /**
+     * «Нүүрэнд тогтоох»: pinned to the home page hero (lib/news/hero.ts; several pins → the one
+     * saved last). Without a pin the hero shows the newest published post with a cover photo.
+     */
     featured: integer("featured", { mode: "boolean" }).notNull().default(false),
     /** Search-engine title / description; empty → the title / excerpt. */
     metaTitle: text("meta_title").notNull().default(""),

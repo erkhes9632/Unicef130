@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AdminEmpty } from "@/components/admin/admin-empty";
 import { ConfirmAction } from "@/components/admin/confirm-action";
 import { FilterBar } from "@/components/admin/filter-bar";
+import { HomeHeroStatusCard } from "@/components/admin/home-hero-status";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Pager } from "@/components/admin/pager";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +20,7 @@ import { requireAdmin } from "@/lib/auth/session";
 import { categoryHue } from "@/lib/category-colors";
 import { getCurrentSchoolYear } from "@/lib/data/settings";
 import { formatDate } from "@/lib/dates/format";
+import { getHomeHeroStatus } from "@/lib/news/hero-status";
 import { displayYear, schoolYearOf, schoolYearRange } from "@/lib/school-year";
 import { schoolYearSql } from "@/lib/school-year-sql";
 import { deleteNews } from "./actions";
@@ -71,6 +73,7 @@ export default async function AdminNewsPage({ searchParams }: PageProps<"/admin/
     getCurrentSchoolYear(),
   ]);
 
+  const heroStatus = await getHomeHeroStatus();
   return (
     <>
       <AdminPageHeader
@@ -84,6 +87,7 @@ export default async function AdminNewsPage({ searchParams }: PageProps<"/admin/
           </Button>
         }
       />
+      <HomeHeroStatusCard status={heroStatus} />
       <FilterBar
         search={{ label: "Хайх (гарчиг)", placeholder: "хандив / мод тарих" }}
         fields={[

@@ -238,3 +238,110 @@ test("FAQ: new question → /faq (mn + en); delete → gone", async ({ page, req
   await expect(page.locator(`[name="question"][value="${question}"]`)).toHaveCount(0);
   await showsWithin("FAQ deleted → /faq", lacks(request, "/faq", question));
 });
+
+/** The post in the home page hero (`data-home-hero` on its link), or null. */
+async function heroSlug(request: APIRequestContext, path: string) {
+  return /data-home-hero="([^"]+)"/.exec(await html(request, path))?.[1] ?? null;
+}
+const heroIs = (request: APIRequestContext, slug: string) => async () => {
+  expect(await heroSlug(request, "/")).toBe(slug);
+  expect(await heroSlug(request, "/en")).toBe(slug);
+};
+
+test("home hero: newest post with a photo, «Нүүрэнд тогтоох» pin and unpin; lists newest first", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(400_000);
+  const pins = localQuery<{ id: string }>("SELECT id FROM news WHERE featured = 1");
+  const slugA = `e2e-pr-hero-a-${STAMP}`;
+  const slugB = `e2e-pr-hero-b-${STAMP}`;
+  const png = await sharp({
+    create: { width: 800, height: 600, channels: 3, background: { r: 200, g: 90, b: 40 } },
+  })
+    .png()
+    .toBuffer();
+  try {
+    await signInAsAdmin(page);
+    // Start without pins: cancel each with the one-click button on the news list.
+    await page.goto("/admin/news");
+    for (let i = 0; i < pins.length; i++) {
+      const button = page.getByRole("button", { name: /Тогтоолтыг цуцлах|^Цуцлах$/ }).first();
+      if (!(await button.isVisible().catch(() => false))) break;
+      await button.click();
+      await expect(page.getByText(/Тогтоолт цуцлагдлаа/).first()).toBeVisible();
+      await page.reload();
+    }
+    await expect(page.getByRole("button", { name: /Тогтоолтыг цуцлах|^Цуцлах$/ })).toHaveCount(0);
+
+    const create = async (title: string, slug: string) => {
+      await page.goto("/admin/news/new");
+      await page.locator("#title").fill(title);
+      await page.locator("#slug").fill(slug);
+      await page.locator("#excerpt").fill("E2E hero.");
+      await page.locator(".ProseMirror").first().click();
+      await page.keyboard.type("E2E hero.");
+      await page
+        .locator("#coverUrl")
+        .setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: png });
+      await expect(page.locator('input[name="coverUrl"]')).toHaveValue(/^\/media\//, {
+        timeout: 30_000,
+      });
+      await page.locator("#status").selectOption("published");
+      await page.getByRole("button", { name: "Хадгалах" }).first().click();
+      await page.waitForURL(/\/admin\/news\/[^/]+\?saved=1/);
+      return page.url().split("?")[0]!;
+    };
+
+    const editA = await create(`E2E hero A ${STAMP}`, slugA);
+    await showsWithin("hero: new post A → / and /en", heroIs(request, slugA));
+    await page.waitForTimeout(1100); // B is published a moment later
+    const editB = await create(`E2E hero B ${STAMP}`, slugB);
+    await showsWithin("hero: newer post B replaces A", heroIs(request, slugB));
+
+    // Lists: newest publication date first (B before A).
+    for (const path of ["/news", "/en/news", "/"]) {
+      const text = await html(request, path);
+      const a = text.indexOf(`/news/${slugA}"`);
+      const b = text.indexOf(`/news/${slugB}"`);
+      expect(b, `${path}: B listed`).toBeGreaterThan(-1);
+      expect(a, `${path}: A listed`).toBeGreaterThan(-1);
+      // On the home page the hero link (B) comes first anyway; check the «latest news» list.
+      const listStart = path === "/" ? text.indexOf(`/news/${slugB}"`, b + 1) : 0;
+      expect(text.indexOf(`/news/${slugB}"`, listStart), `${path}: B before A`).toBeLessThan(
+        text.indexOf(`/news/${slugA}"`, listStart),
+      );
+    }
+
+    // Pin A: it takes the hero although B is newer.
+    await page.goto(editA);
+    await page.locator('input[name="featured"]').check();
+    await page.getByRole("button", { name: "Хадгалах" }).first().click();
+    await page.waitForURL(/\?saved=1/);
+    await showsWithin("hero: pin A → A", heroIs(request, slugA));
+    await page.goto("/admin");
+    await expect(page.locator(`[data-hero-status="${slugA}"]`)).toBeVisible();
+    await expect(page.getByText("(тогтоосон)")).toBeVisible();
+
+    // One click on the dashboard cancels the pin: back to the newest (B).
+    await page.getByRole("button", { name: "Тогтоолтыг цуцлах" }).click();
+    await showsWithin("hero: unpin → newest B", heroIs(request, slugB));
+    await page.reload();
+    await expect(page.locator(`[data-hero-status="${slugB}"]`)).toBeVisible();
+    await expect(page.getByText("(хамгийн шинэ)")).toBeVisible();
+
+    // B back to draft: the hero falls back to the next newest post with a photo (A).
+    await page.goto(editB);
+    await page.locator("#status").selectOption("draft");
+    await page.getByRole("button", { name: "Хадгалах" }).first().click();
+    await page.waitForURL(/\?saved=1/);
+    await showsWithin("hero: B → draft → A", heroIs(request, slugA));
+  } finally {
+    localSql(
+      [
+        `DELETE FROM news WHERE slug IN ('${slugA}', '${slugB}')`,
+        ...pins.map((p) => `UPDATE news SET featured = 1 WHERE id = '${p.id}'`),
+      ].join("; "),
+    );
+  }
+});

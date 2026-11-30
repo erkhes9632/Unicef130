@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { news } from "@/db/schema";
 import { actionError, fd, validationError, type ActionState } from "@/lib/admin/action-state";
-import { diffFields, logActivity } from "@/lib/admin/activity";
+import { diffFields, logActivity, shortId } from "@/lib/admin/activity";
 import { revalidatePublicItem } from "@/lib/admin/revalidate";
 import { assertAdmin } from "@/lib/auth/session";
 import { recordSlugRename } from "@/lib/data/redirects";
@@ -96,6 +96,7 @@ export async function saveNews(
               "excerpt",
               "coverUrl",
               "content",
+              "featured",
             ])
           : undefined,
       });
@@ -135,6 +136,29 @@ export async function deleteNews(id: string): Promise<ActionState> {
     });
     revalidatePublicItem("news", [`/news/${row.slug}`]);
     return { ok: true, message: "Мэдээ устгагдлаа." };
+  } catch (err) {
+    return actionError(err);
+  }
+}
+
+/** «Нүүрэнд тогтоох»-ыг цуцлах: the hero goes back to the newest post with a photo. */
+export async function unpinNews(id: string): Promise<ActionState> {
+  try {
+    const user = await assertAdmin();
+    const db = await getDb();
+    const [row] = await db
+      .update(news)
+      .set({ featured: false })
+      .where(and(eq(news.id, id), eq(news.featured, true)))
+      .returning({ title: news.title, slug: news.slug });
+    if (!row) return { ok: false, message: "Тогтоосон мэдээ олдсонгүй." };
+    await logActivity(user, "news.unpin", {
+      type: "news",
+      id,
+      summary: `#${shortId(id)} мэдээг нүүрнээс буулгав`,
+    });
+    revalidatePublicItem("news", [`/news/${row.slug}`]);
+    return { ok: true, message: "Тогтоолт цуцлагдлаа: нүүрэнд хамгийн шинэ мэдээ гарна." };
   } catch (err) {
     return actionError(err);
   }

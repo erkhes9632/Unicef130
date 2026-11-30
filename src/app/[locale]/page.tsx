@@ -23,6 +23,7 @@ import {
   safeImageUrl,
 } from "@/lib/data/settings";
 import { formatDate, formatNumber } from "@/lib/dates/format";
+import { isUploadedPhoto, pickHomeHero } from "@/lib/news/hero";
 import { getRecruitmentState } from "@/lib/recruitment/data";
 import { pageMetadata } from "@/lib/seo";
 import { clubDirections } from "@/lib/types";
@@ -35,11 +36,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">) {
 }
 
 /** Only uploaded photos (R2 or https), never placeholders. */
-const uploaded = (src: string | null | undefined): src is string =>
-  !!src && (src.startsWith("/media/") || src.startsWith("https://"));
+const uploaded = isUploadedPhoto;
 
 /**
- * Home page (design v3), from real data only: the newest featured story, the headline numbers,
+ * Home page (design v3), from real data only: the hero story (pinned, else the newest with a
+ * photo — lib/news/hero.ts), the headline numbers,
  * a year in photos, the three directions with their latest work, the latest news, how to join
  * or support, partners. A section without data says so in one polite line (or is left out).
  */
@@ -69,9 +70,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     ? t("Home.v2.joinUntil", { date: formatDate(locale, recruitment.closesAt, "long") })
     : "";
 
-  // 1. Hero: the newest featured story with a photo, else the newest story with a photo.
-  const withPhoto = allNews.filter((n) => uploaded(n.coverUrl));
-  const featured = withPhoto.find((n) => n.featured) ?? withPhoto[0] ?? null;
+  // 1. Hero: the post pinned with «Нүүрэнд тогтоох» (latest pin), else the newest post with a
+  // photo: a new post takes the hero as soon as it is published.
+  const featured = pickHomeHero(allNews)?.item ?? null;
   const school = contact.address.split(",")[0]?.trim() || t("Footer.schoolPlace");
   const nextEvent = upcoming[0];
   const instagramLink = (chunks: React.ReactNode) =>
@@ -124,7 +125,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     return { key, cover, count };
   });
 
-  // 5. Latest news (newest first).
+  // 5. Latest news (newest first). The hero post may appear here too, on purpose: the hero is
+  // a photo teaser, this is the plain list of the three newest posts (unchanged behaviour).
   const latestNews = [...allNews]
     .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
     .slice(0, 3);
@@ -191,7 +193,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
 
         {featured ? (
-          <Link href={`/news/${featured.slug}`} className="group relative block">
+          <Link
+            href={`/news/${featured.slug}`}
+            className="group relative block"
+            data-home-hero={featured.slug}
+          >
             <div className="@container aspect-[4/3] overflow-hidden rounded-2xl bg-surface-2 md:aspect-video lg:aspect-auto lg:h-[520px] lg:rounded-3xl">
               <CoverImage
                 src={featured.coverUrl}
