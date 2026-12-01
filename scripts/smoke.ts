@@ -149,6 +149,8 @@ if (cpu.skipped) console.log(`- CPU check skipped: ${cpu.skipped}`);
 else {
   for (const r of cpu.rows)
     console.log(`  CPU ${r.path}: median ${r.median} ms, max ${r.max} ms (${r.n} requests)`);
+  if (cpu.missing?.length)
+    console.log(`  (tail dropped every event for ${cpu.missing.join(", ")} — best-effort stream)`);
   if (cpu.failures.length) fail("CPU over the Free plan limit (10 ms)", cpu.failures);
   console.log("✓ Key pages stay under 10 ms CPU (wrangler tail).");
 }

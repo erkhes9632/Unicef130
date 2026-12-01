@@ -43,46 +43,101 @@ function parseEvents(text: string): TailEvent[] {
   return out;
 }
 
+/** A GET to an unknown URL: answered by worker.ts with the static 404 file (~1 ms CPU). */
+const probeUrl = (base: string, id: string) => `${base}/__tail-probe-${id}`;
+
+/**
+ * Runs `wrangler tail` around `work`. Cloudflare's tail is best-effort: the session needs a few
+ * seconds (sometimes much longer right after a deploy) before events flow, and events arrive a
+ * few seconds late. A fixed wait lost every request when the session connected late ("no
+ * events"), so readiness and the end of the stream are confirmed with probe requests that must
+ * show up in the tail output.
+ */
+export async function tailWhile(
+  base: string,
+  wranglerEnv: string | undefined,
+  work: () => Promise<void>,
+  { connectMs = 45_000, attempts = 2 }: { connectMs?: number; attempts?: number } = {},
+): Promise<{ text: string; error?: string }> {
+  let lastErr = "";
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const tail = Bun.spawn(
+      [
+        "bunx",
+        "wrangler",
+        "tail",
+        "--format",
+        "json",
+        ...(wranglerEnv ? ["--env", wranglerEnv] : []),
+      ],
+      { stdout: "pipe", stderr: "pipe" },
+    );
+    let text = "";
+    let errText = "";
+    const drain = async (s: ReadableStream<Uint8Array>, add: (t: string) => void) => {
+      const decoder = new TextDecoder();
+      const reader = s.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        add(decoder.decode(value, { stream: true }));
+      }
+    };
+    const readers = Promise.all([
+      drain(tail.stdout, (t) => (text += t)),
+      drain(tail.stderr, (t) => (errText += t)),
+    ]).catch(() => {});
+    const waitFor = async (id: string, ms: number) => {
+      const until = Date.now() + ms;
+      while (Date.now() < until && tail.exitCode === null) {
+        await fetch(probeUrl(base, id), { redirect: "manual" })
+          .then((r) => r.arrayBuffer())
+          .catch(() => null);
+        await Bun.sleep(2500);
+        if (text.includes(`__tail-probe-${id}`)) return true;
+      }
+      return false;
+    };
+    const stop = async () => {
+      tail.kill();
+      await readers;
+    };
+
+    if (!(await waitFor(`start-${Date.now()}`, connectMs))) {
+      await stop();
+      lastErr =
+        `wrangler tail did not connect within ${connectMs / 1000} s (attempt ${attempt})` +
+        (errText.trim() ? `: ${errText.trim().split("\n").slice(-3).join(" | ")}` : "") +
+        " — logged in? `bunx wrangler whoami`";
+      continue;
+    }
+    await work();
+    // Everything sent before the end probe has been delivered once the probe itself shows up.
+    await waitFor(`end-${Date.now()}`, 30_000);
+    await stop();
+    return { text };
+  }
+  return { text: "", error: lastErr };
+}
+
 export async function checkCpu(
   base: string,
   headers: Record<string, string> = {},
   { rounds = 3, wranglerEnv }: { rounds?: number; wranglerEnv?: string } = {},
-): Promise<{ rows: CpuRow[]; failures: string[]; skipped?: string }> {
+): Promise<{ rows: CpuRow[]; failures: string[]; missing?: string[]; skipped?: string }> {
   const host = new URL(base).hostname;
   if (host === "localhost" || host === "127.0.0.1")
     return { rows: [], failures: [], skipped: "local address (no wrangler tail)" };
-  const tail = Bun.spawn(
-    [
-      "bunx",
-      "wrangler",
-      "tail",
-      "--format",
-      "json",
-      ...(wranglerEnv ? ["--env", wranglerEnv] : []),
-    ],
-    { stdout: "pipe", stderr: "pipe" },
-  );
-  let text = "";
-  const reader = (async () => {
-    const decoder = new TextDecoder();
-    const stream = tail.stdout.getReader();
-    for (;;) {
-      const { done, value } = await stream.read();
-      if (done) break;
-      text += decoder.decode(value);
-    }
-  })();
-  // The tail needs a few seconds to connect.
-  await Bun.sleep(8000);
-  for (let r = 0; r < rounds; r++)
-    for (const path of KEY_PAGES) {
-      const res = await fetch(base + path, { headers, redirect: "manual" }).catch(() => null);
-      await res?.arrayBuffer();
-      await Bun.sleep(700);
-    }
-  await Bun.sleep(6000);
-  tail.kill();
-  await reader.catch(() => {});
+  const run = await tailWhile(base, wranglerEnv, async () => {
+    for (let r = 0; r < rounds; r++)
+      for (const path of KEY_PAGES) {
+        const res = await fetch(base + path, { headers, redirect: "manual" }).catch(() => null);
+        await res?.arrayBuffer();
+        await Bun.sleep(700);
+      }
+  });
+  if (run.error) return { rows: [], failures: [run.error] };
+  const text = run.text;
 
   const byPath = new Map<string, TailEvent[]>();
   for (const e of parseEvents(text)) {
@@ -111,7 +166,7 @@ export async function checkCpu(
     else if (row.median > LIMIT_MS)
       failures.push(`${path}: median ${row.median} ms CPU > ${LIMIT_MS}`);
   }
-  if (!rows.length)
-    failures.push("wrangler tail returned no events (logged in? `bunx wrangler whoami`)");
-  return { rows, failures };
+  const lost = KEY_PAGES.filter((p) => !byPath.has(p));
+  if (lost.length === KEY_PAGES.length) failures.push("wrangler tail: no events for the key pages");
+  return { rows, failures, missing: lost };
 }
