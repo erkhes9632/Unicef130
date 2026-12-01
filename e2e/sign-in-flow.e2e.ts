@@ -19,7 +19,18 @@ test("sign-in with an e-mail code: back on /join, no Server Action render of /si
   await setupClerkTestingToken({ page });
   await page.goto("/sign-in?redirect_url=%2Fjoin");
   await page.locator('input[name="identifier"]').fill(E2E.applicant);
+  // The code is only accepted once Clerk has sent it (filled earlier, Clerk answers "send a
+  // verification code before attempting to verify").
+  // Sign-in (existing account) or sign-up (the card does both): either way the code is sent first.
+  const sent = page.waitForResponse(
+    (r) =>
+      /\/v1\/client\/sign_(?:ins|ups)\/[^/]+\/prepare_(?:first_factor|verification)/.test(
+        r.url(),
+      ) && r.ok(),
+    { timeout: 30_000 },
+  );
   await page.locator(".cl-formButtonPrimary").click();
+  await sent;
   const code = page.locator('input[autocomplete="one-time-code"]');
   await expect(code).toBeEditable();
   await code.fill("424242");

@@ -17,13 +17,14 @@ test("member area: cached pages without personal data, the person's data from /a
   const cookie = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
 
   for (const path of ["/me", "/me/profile", "/en/me/certificate?year=2025-2026"]) {
-    // First visit renders it (ISR), the next stores the copy, the third is served from it.
-    for (let i = 0; i < 3; i++) {
+    // A first visit renders it (ISR; a stale page is refreshed in the background), a fresh
+    // answer stores the copy, later ones are served from it. Never anything personal.
+    await expect(async () => {
       const res = await page.request.get(path, { headers: { cookie } });
       expect([path, res.status()]).toEqual([path, 200]);
       expect(await res.text()).not.toContain(E2E.admin);
-      if (i === 2) expect([path, res.headers()["x-edge-cache"]]).toEqual([path, "HIT"]);
-    }
+      expect([path, res.headers()["x-edge-cache"]]).toEqual([path, "HIT"]);
+    }).toPass({ timeout: 20_000, intervals: [300, 500, 1000] });
   }
   // Without a session: still the sign-in redirect, never the cached page.
   const anon = await page.request.get("/me", { headers: { cookie: "" }, maxRedirects: 0 });

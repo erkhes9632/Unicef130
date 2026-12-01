@@ -16,16 +16,15 @@ test("signed-in /join: cached page without personal data, the account's view fro
   await clerk.signIn({ page, emailAddress: E2E.admin });
 
   const cookie = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
-  // The page twice: the second answer is the data-centre copy, and neither holds the e-mail.
-  for (let i = 0; i < 2; i++) {
+  // The page: the data-centre copy once it is stored (a stale page is refreshed in the
+  // background first); never the e-mail, always the proxy's CSP that lets Clerk load.
+  await expect(async () => {
     const res = await page.request.get("/join", { headers: { cookie } });
     expect(res.status()).toBe(200);
-    const html = await res.text();
-    expect(html).not.toContain(E2E.admin);
-    if (i === 1) expect(res.headers()["x-edge-cache"]).toBe("HIT");
-    // The proxy's CSP (lets Clerk load) travels with the copy.
+    expect(await res.text()).not.toContain(E2E.admin);
     expect(res.headers()["content-security-policy"]).toContain("clerk");
-  }
+    expect(res.headers()["x-edge-cache"]).toBe("HIT");
+  }).toPass({ timeout: 20_000, intervals: [300, 500, 1000] });
 
   // The API answers only for the session (no cache), and only with this account's data.
   const api = await page.request.get("/api/join/state?locale=mn", { headers: { cookie } });

@@ -17,7 +17,16 @@ test("applicant: signs up with an e-mail code, applies once, sees the status", a
   await page.getByRole("link", { name: "Нэвтэрч өргөдөл гаргах" }).click();
 
   await page.locator('input[name="identifier"]').fill(E2E.applicant);
+  // The code is accepted only once Clerk has sent it (sign-in or, for a new account, sign-up).
+  const sent = page.waitForResponse(
+    (r) =>
+      /\/v1\/client\/sign_(?:ins|ups)\/[^/]+\/prepare_(?:first_factor|verification)/.test(
+        r.url(),
+      ) && r.ok(),
+    { timeout: 30_000 },
+  );
   await page.locator(".cl-formButtonPrimary").click();
+  await sent;
   // Deterministic code entry: the six boxes are drawn over ONE real input. Keys typed before it
   // had focus were lost (the old flake); filling the input itself does not depend on focus.
   const code = page.locator('input[autocomplete="one-time-code"]');
