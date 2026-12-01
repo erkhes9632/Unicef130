@@ -111,10 +111,14 @@ test("collapse and expand: stacked icons, avatar opens the same menu", async ({ 
   const f = footer(page);
   const card = f.locator("[data-admin-user-menu]");
   await expect(card).not.toContainText("Админ");
-  const box = await card.boundingBox();
-  const footBox = await f.boundingBox();
-  // Centred in the 76 px rail.
-  expect(Math.abs(box!.x + box!.width / 2 - (footBox!.x + footBox!.width / 2))).toBeLessThan(2);
+  // Centred in the 76 px rail (measured once the width transition has finished).
+  await expect
+    .poll(async () => {
+      const box = await card.boundingBox();
+      const footBox = await f.boundingBox();
+      return Math.abs(box!.x + box!.width / 2 - (footBox!.x + footBox!.width / 2));
+    })
+    .toBeLessThan(2);
   // Hovering the rail peeks it open (expanded); the keyboard keeps it collapsed.
   await f.locator("[data-admin-theme]").focus();
   await expect(page.getByRole("tooltip").first()).toBeVisible();
