@@ -432,13 +432,23 @@ export function CertificateScreen({
   if (!state || !state.signedIn || leaving || !state.page)
     return (
       <div
+        // Distinct keys: a reused placeholder node that changes shape counts as a layout shift.
+        key="loading"
         role="status"
         aria-busy="true"
         data-testid="me-loading"
         className="container-page flex flex-col items-center gap-6 py-10"
       >
         <span className="sr-only">{tm("loading")}</span>
-        <div className="aspect-[1.414] w-full max-w-4xl rounded-2xl bg-surface-2 motion-safe:animate-pulse" />
+        {/* The print / years / back row, then the paper (same boxes as the certificate). */}
+        <div
+          aria-hidden="true"
+          className={`h-[42px] w-64 print:hidden pointer-coarse:h-11 ${bar}`}
+        />
+        <div
+          aria-hidden="true"
+          className="aspect-[1.414] w-full max-w-4xl rounded-2xl bg-surface-2 motion-safe:animate-pulse"
+        />
       </div>
     );
 
@@ -451,19 +461,35 @@ export function CertificateScreen({
   const hours = page.totals.find((y) => y.schoolYear === year)?.hours ?? 0;
 
   if (!page.member || hours <= 0) {
+    // Keeps the room the placeholder had (the paper), so the footer doesn't jump up.
     return (
-      <div className="container-page py-16 text-center">
-        <h1 className="mb-3 text-3xl font-bold">{t("heading")}</h1>
-        <p className="text-muted-foreground">{t("nothing")}</p>
-        <Link href="/me" className="mt-4 inline-flex min-h-11 items-center font-semibold underline">
-          {t("back")}
-        </Link>
+      <div key="nothing" className="container-page grid py-10">
+        <div
+          aria-hidden="true"
+          className="invisible flex flex-col items-center gap-6 [grid-area:1/1]"
+        >
+          <div className="h-[42px] pointer-coarse:h-11" />
+          <div className="aspect-[1.414] w-full max-w-4xl" />
+        </div>
+        <div className="pt-6 text-center [grid-area:1/1]">
+          <h1 className="mb-3 text-3xl font-bold">{t("heading")}</h1>
+          <p className="text-muted-foreground">{t("nothing")}</p>
+          <Link
+            href="/me"
+            className="mt-4 inline-flex min-h-11 items-center font-semibold underline"
+          >
+            {t("back")}
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container-page flex flex-col items-center gap-6 py-10 print:p-0">
+    <div
+      key="certificate"
+      className="container-page flex flex-col items-center gap-6 py-10 print:p-0"
+    >
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         {printButton}
         {page.totals.length > 1 && (

@@ -193,9 +193,33 @@ export function JoinScreen({ facts, personal, heroes, notices, aside, form, prof
     main = notices[choice.main] ?? notices.closed;
   }
 
+  // Every hero this page can show, stacked in one grid cell: the tallest sets the height, so
+  // nothing moves when the account's data picks one (only one when it is known on the server).
+  const heroKeys = Object.keys(heroes) as JoinHeroKey[];
+  const hero =
+    heroKeys.length === 1 ? (
+      heroes[heroKeys[0]!]
+    ) : (
+      <div className="grid">
+        {heroKeys.map((k) => {
+          const shown = choice?.hero === k;
+          return (
+            <div
+              key={k}
+              className={cn("[grid-area:1/1]", !shown && "invisible")}
+              aria-hidden={shown ? undefined : true}
+              inert={shown ? undefined : true}
+            >
+              {heroes[k]}
+            </div>
+          );
+        })}
+      </div>
+    );
+
   return (
     <>
-      {choice ? heroes[choice.hero] : <HeroSkeleton />}
+      {hero}
       <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>{main}</div>
         {aside}
@@ -205,21 +229,6 @@ export function JoinScreen({ facts, personal, heroes, notices, aside, form, prof
 }
 
 const bar = "rounded-full bg-surface-2 motion-safe:animate-pulse";
-
-/** Same box as PageHero, while the account's data loads. */
-function HeroSkeleton() {
-  return (
-    <div aria-hidden="true">
-      <div className="container-page pt-14 pb-6">
-        <div className={`mb-3.5 h-5 w-32 ${bar}`} />
-        <div className="flex max-w-3xl flex-col gap-4">
-          <div className={`h-12 w-2/3 sm:h-14 ${bar}`} />
-          <div className={`h-6 w-full max-w-[640px] ${bar}`} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function MainSkeleton({ label }: { label: string }) {
   return (

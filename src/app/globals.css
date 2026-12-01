@@ -208,6 +208,15 @@ html[data-member-hint] .hide-for-members {
   display: none !important;
 }
 
+/* /search with a query: the results are drawn in the browser; their room is reserved before the
+   first paint (inline script in app/[locale]/search/page.tsx), so the footer doesn't jump. */
+html[data-search-q] .search-results {
+  min-height: max(32rem, 75svh);
+}
+html[data-search-q] .search-hint {
+  visibility: hidden;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

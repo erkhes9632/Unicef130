@@ -105,7 +105,7 @@ export function SearchResults({ indexUrl }: { indexUrl: string }) {
     };
   }, [active, index, indexUrl, attempt]);
 
-  if (!active) return <p className="text-muted-foreground">{t("hint")}</p>;
+  if (!active) return <p className="search-hint text-muted-foreground">{t("hint")}</p>;
 
   if (failed)
     return (

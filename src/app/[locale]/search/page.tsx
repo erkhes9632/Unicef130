@@ -23,6 +23,9 @@ export async function generateMetadata({
   });
 }
 
+/** Marks <html> when the address has a search query (see .search-results in globals.css). */
+const SEARCH_QUERY_SCRIPT = `try{if(/[?&]q=[^&]{2}/.test(location.search))document.documentElement.setAttribute("data-search-q","")}catch(e){}`;
+
 /**
  * Cached like the other public pages (Free plan: no render per search). The browser reads `?q`
  * and searches the cached index (`/search-index.json`, app/[locale]/search/index.json).
@@ -37,7 +40,10 @@ export default async function SearchPage({ params }: PageProps<"/[locale]/search
       <PageHero title={t("title")} description={t("description")}>
         <SearchForm action={getPathname({ href: "/search", locale })} indexUrl={indexUrl} />
       </PageHero>
-      <Section className="pt-8 sm:pt-10">
+      {/* With a query: reserve the results' room before the first paint (no layout shift while
+          the index loads; the cached HTML can't know the query). */}
+      <script dangerouslySetInnerHTML={{ __html: SEARCH_QUERY_SCRIPT }} />
+      <Section className="search-results pt-8 sm:pt-10">
         <noscript>
           <p className="mb-4 text-muted-foreground">{t("noScript")}</p>
         </noscript>
