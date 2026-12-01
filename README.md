@@ -403,6 +403,14 @@ more than that, so visitors should only ever get cached pages.
   expired session) is never stored as the signed-in copy. Placeholders while the data loads,
   «Дахин оролдох» after a failed load (`e2e/join-shell.e2e.ts`). A rush of signed-in applicants
   then costs ~0–3 ms for the page plus one ~5 ms API call each, instead of a ~22 ms render.
+- **Sign-in:** before switching the session, clerk-js awaits `window.__internal_onBeforeSetActive`,
+  which @clerk/nextjs sets to its Server Action `invalidateCacheAction` (deletes a dummy cookie so
+  Next.js drops the client router cache). That POST re-rendered the whole /sign-in page on the
+  Worker (~14 ms locally, 63 ms seen in production) once per sign-in. /sign-in replaces the hook
+  with a no-op (`components/auth/skip-cache-invalidation.tsx`; account links are full page loads
+  and Clerk still calls `router.refresh()`). If a Clerk update renames it, Clerk's default comes
+  back (safe): `tests/clerk-internals.test.ts` and `e2e/sign-in-flow.e2e.ts` (no POST to /sign-in)
+  catch it. Re-check after every @clerk/nextjs upgrade.
 - **Search** runs in the browser: `/search` is a cached page (the same HTML for every `?q`, one
   data-centre copy, `edgeCopyUrl`) and the results come from `/search-index.json` /
   `/en/search-index.json` (`app/[locale]/search/index.json`, card fields only), searched with

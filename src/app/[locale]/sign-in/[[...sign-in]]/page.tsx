@@ -1,6 +1,7 @@
 import { SignIn } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { SkipCacheInvalidation } from "@/components/auth/skip-cache-invalidation";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { resolveLocale } from "@/i18n/locale";
 import { clerkPublishableKey } from "@/lib/auth/clerk";
@@ -34,6 +35,7 @@ export default async function SignInPage({
       {clerkPublishableKey() ? (
         // The card is drawn by clerk-js after load: its height is reserved (no layout shift).
         <div className="flex min-h-[30rem] w-full justify-center">
+          <SkipCacheInvalidation />
           <SignIn
             routing="path"
             path={path}
