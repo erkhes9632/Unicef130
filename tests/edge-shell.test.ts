@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "bun:test";
 import { edgeCopyKeys, edgeKey, shellCopyKey, toShellCopy } from "@/lib/edge-cache";
 
@@ -15,14 +16,40 @@ describe("sign-in / guest join data-centre copies", () => {
     expect(shellCopyKey(req("/sign-in?__clerk_handshake=x"))).toBeNull();
   });
 
-  test("join: only for visitors without a session", () => {
+  test("join: the visitor copy without a session, a separate signed-in copy with one", () => {
     expect(shellCopyKey(req("/join"))).toBe("https://example.org/join?edge-guest");
     expect(shellCopyKey(req("/en/join", { cookie: "__client_uat=0" }))).toBe(
       "https://example.org/en/join?edge-guest",
     );
-    expect(shellCopyKey(req("/join", { cookie: "__client_uat=1733000000" }))).toBeNull();
-    expect(shellCopyKey(req("/join", { cookie: "a=1; __client_uat_Xy12=1733000000" }))).toBeNull();
-    expect(shellCopyKey(req("/join", { cookie: "__session=eyJ" }))).toBeNull();
+    // Signed in: never the visitor copy (the account's data is loaded in the browser).
+    for (const cookie of [
+      "__client_uat=1733000000",
+      "a=1; __client_uat_Xy12=1733000000",
+      "__session=eyJ",
+    ])
+      expect(shellCopyKey(req("/join", { cookie }))).toBe("https://example.org/join?edge-member");
+  });
+
+  test("join: a copy is only stored for the view its key stands for", () => {
+    const html = (view?: string) =>
+      new Response("<html>", {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "x-opennext-cache": "HIT",
+          ...(view ? { "x-join-view": view } : {}),
+        },
+      });
+    const member = "https://example.org/join?edge-member";
+    const guest = "https://example.org/join?edge-guest";
+    expect(toShellCopy(html("member"), 60, member)).not.toBeNull();
+    // An expired session got the visitor view: never stored as the signed-in copy.
+    expect(toShellCopy(html("guest"), 60, member)).toBeNull();
+    expect(toShellCopy(html(), 60, member)).toBeNull();
+    expect(toShellCopy(html("guest"), 60, guest)).not.toBeNull();
+    expect(toShellCopy(html("member"), 60, guest)).toBeNull();
+    const proxy = readFileSync("src/proxy.ts", "utf8");
+    expect(proxy).toContain('joinRewrite(request, join[1], "member")');
+    expect(proxy).toContain('"/api/join/:path*"');
   });
 
   test("never for writes, RSC requests or pinned versions", () => {
@@ -72,6 +99,7 @@ describe("sign-in / guest join data-centre copies", () => {
     expect(edgeCopyKeys("https://example.org/join")).toEqual([
       "https://example.org/join",
       "https://example.org/join?edge-guest",
+      "https://example.org/join?edge-member",
     ]);
     expect(edgeCopyKeys("https://example.org/en/sign-in")).toContain(
       "https://example.org/en/sign-in?edge-shell",

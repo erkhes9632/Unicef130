@@ -281,7 +281,9 @@
     "goToAdmin": "Go to admin",
     "blockedTitle": "You can't apply",
     "blockedBody": "New applications from this account are not possible. Please contact the club if you have questions.",
-    "contactUs": "Contact us"
+    "contactUs": "Contact us",
+    "loading": "Loading…",
+    "loadError": "We couldn't load your application. Check your connection and try again."
   },
   "Support": {
     "metaTitle": "Support",

@@ -32,14 +32,7 @@ const selectClass =
  * prefilled from the account when it is already written in Cyrillic. After a successful submit
  * the page refreshes and shows the application's status instead of the form.
  */
-export function JoinForm({
-  helpOptions,
-  classes,
-  questions,
-  waitlist,
-  accountEmail,
-  defaultName,
-}: {
+export type JoinFormProps = {
   /** Locale-resolved options from admin settings. */
   helpOptions: { key: string; label: string }[];
   /** Classes offered in this recruitment period (empty → free text). */
@@ -49,7 +42,22 @@ export function JoinForm({
   waitlist: boolean;
   accountEmail: string;
   defaultName: string;
-}) {
+  /**
+   * After a successful submit (or "already applied"): reload the account's state. Without it
+   * the page refreshes (the per-request /join).
+   */
+  onSubmitted?: () => void;
+};
+
+export function JoinForm({
+  helpOptions,
+  classes,
+  questions,
+  waitlist,
+  accountEmail,
+  defaultName,
+  onSubmitted,
+}: JoinFormProps) {
   const t = useTranslations("Forms");
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
@@ -97,11 +105,13 @@ export function JoinForm({
       );
       if (res.ok) {
         toast.success(res.waitlisted ? t("joinWaitlistTitle") : t("joinSuccessTitle"));
-        router.refresh();
+        if (onSubmitted) onSubmitted();
+        else router.refresh();
         return;
       }
       if (res.error === "duplicate" || res.error === "member") {
-        router.refresh();
+        if (onSubmitted) onSubmitted();
+        else router.refresh();
         return;
       }
       if (res.error === "validation" && res.fieldErrors) {

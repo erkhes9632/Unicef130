@@ -79,6 +79,9 @@ export type PublicChange = { content: EditedContent[] | null; detailPaths: strin
 export const SEARCH_INDEX_PATHS = ["/search-index.json", "/en/search-index.json"];
 const IN_SEARCH_INDEX: readonly EditedContent[] = ["news", "events", "albums", "about"];
 
+/** The cached /join view for signed-in visitors (app/[locale]/join/member). */
+const JOIN_MEMBER_PATH = "/join/member";
+
 /** The tags to mark and the pages (mn + en) to refresh for a change. */
 export function planRefresh({ content, detailPaths }: PublicChange) {
   const sections =
@@ -87,7 +90,12 @@ export function planRefresh({ content, detailPaths }: PublicChange) {
   // Detail pages first: a new or renamed item has no cached page yet (or a stale one) and is
   // what the admin opens next; then the sections in their order of importance.
   const details = [...new Set(detailPaths)];
-  const paths = [...details, ...sections.map((s) => SECTION_PATH[s])].flatMap(bothLocales);
+  const paths = [
+    ...details,
+    ...sections.map((s) => SECTION_PATH[s]),
+    // /join has two cached views; "/join" without a session refreshes the visitor one.
+    ...(sections.includes("join") ? [JOIN_MEMBER_PATH] : []),
+  ].flatMap(bothLocales);
   const search =
     content === null || content.some((c) => IN_SEARCH_INDEX.includes(c)) ? SEARCH_INDEX_PATHS : [];
   return { tags, sections, paths: [...new Set([...paths, ...search])] };

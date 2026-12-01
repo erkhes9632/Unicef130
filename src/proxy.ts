@@ -31,10 +31,20 @@ function withSecurityHeaders(response: Response, https: boolean) {
   return response;
 }
 
-/** /join without a session → the cached visitor view (the address bar keeps /join). */
+/**
+ * /join → one of two cached views (the address bar keeps /join): without a session the visitor
+ * view, with one the signed-in view, which loads the account's data in the browser
+ * (/api/join/state). `x-join-view` tells worker.ts which one a response is, so a data-centre copy
+ * is only ever stored under the matching key (lib/edge-cache.ts → toShellCopy).
+ */
 const JOIN = /^\/(?:(en|mn)\/)?join$/;
+const JOIN_VIEW_HEADER = "x-join-view";
+const joinRewrite = (request: NextRequest, locale: string | undefined, view: "guest" | "member") =>
+  NextResponse.rewrite(new URL(`/${locale ?? "mn"}/join/${view}`, request.url), {
+    headers: { [JOIN_VIEW_HEADER]: view },
+  });
 const guestJoin = (request: NextRequest, locale: string | undefined) =>
-  NextResponse.rewrite(new URL(`/${locale ?? "mn"}/join/guest`, request.url));
+  joinRewrite(request, locale, "guest");
 
 const withClerk = clerkMiddleware(
   async (auth, request) => {
@@ -42,6 +52,7 @@ const withClerk = clerkMiddleware(
     const join = JOIN.exec(request.nextUrl.pathname);
     if (join && !(await auth()).userId)
       return withSecurityHeaders(guestJoin(request, join[1]), https);
+    if (join) return withSecurityHeaders(joinRewrite(request, join[1], "member"), https);
     const area = routeArea(request.nextUrl.pathname);
     if (area !== "public") {
       const { userId, redirectToSignIn } = await auth();
@@ -90,5 +101,6 @@ export const config = {
     "/(en|mn)/sign-out",
     "/auth/:path*",
     "/api/admin/:path*",
+    "/api/join/:path*",
   ],
 };

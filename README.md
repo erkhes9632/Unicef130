@@ -382,7 +382,7 @@ more than that, so visitors should only ever get cached pages.
   and a client-side navigation from a public page left /sign-in without its card (2026-11-28).
   `bun run smoke` checks the card in a real browser (signed out, within 20 s, one more try after a timeout): /sign-in,
   /en/sign-in, «Нэвтрэх» clicked on / and /en, and /join.
-- **Account areas** (`/admin`, `/me`, signed-in `/join`) are rendered per request. The
+- **Account areas** (`/admin`, `/me`) are rendered per request. The
   proxy runs only there and decides per request; `/join` for signed-out visitors (the same view
   for everyone) and the `/sign-in` shell (Clerk runs in the browser) are cached. The data-centre
   copy never stores account areas or responses with cookies (`tests/caching.test.ts`).
@@ -392,6 +392,17 @@ more than that, so visitors should only ever get cached pages.
   session cookie, dropped with the page on every refresh (`edgeCopyKeys`). A rush of visitors when
   recruitment opens then costs ~0–2 ms CPU each instead of 10–20 ms (proxy + cache read). On a
   copy miss, the proxy answers signed-out /join without running Clerk at all.
+- **Signed-in /join** is a cached page too (`app/[locale]/join/member`, the proxy rewrites signed-in
+  visitors there, data-centre copy `?edge-member` chosen by Clerk's cookie hint): every piece the
+  page can show (hero texts, notices, side panel, the form's settings) is pre-rendered, and
+  `components/join/join-screen.tsx` loads the account's own data from `/api/join/state`
+  (`lib/recruitment/join-personal.ts`: role, block, e-mail, name to prefill, own applications with
+  their public status) and picks the screen with `lib/recruitment/join-screen.ts` (the same rules
+  as before, unit-tested). The form still submits through the Server Action and then reloads
+  only that data. The proxy marks its rewrites with `x-join-view`, so the visitor view (an
+  expired session) is never stored as the signed-in copy. Placeholders while the data loads,
+  «Дахин оролдох» after a failed load (`e2e/join-shell.e2e.ts`). A rush of signed-in applicants
+  then costs ~0–3 ms for the page plus one ~5 ms API call each, instead of a ~22 ms render.
 - **Search** runs in the browser: `/search` is a cached page (the same HTML for every `?q`, one
   data-centre copy, `edgeCopyUrl`) and the results come from `/search-index.json` /
   `/en/search-index.json` (`app/[locale]/search/index.json`, card fields only), searched with

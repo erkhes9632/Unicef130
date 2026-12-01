@@ -122,6 +122,7 @@ describe("Clerk is loaded only in the account areas", () => {
       "src/components/auth/clerk-shell.tsx",
       "src/components/admin/admin-user-menu.tsx", // admin sidebar account card (inside ClerkShell)
       "src/components/auth/member-area-link.tsx", // /join
+      "src/components/join/join-screen.tsx", // /join (the account's own data, inside ClerkShell)
       "src/components/auth/sign-out-runner.tsx", // /sign-out
       "src/components/me/me-client.tsx", // /me
       "src/app/[locale]/sign-in/[[...sign-in]]/page.tsx",

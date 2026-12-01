@@ -3,13 +3,10 @@ import {
   CalendarClock,
   Check,
   CheckCircle2,
-  Hourglass,
-  ListOrdered,
   Lock,
   LogIn,
   ShieldCheck,
   Users,
-  XCircle,
 } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -17,23 +14,24 @@ import { MemberAreaLink } from "@/components/auth/member-area-link";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { Countdown } from "@/components/common/countdown";
 import { PageHero } from "@/components/common/page-hero";
-import { JoinForm } from "@/components/forms/join-form";
+import { JoinScreen } from "@/components/join/join-screen";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { SIGN_IN_PATH } from "@/lib/auth/roles";
-import { getCurrentUser } from "@/lib/auth/session";
 import { pick } from "@/lib/data/localize";
 import { getSiteSettings } from "@/lib/data/settings";
 import { formatDate } from "@/lib/dates/format";
-import { getRecruitmentState, listMyApplications } from "@/lib/recruitment/data";
+import { getRecruitmentState } from "@/lib/recruitment/data";
+import { loadJoinPersonal } from "@/lib/recruitment/join-personal";
 import {
-  isCyrillicFullName,
-  joinView,
-  normalizeClass,
-  publicStatus,
-  type PublicStatus,
-} from "@/lib/recruitment/logic";
+  decideJoinScreen,
+  possibleJoinScreens,
+  type JoinFacts,
+  type JoinHeroKey,
+  type JoinMainKey,
+} from "@/lib/recruitment/join-screen";
+import { normalizeClass } from "@/lib/recruitment/logic";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
@@ -46,77 +44,6 @@ export async function joinMetadata(locale: Locale): Promise<Metadata> {
     title: t("metaTitle"),
     description: t("description"),
   });
-}
-
-type MyApplication = Awaited<ReturnType<typeof listMyApplications>>[number];
-
-const statusStyle: Record<PublicStatus, { icon: typeof Check; tone: string }> = {
-  pending: { icon: Hourglass, tone: "bg-sky text-on-accent" },
-  accepted: { icon: CheckCircle2, tone: "bg-success-soft text-success" },
-  rejected: { icon: XCircle, tone: "bg-muted text-muted-foreground" },
-  waitlist: { icon: ListOrdered, tone: "bg-warning-soft text-warning" },
-};
-
-/** The applicant's own application: public status + the admin's optional message. */
-async function StatusCard({ app, locale }: { app: MyApplication; locale: Locale }) {
-  const t = await getTranslations("Join");
-  const tProfile = await getTranslations("Me.profile");
-  const status = publicStatus(app.status);
-  const { icon: Icon, tone } = statusStyle[status];
-  const steps = status === "pending" ? (t.raw("pendingSteps") as string[]) : [];
-  const periodName = app.periodName ? pick(locale, app.periodName, app.periodNameEn) : "";
-  return (
-    <section
-      aria-labelledby="my-status"
-      className="flex flex-col items-start space-y-5 rounded-3xl bg-card p-6 ring-1 ring-border sm:p-8"
-    >
-      <div className="flex items-start gap-4">
-        <span className={cn("flex size-14 shrink-0 items-center justify-center rounded-2xl", tone)}>
-          <Icon className="size-7" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="text-base text-muted-foreground sm:text-sm">
-            {periodName ? `${periodName} · ` : ""}
-            {t("submittedOn", { date: formatDate(locale, app.createdAt, "long") })}
-          </p>
-          <h2 id="my-status" className="text-2xl font-bold">
-            {t(`status.${status}`)}
-          </h2>
-          <p className="mt-1 text-muted-foreground">{t(`statusBody.${status}`)}</p>
-        </div>
-      </div>
-      {app.decisionMessage && (
-        <blockquote className="w-full rounded-2xl bg-surface-2 p-4 text-sm whitespace-pre-line ring-1 ring-border">
-          <p className="mb-1 font-semibold">{t("messageFromClub")}</p>
-          {app.decisionMessage}
-        </blockquote>
-      )}
-      <div className="flex flex-wrap gap-3">
-        {status !== "accepted" && (
-          <Button asChild variant="outline">
-            <Link href="/events">{t("seeEvents")}</Link>
-          </Button>
-        )}
-        <Button asChild variant="ghost">
-          <Link href="/me/profile" prefetch={false}>
-            {tProfile("link")}
-          </Link>
-        </Button>
-      </div>
-      {steps.length > 0 && (
-        <ol className="space-y-3">
-          {steps.map((step, i) => (
-            <li key={i} className="flex gap-3">
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted font-bold">
-                {i + 1}
-              </span>
-              <span className="pt-0.5">{step}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-    </section>
-  );
 }
 
 const noticeTones = {
@@ -162,28 +89,41 @@ function Notice({
 }
 
 /**
- * `signedIn`: false renders the visitor view without reading the session, so it can be cached
- * (the proxy sends signed-out visitors of /join to /join/guest).
+ * - `signedIn={false}`: the visitor view, decided here without reading the session (cached; the
+ *   proxy sends signed-out visitors of /join to /join/guest).
+ * - `deferred`: the cached page for signed-in visitors (/join/member): every piece is rendered
+ *   here, the browser loads the account's own data (/api/join/state) and picks what to show.
+ * - otherwise: decided here from the session (the per-request /join, kept as a fallback).
  */
-export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn: boolean }) {
+export async function JoinView({
+  locale,
+  signedIn,
+  deferred = false,
+}: {
+  locale: Locale;
+  signedIn: boolean;
+  deferred?: boolean;
+}) {
   const t = await getTranslations("Join");
   const tc = await getTranslations("Countdown");
-  const [state, me, settings] = await Promise.all([
-    getRecruitmentState(locale),
-    signedIn ? getCurrentUser() : null,
-    getSiteSettings(),
-  ]);
-  const mine = me ? await listMyApplications(me.id) : [];
+  const tProfile = await getTranslations("Me.profile");
+  const [state, settings] = await Promise.all([getRecruitmentState(locale), getSiteSettings()]);
+  const personal = deferred
+    ? undefined
+    : signedIn
+      ? await loadJoinPersonal(locale)
+      : ({ signedIn: false } as const);
   const open = state.phase === "open" ? state : null;
-  const view = me
-    ? joinView({
-        role: me.role,
-        applyBlocked: me.applyBlocked,
-        open: open ? { id: open.period.id, intake: open.intake } : null,
-        appliedPeriodIds: mine.map((a) => a.periodId),
-      })
-    : null;
-  const current = open ? mine.find((a) => a.periodId === open.period.id) : undefined;
+  const facts: JoinFacts = {
+    phase: state.phase,
+    open: open ? { id: open.period.id, intake: open.intake } : null,
+  };
+  // Only the pieces this page can show (one screen when the account is known here).
+  const screens = personal ? [decideJoinScreen(facts, personal)] : possibleJoinScreens(facts);
+  const heroKeys = new Set<JoinHeroKey>(screens.map((s) => s.hero));
+  const mainKeys = new Set<JoinMainKey>(screens.map((s) => s.main));
+  if (mainKeys.has("closedWithLatest")) mainKeys.add("closed");
+
   const labels = {
     days: tc("days"),
     hours: tc("hours"),
@@ -193,7 +133,6 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
   const signInHref = `${SIGN_IN_PATH}?redirect_url=${encodeURIComponent(
     `${locale === "en" ? "/en" : ""}/join`,
   )}`;
-  const canApplyNow = open !== null && open.intake !== "full";
 
   const aside = (
     <aside className="space-y-4">
@@ -264,9 +203,21 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
       </Notice>
     );
 
-  let main: React.ReactNode;
-  if (!me) {
-    main = canApplyNow ? (
+  const memberNotice = (admin: boolean) => (
+    <Notice
+      icon={CheckCircle2}
+      tone="success"
+      title={admin ? t("adminTitle") : t("memberTitle")}
+      body={admin ? t("adminBody") : t("memberBody")}
+    >
+      <MemberAreaLink href={admin ? "/admin" : `${locale === "en" ? "/en" : ""}/me`}>
+        {admin ? t("goToAdmin") : t("goToMe")}
+      </MemberAreaLink>
+    </Notice>
+  );
+
+  const allNotices: Partial<Record<JoinMainKey, () => React.ReactNode>> = {
+    signInFirst: () => (
       <Notice
         icon={LogIn}
         tone="primary"
@@ -280,87 +231,76 @@ export async function JoinView({ locale, signedIn }: { locale: Locale; signedIn:
           </Link>
         </Button>
       </Notice>
-    ) : (
-      closedBlock
-    );
-  } else if (view === "member") {
-    main = (
-      <Notice
-        icon={CheckCircle2}
-        tone="success"
-        title={me.role === "admin" ? t("adminTitle") : t("memberTitle")}
-        body={me.role === "admin" ? t("adminBody") : t("memberBody")}
-      >
-        <MemberAreaLink
-          href={me.role === "admin" ? "/admin" : `${locale === "en" ? "/en" : ""}/me`}
-        >
-          {me.role === "admin" ? t("goToAdmin") : t("goToMe")}
-        </MemberAreaLink>
-      </Notice>
-    );
-  } else if (view === "status" && current) {
-    main = <StatusCard app={current} locale={locale} />;
-  } else if (view === "blocked") {
-    main = (
+    ),
+    closed: () => closedBlock,
+    member: () => memberNotice(false),
+    admin: () => memberNotice(true),
+    blocked: () => (
       <Notice icon={Ban} tone="danger" title={t("blockedTitle")} body={t("blockedBody")}>
         <Button asChild variant="outline">
           <Link href="/support#contact-us">{t("contactUs")}</Link>
         </Button>
       </Notice>
-    );
-  } else if (view === "form" && open) {
-    const name = me.name.trim();
-    main = (
-      <div className="rounded-3xl bg-card p-5 ring-1 ring-border sm:p-8">
-        <JoinForm
-          helpOptions={settings.helpOptions.map((o) => ({
+    ),
+  };
+  const notices = Object.fromEntries(
+    [...mainKeys].flatMap((k) => {
+      const render = allNotices[k];
+      return render ? [[k, render()]] : [];
+    }),
+  ) as Partial<Record<JoinMainKey, React.ReactNode>>;
+
+  const heroTitle = {
+    title: t("title"),
+    statusTitle: t("statusTitle"),
+    fullTitle: t("fullTitle"),
+    closedTitle: t("closedTitle"),
+  };
+  const heroDescription = {
+    intro: open ? open.intro || t("description") : t("description"),
+    closed: state.phase === "closed" ? state.message || t("closedBody") : t("description"),
+    default: t("description"),
+  };
+  const heroes = Object.fromEntries(
+    [...heroKeys].map((key) => {
+      const [title, description] = key.split(":") as [
+        keyof typeof heroTitle,
+        keyof typeof heroDescription,
+      ];
+      return [
+        key,
+        <PageHero
+          key={key}
+          eyebrow={open?.name || t("eyebrow")}
+          title={heroTitle[title]}
+          description={heroDescription[description]}
+        />,
+      ];
+    }),
+  ) as Partial<Record<JoinHeroKey, React.ReactNode>>;
+
+  const form =
+    open && mainKeys.has("form")
+      ? {
+          helpOptions: settings.helpOptions.map((o) => ({
             key: o.key,
             label: pick(locale, o.label, o.labelEn),
-          }))}
-          classes={open.period.classes.map(normalizeClass)}
-          questions={open.questions}
-          waitlist={open.intake === "waitlist"}
-          accountEmail={me.email}
-          defaultName={isCyrillicFullName(name) ? name : ""}
-        />
-      </div>
-    );
-  } else {
-    // Closed (or full): show the latest decision too, if there is one.
-    main = (
-      <div className="space-y-6">
-        {mine[0] && <StatusCard app={mine[0]} locale={locale} />}
-        {closedBlock}
-      </div>
-    );
-  }
-
-  const heroTitle =
-    view === "form" || (!me && canApplyNow)
-      ? t("title")
-      : view === "status" || view === "member"
-        ? t("statusTitle")
-        : open
-          ? t("fullTitle")
-          : t("closedTitle");
-  const heroDescription =
-    open && (view === "form" || !me)
-      ? open.intro || t("description")
-      : state.phase === "closed"
-        ? state.message || t("closedBody")
-        : t("description");
+          })),
+          classes: open.period.classes.map(normalizeClass),
+          questions: open.questions,
+          waitlist: open.intake === "waitlist",
+        }
+      : null;
 
   return (
-    <>
-      <PageHero
-        eyebrow={open?.name || t("eyebrow")}
-        title={heroTitle}
-        description={heroDescription}
-      />
-      <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div>{main}</div>
-        {aside}
-      </div>
-    </>
+    <JoinScreen
+      facts={facts}
+      personal={personal}
+      heroes={heroes}
+      notices={notices}
+      aside={aside}
+      form={form}
+      profileLabel={tProfile("link")}
+    />
   );
 }

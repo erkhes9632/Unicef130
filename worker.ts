@@ -156,7 +156,7 @@ export default {
       const hit = await cache.match(key);
       if (hit) return fromEdgeCopy(hit);
       const response = await finishEvenIfCancelled(ctx, app.fetch(withHost(request), env, ctx));
-      const copy = toShellCopy(response, EDGE_TTL);
+      const copy = toShellCopy(response, EDGE_TTL, shellKey);
       if (copy) ctx.waitUntil(cache.put(key, copy));
       return response;
     }

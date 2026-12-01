@@ -102,19 +102,25 @@ const JOIN = /^\/(?:en\/)?join$/;
 const SIGNED_IN = /(?:^|;\s*)(?:__client_uat(?:_[\w-]+)?=[1-9]\d*|__session(?:_[\w-]+)?=)/;
 
 /**
- * Account-area pages that are the same for every signed-out visitor: the sign-in screen (Clerk
- * draws the card in the browser; `redirect_url` is read there too) and /join for visitors
- * without a session (the proxy shows them the cached guest view). Their data-centre copy keeps
- * the proxy's headers (the CSP that allows Clerk), so a rush of visitors when recruitment opens
- * never runs the proxy or Next.js. Returns the copy's key, or null when the request needs the
- * app (signed in, Clerk handshake parameters, RSC, version pins…).
+ * Account-area pages that are the same for everyone in a group: the sign-in screen (Clerk draws
+ * the card in the browser; `redirect_url` is read there too), /join for visitors without a
+ * session (the cached guest view) and /join for signed-in visitors (the cached signed-in view;
+ * the account's own data comes from /api/join/state). Their data-centre copy keeps the proxy's
+ * headers (the CSP that allows Clerk), so a rush of visitors when recruitment opens never runs
+ * the proxy or Next.js. Returns the copy's key, or null when the request needs the app (Clerk
+ * handshake parameters, RSC, version pins…).
+ *
+ * The signed-in copy is chosen by the cookie only (Clerk's hint, not a verified session): it
+ * holds nothing personal, and the browser shows the visitor view when Clerk finds no session.
  */
 export function shellCopyKey(request: Request): string | null {
   if (mustReachApp(request)) return null;
   const url = new URL(request.url);
   if (SIGN_IN.test(url.pathname)) return `${url.origin}${url.pathname}?edge-shell`;
-  if (JOIN.test(url.pathname) && !SIGNED_IN.test(request.headers.get("cookie") ?? ""))
-    return `${url.origin}${url.pathname}?edge-guest`;
+  if (JOIN.test(url.pathname))
+    return SIGNED_IN.test(request.headers.get("cookie") ?? "")
+      ? `${url.origin}${url.pathname}?edge-member`
+      : `${url.origin}${url.pathname}?edge-guest`;
   return null;
 }
 
@@ -134,14 +140,25 @@ export function edgeCopyKeys(url: string): string[] {
   const keys = SIGN_IN.test(pathname)
     ? [url, `${url}?edge-shell`]
     : JOIN.test(pathname)
-      ? [url, `${url}?edge-guest`]
+      ? [url, `${url}?edge-guest`, `${url}?edge-member`]
       : [url];
   return keys.map((k) => edgeKey(k));
 }
 
-/** A copy of a sign-in / guest-join response, or null (not cached HTML, cookies, errors). */
-export function toShellCopy(response: Response, ttl: number): Response | null {
+/** Which /join view a shell key stands for (the proxy marks its rewrites with `x-join-view`). */
+function joinViewOfKey(key: string) {
+  return key.endsWith("?edge-member") ? "member" : key.endsWith("?edge-guest") ? "guest" : null;
+}
+
+/**
+ * A copy of a sign-in / /join response, or null (not cached HTML, cookies, errors, or a /join
+ * view other than the key's — e.g. the guest view for an expired session must never be stored
+ * as the signed-in copy).
+ */
+export function toShellCopy(response: Response, ttl: number, key = ""): Response | null {
   if (response.status !== 200 || response.headers.has("set-cookie")) return null;
+  const view = joinViewOfKey(key);
+  if (view && response.headers.get("x-join-view") !== view) return null;
   if (!(response.headers.get("content-type") ?? "").startsWith("text/html")) return null;
   // Only pages served from the ISR cache: a per-request render must never be shared.
   if (response.headers.get("x-opennext-cache") !== "HIT") return null;
