@@ -146,7 +146,11 @@ export const getEventBySlug = cache(async (locale: Locale, slug: string) => {
 });
 
 /** See searchNews for why matching happens in JS. */
-export async function searchEvents(locale: Locale, query: string, limit = 20) {
+/**
+ * Search index (lib/data/search.ts): published activities, newest first, each with the texts the
+ * search matches (both languages' title and summary, and the place).
+ */
+export async function listEventsForSearch(locale: Locale) {
   const db = await getDb();
   const rows = await db
     .select(columns)
@@ -154,15 +158,25 @@ export async function searchEvents(locale: Locale, query: string, limit = 20) {
     .where(eq(events.published, true))
     .orderBy(desc(events.startsAt))
     .limit(500);
-  const q = query.toLocaleLowerCase();
-  return rows
-    .filter((r) =>
-      [r.title, r.titleEn ?? "", r.summary, r.summaryEn ?? "", r.location].some((f) =>
-        f.toLocaleLowerCase().includes(q),
-      ),
-    )
-    .slice(0, limit)
-    .map((r) => toItem(locale, r));
+  return rows.map((r) => {
+    const item = toItem(locale, r);
+    return {
+      item: {
+        id: item.id,
+        slug: item.slug,
+        title: item.title,
+        summary: item.summary,
+        location: item.location,
+        startsAt: item.startsAt,
+        endsAt: item.endsAt,
+        allDay: item.allDay,
+        direction: item.direction,
+        year: item.year,
+        untranslated: item.untranslated,
+      },
+      match: [r.title, r.titleEn ?? "", r.summary, r.summaryEn ?? "", r.location],
+    };
+  });
 }
 
 /** All published activities of a school year, oldest first (impact timeline, About page). */

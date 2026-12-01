@@ -18,7 +18,6 @@ const DYNAMIC = [
   "src/app/[locale]/join/page.tsx",
   "src/app/[locale]/me/page.tsx",
   "src/app/[locale]/me/certificate/page.tsx",
-  "src/app/[locale]/search/page.tsx",
   "src/app/[locale]/sign-out/page.tsx",
 ];
 /** Reads the session only when `signedIn` (the dynamic /join); /join/guest passes false. */
@@ -82,10 +81,11 @@ describe("session-dependent pages are never shared", () => {
       "/admin",
       "/auth/continue",
       "/api/admin/stats",
-      "/search",
     ])
       expect([path, get(path)]).toEqual([path, false]);
     expect(get("/en/about")).toBe(true);
+    // /search is a cached page too (the browser runs the query); see tests/search.test.ts.
+    expect(get("/search?q=abc")).toBe(true);
     expect(get("/en/about", { rsc: "1" })).toBe(false);
     expect(get("/about?__clerk_handshake=x")).toBe(false);
   });

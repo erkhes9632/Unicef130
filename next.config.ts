@@ -83,6 +83,9 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         { source: "/", destination: "/mn" },
+        // The search index (app/[locale]/search/index.json): one file per language.
+        { source: "/search-index.json", destination: "/mn/search/index.json" },
+        { source: "/en/search-index.json", destination: "/en/search/index.json" },
         { source: `/:path((?!${NOT_A_PAGE}).+)`, destination: "/mn/:path" },
       ],
       afterFiles: [],

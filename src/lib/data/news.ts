@@ -163,24 +163,36 @@ export async function getAdjacentNews(locale: Locale, item: NewsItem) {
  * Case-insensitive search. SQLite's LIKE/lower() only fold ASCII, so Cyrillic matching is done
  * in JS over the most recent posts (a club site has at most a few hundred).
  */
-export async function searchNews(locale: Locale, query: string, limit = 20) {
+/**
+ * Search index (lib/data/search.ts): visible posts, newest first, each with the texts the search
+ * matches (both languages' title and excerpt, and the tags). No article bodies.
+ */
+export async function listNewsForSearch(locale: Locale) {
   const db = await getDb();
   const rows = await db
-    .select(columns)
+    .select(cardColumns)
     .from(news)
     .where(visible())
     .orderBy(desc(news.publishedAt))
     .limit(500);
-  const q = query.toLocaleLowerCase();
-  return rows
-    .map((r) => ({ item: toItem(locale, r), r }))
-    .filter(({ r }) =>
-      [r.title, r.titleEn ?? "", r.excerpt, r.excerptEn ?? "", ...(r.tags ?? [])].some((f) =>
-        f.toLocaleLowerCase().includes(q),
-      ),
-    )
-    .slice(0, limit)
-    .map(({ item }) => item);
+  return rows.map((r) => {
+    const item = toCard(locale, r);
+    return {
+      item: {
+        id: item.id,
+        slug: item.slug,
+        title: item.title,
+        excerpt: item.excerpt,
+        coverUrl: item.coverUrl,
+        category: item.category,
+        featured: item.featured,
+        publishedAt: item.publishedAt,
+        schoolYear: item.schoolYear,
+        untranslated: item.untranslated,
+      },
+      match: [r.title, r.titleEn ?? "", r.excerpt, r.excerptEn ?? "", ...(r.tags ?? [])],
+    };
+  });
 }
 
 /** Slugs of the published posts that report on the given events (eventId → slug). */

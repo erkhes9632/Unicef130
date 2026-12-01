@@ -78,12 +78,15 @@ test("news: publish → home, list, page (mn + en); draft → gone", async ({ pa
   // Untranslated posts show the Mongolian title on the English site.
   for (const path of [`/news/${slug}`, `/en/news/${slug}`, "/news", "/en/news", "/", "/en"])
     await showsWithin(`news published → ${path}`, contains(request, path, title));
+  // The search index (searched in the browser) lists it too.
+  for (const path of ["/search-index.json", "/en/search-index.json"])
+    await showsWithin(`news published → ${path}`, contains(request, path, title));
 
   await page.goto(editUrl);
   await page.locator("#status").selectOption("draft");
   await page.getByRole("button", { name: "Хадгалах" }).first().click();
   await page.waitForURL(/\?saved=1/);
-  for (const path of ["/news", "/en/news", "/"])
+  for (const path of ["/news", "/en/news", "/", "/search-index.json"])
     await showsWithin(`news → draft → ${path}`, lacks(request, path, title));
   await showsWithin(`news → draft → /news/${slug} 404`, async () =>
     expect((await request.get(`/news/${slug}`)).status()).toBe(404),

@@ -42,12 +42,19 @@ const OPEN_SECTIONS = new Set(["me", "sign-in", "join"]);
 
 const NOT_PAGES = /^\/(?:_next|api|admin|auth|media|brand|cdn-cgi|mn)(?:\/|$)/;
 /**
- * The only file-like addresses the app answers (src/app/sitemap.ts, robots.ts, manifest.ts).
+ * The only file-like addresses the app answers (src/app/sitemap.ts, robots.ts, manifest.ts and
+ * the search index, app/[locale]/search/index.json).
  * Files in public/ are served by Workers static assets before the Worker runs, so anything else
  * with an extension (bots: /wp-login.php, /.env, /xmlrpc.php …) is a 404 — it used to be a
  * full Next.js render of the not-found page, 20–110 ms of CPU each (2026-11-28).
  */
-const APP_FILES = new Set(["/sitemap.xml", "/robots.txt", "/manifest.webmanifest"]);
+const APP_FILES = new Set([
+  "/sitemap.xml",
+  "/robots.txt",
+  "/manifest.webmanifest",
+  "/search-index.json",
+  "/en/search-index.json",
+]);
 
 export function checkRoute(pathname: string): RouteCheck {
   const en = pathname === "/en" || pathname.startsWith("/en/");

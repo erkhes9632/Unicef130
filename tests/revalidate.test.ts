@@ -58,6 +58,9 @@ const NEWS_PAGES = [
   "/en/news",
   "/events",
   "/en/events",
+  // The search index lists the post too.
+  "/search-index.json",
+  "/en/search-index.json",
 ];
 
 describe("revalidatePublic", () => {

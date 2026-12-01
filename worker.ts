@@ -24,14 +24,17 @@ import handler from "open-next-worker";
 import * as schema from "./src/db/schema";
 import {
   edgeCacheable,
+  edgeCopyUrl,
   EDGE_TTL,
   edgeKey,
-  FILE_TTL,
   fileCacheable,
+  fileTtl,
   fromEdgeCopy,
+  rscCopyKey,
   shellCopyKey,
   toEdgeCopy,
   toFileCopy,
+  toRscCopy,
   toShellCopy,
 } from "./src/lib/edge-cache";
 import { finishEvenIfCancelled } from "./src/lib/finish-request";
@@ -135,13 +138,14 @@ export default {
       if (response.status === 200) ctx.waitUntil(cache.put(request, response.clone()));
       return response;
     }
-    // sitemap.xml / robots.txt: built from D1 per request, so served from a data-centre copy.
+    // sitemap.xml, robots.txt, the search index: built from D1 per request, so served from a
+    // data-centre copy.
     if (fileCacheable(request)) {
       const key = new Request(edgeKey(request.url), { method: "GET" });
       const hit = await cache.match(key);
       if (hit) return fromEdgeCopy(hit);
       const response = await finishEvenIfCancelled(ctx, app.fetch(withHost(request), env, ctx));
-      const copy = toFileCopy(response, FILE_TTL);
+      const copy = toFileCopy(response, fileTtl(url.pathname));
       if (copy) ctx.waitUntil(cache.put(key, copy));
       return response;
     }
@@ -164,12 +168,25 @@ export default {
     if (route.kind === "missing") return staticNotFound(request, route.locale, env);
     const missingSlug = async () => route.kind === "slug" && !(await slugExists(env.DB, route));
 
+    // In-app navigation / prefetch of a public page: its cached RSC payload.
+    const rscKey = await rscCopyKey(request);
+    if (rscKey) {
+      const key = new Request(edgeKey(rscKey), { method: "GET" });
+      const hit = await cache.match(key);
+      if (hit) return fromEdgeCopy(hit);
+      if (route.kind === "slug" && (await missingSlug()))
+        return staticNotFound(request, route.locale, env);
+      const response = await finishEvenIfCancelled(ctx, app.fetch(withHost(request), env, ctx));
+      const copy = toRscCopy(response, EDGE_TTL);
+      if (copy) ctx.waitUntil(cache.put(key, copy));
+      return response;
+    }
     if (!edgeCacheable(request)) {
       if (route.kind === "slug" && (await missingSlug()))
         return staticNotFound(request, route.locale, env);
       return finishEvenIfCancelled(ctx, app.fetch(withHost(request), env, ctx));
     }
-    const key = new Request(edgeKey(request.url), { method: "GET" });
+    const key = new Request(edgeKey(edgeCopyUrl(request)), { method: "GET" });
     const hit = await cache.match(key);
     if (hit) return fromEdgeCopy(hit);
     // Only checked when the page is not in the data-centre cache (existing pages usually are).

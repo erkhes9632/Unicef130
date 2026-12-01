@@ -382,7 +382,7 @@ more than that, so visitors should only ever get cached pages.
   and a client-side navigation from a public page left /sign-in without its card (2026-11-28).
   `bun run smoke` checks the card in a real browser (signed out, within 20 s, one more try after a timeout): /sign-in,
   /en/sign-in, «Нэвтрэх» clicked on / and /en, and /join.
-- **Account areas** (`/admin`, `/me`, signed-in `/join`, `/search`) are rendered per request. The
+- **Account areas** (`/admin`, `/me`, signed-in `/join`) are rendered per request. The
   proxy runs only there and decides per request; `/join` for signed-out visitors (the same view
   for everyone) and the `/sign-in` shell (Clerk runs in the browser) are cached. The data-centre
   copy never stores account areas or responses with cookies (`tests/caching.test.ts`).
@@ -392,6 +392,22 @@ more than that, so visitors should only ever get cached pages.
   session cookie, dropped with the page on every refresh (`edgeCopyKeys`). A rush of visitors when
   recruitment opens then costs ~0–2 ms CPU each instead of 10–20 ms (proxy + cache read). On a
   copy miss, the proxy answers signed-out /join without running Clerk at all.
+- **Search** runs in the browser: `/search` is a cached page (the same HTML for every `?q`, one
+  data-centre copy, `edgeCopyUrl`) and the results come from `/search-index.json` /
+  `/en/search-index.json` (`app/[locale]/search/index.json`, card fields only), searched with
+  `lib/search/match.ts` (same fields, order and limits as the old server search). The index is
+  built per request (~4 ms) and kept as a data-centre copy for 60 s like the crawler files; edits
+  to news, events, albums, About or site-wide settings drop and rebuild it
+  (`SEARCH_INDEX_PATHS`). Not ISR on purpose: OpenNext re-renders a stale route handler at its
+  internal address `/mn/search/index.json`, which redirects. A search used to be a full render
+  (16–21 ms locally, 38–96 ms in production); now 0–2 ms. Placeholder cards show while the index
+  loads, «Дахин оролдох» after a failed load (`e2e/search.e2e.ts`).
+- **In-app navigation and prefetches** (`?_rsc=…` with `rsc: 1`) of public pages get a
+  data-centre copy of the cached RSC payload (`rscCopyKey`, `toRscCopy`): ~0–2 ms instead of
+  2–12 ms. The key is a hash of the headers that change the response (`Next-Router-*`,
+  `Next-Url`), never the `_rsc` value a client can set (no cache poisoning). These copies can't
+  be listed, so an edit reaches in-app navigation within EDGE_TTL (60 s) even in the editor's
+  data centre; full page loads see it at once.
 - **Prefetch and LCP images:** an `<img fetchpriority="high">` rendered by a Server Component puts
   a preload hint into the RSC payload, so a _prefetch_ of that page downloaded its hero photo.
   Priority images go through `components/common/priority-img.tsx` (client component); LCP covers

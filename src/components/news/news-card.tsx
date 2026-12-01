@@ -1,5 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 import { ViewTransition } from "react";
 import { CoverImage } from "@/components/common/cover-image";
 import { UntranslatedBadge } from "@/components/common/untranslated-badge";
@@ -13,19 +13,35 @@ import { newsCoverTransition } from "@/lib/motion/transitions";
 import { displayYear } from "@/lib/school-year";
 import { cn } from "@/lib/utils";
 
-export async function NewsCard({
+/** Fields a card shows (the search index sends only these to the browser). */
+export type NewsCardItem = Pick<
+  NewsItem,
+  | "id"
+  | "slug"
+  | "title"
+  | "excerpt"
+  | "coverUrl"
+  | "category"
+  | "featured"
+  | "publishedAt"
+  | "schoolYear"
+  | "untranslated"
+>;
+
+/** Hooks, not `await`: the same card renders on the server and in the search results. */
+export function NewsCard({
   item,
   priority,
   showYear = false,
 }: {
-  item: NewsItem;
+  item: NewsCardItem;
   priority?: boolean;
   /** Small school-year label (lists that are not grouped by year, e.g. search results). */
   showYear?: boolean;
 }) {
-  const t = await getTranslations("News");
-  const ty = await getTranslations("SchoolYear");
-  const locale = await getLocale();
+  const t = useTranslations("News");
+  const ty = useTranslations("SchoolYear");
+  const locale = useLocale();
 
   const c = categoryClasses(item.category);
 

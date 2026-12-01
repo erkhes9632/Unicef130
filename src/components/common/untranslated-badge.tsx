@@ -1,13 +1,13 @@
 import { Languages } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 /**
  * English pages: content that has no English version yet is shown in Mongolian with this badge
  * (never an empty card or a raw key). Rule documented in README → Дизайн систем.
  */
-export async function UntranslatedBadge({ className }: { className?: string }) {
-  const t = await getTranslations("Common");
+export function UntranslatedBadge({ className }: { className?: string }) {
+  const t = useTranslations("Common");
   return (
     <span
       lang="en"

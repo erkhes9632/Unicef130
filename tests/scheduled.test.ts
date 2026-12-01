@@ -90,6 +90,7 @@ describe("runScheduled", () => {
     }
     expect(fetched.slice(0, 2)).toEqual(["/news/later", "/en/news/later"]);
     expect(fetched).toContain("/en");
+    expect(fetched).toContain("/search-index.json");
     // The next run does not repeat it.
     fetched.length = 0;
     await runScheduled(deps(t1 + 60_000));

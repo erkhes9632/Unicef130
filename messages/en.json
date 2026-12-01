@@ -307,7 +307,11 @@
     "events": "Events",
     "albums": "Photo albums",
     "faq": "FAQ",
-    "about": "About us"
+    "about": "About us",
+    "loading": "Searching…",
+    "loadError": "The search couldn't load. Check your connection and try again.",
+    "retry": "Try again",
+    "noScript": "Search needs JavaScript to be turned on in your browser."
   },
   "Share": {
     "title": "Share",

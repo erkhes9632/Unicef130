@@ -71,6 +71,14 @@ export function pageTags(path: string): string[] {
 /** `null` content = every public page. */
 export type PublicChange = { content: EditedContent[] | null; detailPaths: string[] };
 
+/**
+ * The search index (`/search-index.json`, app/[locale]/search/index.json): built per request and
+ * served from a data-centre copy (no cache tag), so it is only dropped and fetched again — by
+ * every change to the content it lists, and by site-wide ones (FAQ, settings).
+ */
+export const SEARCH_INDEX_PATHS = ["/search-index.json", "/en/search-index.json"];
+const IN_SEARCH_INDEX: readonly EditedContent[] = ["news", "events", "albums", "about"];
+
 /** The tags to mark and the pages (mn + en) to refresh for a change. */
 export function planRefresh({ content, detailPaths }: PublicChange) {
   const sections =
@@ -80,5 +88,7 @@ export function planRefresh({ content, detailPaths }: PublicChange) {
   // what the admin opens next; then the sections in their order of importance.
   const details = [...new Set(detailPaths)];
   const paths = [...details, ...sections.map((s) => SECTION_PATH[s])].flatMap(bothLocales);
-  return { tags, sections, paths: [...new Set(paths)] };
+  const search =
+    content === null || content.some((c) => IN_SEARCH_INDEX.includes(c)) ? SEARCH_INDEX_PATHS : [];
+  return { tags, sections, paths: [...new Set([...paths, ...search])] };
 }

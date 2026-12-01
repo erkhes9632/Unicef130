@@ -1,5 +1,5 @@
 import { ArrowUpRight, Clock, MapPin } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
 import { UntranslatedBadge } from "@/components/common/untranslated-badge";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
@@ -11,18 +11,35 @@ import { displayYear } from "@/lib/school-year";
 import { cn } from "@/lib/utils";
 import { DateBadge } from "./date-badge";
 
-export async function EventCard({
+/** Fields a card shows (the search index sends only these to the browser). */
+export type EventCardItem = Pick<
+  EventItem,
+  | "id"
+  | "slug"
+  | "title"
+  | "summary"
+  | "location"
+  | "startsAt"
+  | "endsAt"
+  | "allDay"
+  | "direction"
+  | "year"
+  | "untranslated"
+>;
+
+/** Hooks, not `await`: the same card renders on the server and in the search results. */
+export function EventCard({
   item,
   showYear = false,
 }: {
-  item: EventItem;
+  item: EventCardItem;
   /** Small school-year label (lists not grouped by year, e.g. search results). */
   showYear?: boolean;
 }) {
-  const t = await getTranslations("Events");
-  const tn = await getTranslations("News");
-  const ty = await getTranslations("SchoolYear");
-  const locale = await getLocale();
+  const t = useTranslations("Events");
+  const tn = useTranslations("News");
+  const ty = useTranslations("SchoolYear");
+  const locale = useLocale();
   const past = !isUpcoming(item);
   const time = item.allDay
     ? item.endsAt

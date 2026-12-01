@@ -15,9 +15,12 @@ export const baseClientNamespaces = [
 /** Added only where these client components render (forms: contact + join; Me: /me). */
 export const formNamespaces = ["Forms"] as const;
 export const memberNamespaces = ["Forms", "Me"] as const;
+/** The search page (results are drawn in the browser with the same cards as the lists). */
+export const searchNamespaces = ["Search", "News", "Events", "SchoolYear"] as const;
 
 export const clientNamespaces = [
   ...baseClientNamespaces,
   ...formNamespaces,
   ...memberNamespaces,
+  ...searchNamespaces,
 ] as const;

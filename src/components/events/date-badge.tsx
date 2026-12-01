@@ -1,10 +1,10 @@
-import { getLocale } from "next-intl/server";
+import { useLocale } from "next-intl";
 import { categoryClasses } from "@/lib/category-colors";
 import { formatDate } from "@/lib/dates/format";
 import { cn } from "@/lib/utils";
 
 /** Date block (design v3): big day over the month, on the category colour, 84 px, radius 20. */
-export async function DateBadge({
+export function DateBadge({
   date,
   category,
   className,
@@ -14,7 +14,7 @@ export async function DateBadge({
   category?: string | null;
   className?: string;
 }) {
-  const locale = await getLocale();
+  const locale = useLocale();
   const d = new Date(date);
   return (
     <div

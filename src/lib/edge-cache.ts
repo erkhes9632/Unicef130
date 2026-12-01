@@ -1,7 +1,8 @@
 /**
  * Data-centre copy of cached public pages (Workers Cache API), used by worker.ts before the
- * OpenNext app is even called. Only plain GETs of public HTML pages that came out of the ISR
- * cache are copied; account areas, API, RSC/Server Action requests and files never are.
+ * OpenNext app is even called. Only GETs of public pages that came out of the ISR cache are
+ * copied (their HTML and their RSC payloads for in-app navigation); account areas, API, Server
+ * Action requests and files never are (crawler files and the search index: see fileCacheable).
  */
 /**
  * Seconds a data-centre copy is served. Admin edits drop the copies of the editor's data centre
@@ -10,7 +11,7 @@
 export const EDGE_TTL = 60;
 
 const NOT_A_PUBLIC_PAGE =
-  /^\/(?:(?:en|mn)\/)?(?:me|join|sign-in|sign-out|search)(?:\/|$)|^\/(?:admin|api|auth|media|brand|_next|cdn-cgi)(?:\/|$)/;
+  /^\/(?:(?:en|mn)\/)?(?:me|join|sign-in|sign-out)(?:\/|$)|^\/(?:admin|api|auth|media|brand|_next|cdn-cgi)(?:\/|$)/;
 const ORIGINAL_CACHE_CONTROL = "x-origin-cache-control";
 
 /** Requests that must always reach the app (see edgeCacheable). */
@@ -37,10 +38,62 @@ function mustReachApp(request: Request) {
   );
 }
 
+/** The search page: the same HTML for every query (the browser reads `?q`). */
+const SEARCH_PAGE = /^\/(?:en\/)?search$/;
+
 export function edgeCacheable(request: Request) {
   if (mustReachApp(request)) return false;
   const url = new URL(request.url);
   return !NOT_A_PUBLIC_PAGE.test(url.pathname) && !/\.[^/]+$/.test(url.pathname);
+}
+
+/**
+ * The URL a page's data-centre copy is stored under: the request URL, except for /search,
+ * whose cached page doesn't depend on the query (one copy instead of one per search).
+ */
+export function edgeCopyUrl(request: Request): string {
+  const url = new URL(request.url);
+  return SEARCH_PAGE.test(url.pathname) ? `${url.origin}${url.pathname}` : request.url;
+}
+
+/** Headers that change an RSC response (Next's `Vary` list for app routes). */
+const RSC_VARY = [
+  "next-router-prefetch",
+  "next-router-segment-prefetch",
+  "next-router-state-tree",
+  "next-url",
+];
+
+/**
+ * Data-centre copy key of an RSC request for a public page (in-app navigation and link
+ * prefetches: `?_rsc=…` with the `rsc: 1` header), or null when it must reach the app.
+ *
+ * The key is built from the headers that change the response — never from the `_rsc` value,
+ * which the browser computes from them but anyone can set: a copy stored under a key that
+ * didn't match its headers would be served to other visitors (cache poisoning).
+ */
+export async function rscCopyKey(request: Request): Promise<string | null> {
+  if (request.method !== "GET" || request.headers.get("rsc") !== "1") return null;
+  const h = request.headers;
+  for (const name of [
+    "cloudflare-workers-version-overrides",
+    "next-action",
+    "x-prerender-revalidate",
+  ])
+    if (h.has(name)) return null;
+  const url = new URL(request.url);
+  if ([...url.searchParams.keys()].some((k) => k !== "_rsc")) return null;
+  if (NOT_A_PUBLIC_PAGE.test(url.pathname) || /\.[^/]+$/.test(url.pathname)) return null;
+  const vary = RSC_VARY.map((name) => `${name}:${h.get(name) ?? ""}`).join("\n");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(vary));
+  const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${url.origin}${url.pathname}?edge-rsc=${hash}`;
+}
+
+/** A copy of a cached page's RSC payload, or null (not from the ISR cache, cookies, errors). */
+export function toRscCopy(response: Response, ttl: number): Response | null {
+  if (!(response.headers.get("content-type") ?? "").startsWith("text/x-component")) return null;
+  return toCachedCopy(response, ttl);
 }
 
 const SIGN_IN = /^\/(?:en\/)?sign-in$/;
@@ -97,11 +150,15 @@ export function toShellCopy(response: Response, ttl: number): Response | null {
 
 /** A copy to store, or null when the response must not be shared (not an ISR page, cookies…). */
 export function toEdgeCopy(response: Response, ttl: number): Response | null {
+  if (!(response.headers.get("content-type") ?? "").startsWith("text/html")) return null;
+  return toCachedCopy(response, ttl);
+}
+
+function toCachedCopy(response: Response, ttl: number): Response | null {
   // Only fresh pages: a STALE one is being re-rendered right now and must not be kept for
   // EDGE_TTL after the fresh version exists.
   const state = response.headers.get("x-opennext-cache");
   if (response.status !== 200 || state !== "HIT" || response.headers.has("set-cookie")) return null;
-  if (!(response.headers.get("content-type") ?? "").startsWith("text/html")) return null;
   const copy = new Response(response.clone().body, response);
   copy.headers.set(ORIGINAL_CACHE_CONTROL, response.headers.get("cache-control") ?? "");
   copy.headers.set("cache-control", `public, max-age=${ttl}`);
@@ -116,12 +173,22 @@ export function toEdgeCopy(response: Response, ttl: number): Response | null {
  */
 export const FILE_TTL = 600;
 const CRAWLER_FILES = new Set(["/sitemap.xml", "/robots.txt"]);
+/**
+ * The search index (app/[locale]/search/index.json), built from D1 like the crawler files but
+ * kept only EDGE_TTL, as long as a page copy (admin edits drop it in their data centre at once).
+ */
+const SEARCH_INDEX = new Set(["/search-index.json", "/en/search-index.json"]);
 
 export function fileCacheable(request: Request) {
   if (request.method !== "GET") return false;
   if (request.headers.has("cloudflare-workers-version-overrides")) return false;
   const url = new URL(request.url);
-  return CRAWLER_FILES.has(url.pathname) && url.search === "";
+  return (CRAWLER_FILES.has(url.pathname) || SEARCH_INDEX.has(url.pathname)) && url.search === "";
+}
+
+/** How long a file copy is served. */
+export function fileTtl(pathname: string) {
+  return SEARCH_INDEX.has(pathname) ? EDGE_TTL : FILE_TTL;
 }
 
 /** A copy of a crawler file to store, or null (errors, cookies). */
