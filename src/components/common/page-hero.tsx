@@ -1,12 +1,13 @@
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Tone } from "./section";
 
 /**
  * Page header for inner pages (design v3): breadcrumb («Нүүр / <section>»), H1 and lead.
- * `eyebrow` names the section in the breadcrumb.
+ * `eyebrow` names the section in the breadcrumb. Hooks, not `await`: also drawn in the browser
+ * (the member area's cached pages).
  */
-export async function PageHero({
+export function PageHero({
   eyebrow,
   title,
   description,
@@ -21,7 +22,7 @@ export async function PageHero({
   children?: React.ReactNode;
   className?: string;
 }) {
-  const t = await getTranslations("Nav");
+  const t = useTranslations("Nav");
   return (
     <div className={className}>
       <div className="container-page pt-14 pb-6">

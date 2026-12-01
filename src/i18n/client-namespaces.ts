@@ -16,7 +16,7 @@ export const baseClientNamespaces = [
 const formNamespaces = ["Forms"] as const;
 /** /join: the form and the account's own status (components/join/join-screen.tsx). */
 export const joinNamespaces = ["Forms", "Join"] as const;
-export const memberNamespaces = ["Forms", "Me"] as const;
+export const memberNamespaces = ["Forms", "Me", "Certificate"] as const;
 /** The search page (results are drawn in the browser with the same cards as the lists). */
 export const searchNamespaces = ["Search", "News", "Events", "SchoolYear"] as const;
 

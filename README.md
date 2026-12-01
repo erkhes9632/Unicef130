@@ -382,7 +382,7 @@ more than that, so visitors should only ever get cached pages.
   and a client-side navigation from a public page left /sign-in without its card (2026-11-28).
   `bun run smoke` checks the card in a real browser (signed out, within 20 s, one more try after a timeout): /sign-in,
   /en/sign-in, «Нэвтрэх» clicked on / and /en, and /join.
-- **Account areas** (`/admin`, `/me`) are rendered per request. The
+- **Account areas:** `/admin` is rendered per request. The
   proxy runs only there and decides per request; `/join` for signed-out visitors (the same view
   for everyone) and the `/sign-in` shell (Clerk runs in the browser) are cached. The data-centre
   copy never stores account areas or responses with cookies (`tests/caching.test.ts`).
@@ -403,6 +403,15 @@ more than that, so visitors should only ever get cached pages.
   expired session) is never stored as the signed-in copy. Placeholders while the data loads,
   «Дахин оролдох» after a failed load (`e2e/join-shell.e2e.ts`). A rush of signed-in applicants
   then costs ~0–3 ms for the page plus one ~5 ms API call each, instead of a ~22 ms render.
+- **Member area** (`/me`, `/me/profile`, `/me/certificate`) is cached HTML too, the same for
+  everyone: the proxy still sends visitors without a session to sign in, worker.ts serves
+  signed-in visitors a data-centre copy (`?edge-me`), and `components/me/me-screen.tsx` draws the
+  page from `/api/me` (`lib/members/me-state.ts`: the person's own hours, sign-ups, profile values;
+  accounts without a role are re-checked against Clerk and sent to /join, like `requireMember`).
+  Sign-up, profile save and delete still use the same Server Actions, which no longer call
+  `revalidatePath` (that re-rendered the whole page in the action's response); the page reloads
+  only the person's data. Placeholders while loading, «Дахин оролдох» after a failed load
+  (`e2e/me-shell.e2e.ts`). `PageHero` uses next-intl hooks so it renders on both sides.
 - **Sign-in:** before switching the session, clerk-js awaits `window.__internal_onBeforeSetActive`,
   which @clerk/nextjs sets to its Server Action `invalidateCacheAction` (deletes a dummy cookie so
   Next.js drops the client router cache). That POST re-rendered the whole /sign-in page on the

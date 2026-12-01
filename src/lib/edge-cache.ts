@@ -98,6 +98,8 @@ export function toRscCopy(response: Response, ttl: number): Response | null {
 
 const SIGN_IN = /^\/(?:en\/)?sign-in$/;
 const JOIN = /^\/(?:en\/)?join$/;
+/** The member area's pages (cached; the person's data comes from /api/me). */
+const MEMBER_AREA = /^\/(?:en\/)?me(?:\/(?:profile|certificate))?$/;
 /** Same test as the header hint (lib/auth/role-hint.ts): Clerk's `__client_uat` > 0. */
 const SIGNED_IN = /(?:^|;\s*)(?:__client_uat(?:_[\w-]+)?=[1-9]\d*|__session(?:_[\w-]+)?=)/;
 
@@ -105,7 +107,9 @@ const SIGNED_IN = /(?:^|;\s*)(?:__client_uat(?:_[\w-]+)?=[1-9]\d*|__session(?:_[
  * Account-area pages that are the same for everyone in a group: the sign-in screen (Clerk draws
  * the card in the browser; `redirect_url` is read there too), /join for visitors without a
  * session (the cached guest view) and /join for signed-in visitors (the cached signed-in view;
- * the account's own data comes from /api/join/state). Their data-centre copy keeps the proxy's
+ * the account's own data comes from /api/join/state), and the member area /me, /me/profile and
+ * /me/certificate for signed-in visitors (their data comes from /api/me; `?year` is read in the
+ * browser). Their data-centre copy keeps the proxy's
  * headers (the CSP that allows Clerk), so a rush of visitors when recruitment opens never runs
  * the proxy or Next.js. Returns the copy's key, or null when the request needs the app (Clerk
  * handshake parameters, RSC, version pins…).
@@ -117,10 +121,13 @@ export function shellCopyKey(request: Request): string | null {
   if (mustReachApp(request)) return null;
   const url = new URL(request.url);
   if (SIGN_IN.test(url.pathname)) return `${url.origin}${url.pathname}?edge-shell`;
+  const signedIn = SIGNED_IN.test(request.headers.get("cookie") ?? "");
   if (JOIN.test(url.pathname))
-    return SIGNED_IN.test(request.headers.get("cookie") ?? "")
+    return signedIn
       ? `${url.origin}${url.pathname}?edge-member`
       : `${url.origin}${url.pathname}?edge-guest`;
+  // Without a session the proxy must answer (redirect to sign-in): no copy.
+  if (MEMBER_AREA.test(url.pathname) && signedIn) return `${url.origin}${url.pathname}?edge-me`;
   return null;
 }
 
@@ -141,7 +148,9 @@ export function edgeCopyKeys(url: string): string[] {
     ? [url, `${url}?edge-shell`]
     : JOIN.test(pathname)
       ? [url, `${url}?edge-guest`, `${url}?edge-member`]
-      : [url];
+      : MEMBER_AREA.test(pathname)
+        ? [url, `${url}?edge-me`]
+        : [url];
   return keys.map((k) => edgeKey(k));
 }
 

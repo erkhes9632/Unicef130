@@ -531,7 +531,9 @@
       "back": "Back"
     },
     "memberTitle": "Membership",
-    "teamHint": "Club leaders set your team."
+    "teamHint": "Club leaders set your team.",
+    "loading": "Loading…",
+    "loadError": "We couldn't load your details. Check your connection and try again."
   },
   "Certificate": {
     "title": "Certificate of participation",

@@ -14,12 +14,7 @@ const walk = (dir: string): string[] =>
   });
 
 /** Per-visitor pages (session or query string): rendered per request on purpose. */
-const DYNAMIC = [
-  "src/app/[locale]/join/page.tsx",
-  "src/app/[locale]/me/page.tsx",
-  "src/app/[locale]/me/certificate/page.tsx",
-  "src/app/[locale]/sign-out/page.tsx",
-];
+const DYNAMIC = ["src/app/[locale]/join/page.tsx", "src/app/[locale]/sign-out/page.tsx"];
 /** Reads the session only when `signedIn` (the dynamic /join); /join/guest passes false. */
 const GUARDED = ["src/app/[locale]/join/join-view.tsx"];
 
@@ -46,6 +41,23 @@ describe("cacheable public pages", () => {
   test("per-visitor pages and the admin opt out of caching explicitly", () => {
     for (const f of [...DYNAMIC, "src/app/admin/layout.tsx"])
       expect(readFileSync(f, "utf8")).toContain('export const dynamic = "force-dynamic"');
+  });
+
+  test("the member area's pages are cached shells: no session, query or user reads", () => {
+    for (const f of [
+      "src/app/[locale]/me/page.tsx",
+      "src/app/[locale]/me/profile/page.tsx",
+      "src/app/[locale]/me/certificate/page.tsx",
+      "src/app/[locale]/join/member/page.tsx",
+    ]) {
+      const src = readFileSync(f, "utf8");
+      expect([
+        f,
+        /force-dynamic|searchParams|requireMember|getCurrentUser|auth\(\)|cookies\(\)|headers\(\)/.test(
+          src,
+        ),
+      ]).toEqual([f, false]);
+    }
   });
 
   test("the public root renders nothing per request", () => {

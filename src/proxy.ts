@@ -102,5 +102,6 @@ export const config = {
     "/auth/:path*",
     "/api/admin/:path*",
     "/api/join/:path*",
+    "/api/me",
   ],
 };

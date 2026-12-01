@@ -1,7 +1,6 @@
 "use server";
 
 import { and, asc, count, eq, inArray, ne } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { eventSignups, events } from "@/db/schema";
 import { revalidatePublicPage } from "@/lib/admin/revalidate";
@@ -38,12 +37,9 @@ function fail(err: unknown): MeResult {
   return { ok: false, error: "server" };
 }
 
-const revalidateMe = () => {
-  revalidatePath("/me");
-  revalidatePath("/en/me");
-  revalidatePath("/me/profile");
-  revalidatePath("/en/me/profile");
-};
+// The member area's pages are cached HTML without personal data (components/me/me-screen.tsx
+// reloads the person's own data from /api/me after an action): nothing to revalidate there.
+// A revalidatePath here made Next.js re-render the whole page in the action's response.
 
 /**
  * "Миний мэдээлэл": any signed-in person edits their own last name, first name and class (never
@@ -63,7 +59,6 @@ export async function saveMyProfile(
     });
     if (!parsed.ok) return { ok: false, error: "validation", fieldErrors: parsed.fieldErrors };
     const result = await saveProfile(db, me, me.id, parsed.profile);
-    if (result.ok) revalidateMe();
     return result;
   } catch (err) {
     if (err instanceof AuthError) return { ok: false, error: err.code };
@@ -112,7 +107,6 @@ export async function signUpForEvent(eventId: string): Promise<MeResult> {
     } else {
       await db.insert(eventSignups).values({ eventId, userId: me.id, status });
     }
-    revalidateMe();
     // The public event page shows the places left.
     if (status === "registered") revalidatePublicPage(`/events/${event.slug}`);
     return { ok: true, status };
@@ -150,7 +144,6 @@ export async function cancelSignup(eventId: string): Promise<MeResult> {
           .set({ status: "registered", updatedAt: new Date() })
           .where(eq(eventSignups.id, next.id));
     }
-    revalidateMe();
     if (row.status === "registered") {
       const [event] = await db
         .select({ slug: events.slug })

@@ -1,10 +1,10 @@
 "use client";
 
-import { useClerk } from "@clerk/nextjs";
+import { useAuth, useClerk } from "@clerk/nextjs";
 import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
   cancelSignup,
@@ -24,8 +24,52 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useSafeTransition } from "@/hooks/use-safe-action-state";
+import type { MeState } from "@/lib/members/me-state";
 
-function useMeAction() {
+/**
+ * The signed-in person's own data for the member area's cached pages (/api/me, with the session
+ * token). `state` is undefined while loading; `reload` after a change (sign-up, profile save).
+ * Clerk without a session → `{ signedIn: false }` (the page sends the visitor to sign in).
+ */
+export function useMeState() {
+  const locale = useLocale();
+  const { isLoaded, isSignedIn, getToken } = useAuth();
+  const [state, setState] = useState<MeState | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn) return;
+    let alive = true;
+    (async () => {
+      try {
+        const token = await getToken();
+        const res = await fetch(`/api/me?locale=${locale}`, {
+          headers: token ? { authorization: `Bearer ${token}` } : {},
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error(`me ${res.status}`);
+        const data = (await res.json()) as MeState;
+        if (alive) {
+          setState(data);
+          setFailed(false);
+        }
+      } catch {
+        if (alive) setFailed(true);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [isLoaded, isSignedIn, getToken, locale, attempt]);
+  const reload = useCallback(() => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  }, []);
+  const current: MeState | undefined = isLoaded && !isSignedIn ? { signedIn: false } : state;
+  return { state: current, failed: failed && !state, reload };
+}
+
+function useMeAction(onDone?: () => void) {
   const t = useTranslations("Me");
   const tf = useTranslations("Forms");
   const [pending, start] = useSafeTransition(tf("networkError"));
@@ -35,6 +79,8 @@ function useMeAction() {
       if (res.ok) {
         if (success) toast.success(success(res));
       } else toast.error(t(`errors.${res.error ?? "server"}`));
+      // The page is the same for everyone: reload the person's own data.
+      onDone?.();
     });
   return { pending, run, t };
 }
@@ -43,12 +89,15 @@ export function SignupButton({
   eventId,
   status,
   open,
+  onDone,
 }: {
   eventId: string;
   status: "registered" | "waitlist" | "cancelled" | "attended" | "absent" | null;
   open: boolean;
+  /** After the action (success or not): reload the person's data. */
+  onDone?: () => void;
 }) {
-  const { pending, run, t } = useMeAction();
+  const { pending, run, t } = useMeAction(onDone);
   const active = status === "registered" || status === "waitlist";
   if (status === "attended" || status === "absent") return null;
   if (active)

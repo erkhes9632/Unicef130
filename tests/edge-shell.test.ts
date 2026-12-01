@@ -30,6 +30,25 @@ describe("sign-in / guest join data-centre copies", () => {
       expect(shellCopyKey(req("/join", { cookie }))).toBe("https://example.org/join?edge-member");
   });
 
+  test("member area: one copy per page for signed-in visitors, none without a session", () => {
+    const cookie = "__client_uat=1733000000";
+    expect(shellCopyKey(req("/me", { cookie }))).toBe("https://example.org/me?edge-me");
+    expect(shellCopyKey(req("/en/me/profile", { cookie }))).toBe(
+      "https://example.org/en/me/profile?edge-me",
+    );
+    expect(shellCopyKey(req("/me/certificate?year=2025-2026", { cookie }))).toBe(
+      "https://example.org/me/certificate?edge-me",
+    );
+    // No session: the proxy answers (redirect to sign-in).
+    expect(shellCopyKey(req("/me"))).toBeNull();
+    expect(shellCopyKey(req("/me/profile", { cookie: "__client_uat=0" }))).toBeNull();
+    // Other member paths, RSC and writes always reach the app.
+    expect(shellCopyKey(req("/me/other", { cookie }))).toBeNull();
+    expect(shellCopyKey(req("/me", { cookie, rsc: "1" }))).toBeNull();
+    expect(shellCopyKey(req("/me", { cookie }, "POST"))).toBeNull();
+    expect(edgeCopyKeys("https://example.org/me")).toContain("https://example.org/me?edge-me");
+  });
+
   test("join: a copy is only stored for the view its key stands for", () => {
     const html = (view?: string) =>
       new Response("<html>", {
