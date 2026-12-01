@@ -1,14 +1,15 @@
 "use client";
 
 import { Check, Loader2, X } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSafeTransition } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 
 function useRun() {
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   const run = (fn: () => Promise<ActionState>) =>
     start(async () => {
       const res = await fn();

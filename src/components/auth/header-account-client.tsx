@@ -34,10 +34,12 @@ export function HeaderAccountClient({ labels }: { labels: Labels }) {
   const { signedIn, role } = useHeaderSession();
   if (!signedIn) {
     return (
-      <Button asChild variant="ink" className="ml-1.5 max-sm:size-10 max-sm:px-0">
+      // Icon only up to 1100 px (like the «Админ» pill): at 1024 the Mongolian menu and the
+      // full «Нэвтрэх» pill did not fit (35 px of horizontal scroll).
+      <Button asChild variant="ink" className="ml-1.5 max-[1100px]:size-10 max-[1100px]:px-0">
         <Link href="/sign-in">
-          <LogIn className="sm:hidden" aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only">{labels.signIn}</span>
+          <LogIn className="min-[1101px]:hidden" aria-hidden="true" />
+          <span className="max-[1100px]:sr-only">{labels.signIn}</span>
         </Link>
       </Button>
     );

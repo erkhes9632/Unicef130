@@ -1,9 +1,9 @@
 "use client";
 
 import { TriangleAlert } from "lucide-react";
-import { useActionState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { FormAlert, keepValuesOnSubmit, StickyActions, SubmitButton } from "./form";
 
@@ -44,7 +44,7 @@ export function ImpactYearForm({
   rows: ImpactFormRow[];
   warnings: string[];
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   return (
     <form
       action={formAction}

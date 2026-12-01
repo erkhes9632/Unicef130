@@ -1,9 +1,9 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { schoolYearOf } from "@/lib/school-year";
 import { FormAlert } from "./form";
@@ -16,7 +16,7 @@ export function ImpactNewYear({
 }: {
   action: (prev: ActionState, data: FormData) => Promise<ActionState>;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   return (
     <form action={formAction} className="space-y-2">
       <FormAlert state={state} />

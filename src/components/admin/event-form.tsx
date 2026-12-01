@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { schoolYearOf } from "@/lib/school-year";
 import type { RichTextDoc } from "@/lib/types";
@@ -62,7 +62,7 @@ export function EventForm({
   action: (prev: ActionState, data: FormData) => Promise<ActionState>;
   initial?: EventFormValues;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   const e = state.fieldErrors ?? {};
 
   return (

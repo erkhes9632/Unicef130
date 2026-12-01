@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { AnnouncementBanner } from "@/components/layout/announcement-banner";
 import { PageTransition } from "@/components/layout/page-transition";
@@ -8,6 +8,7 @@ import { RevealObserver } from "@/components/layout/reveal-observer";
 import { RootDocument, rootIcons, rootViewport } from "@/components/layout/root-document";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { IntlProvider } from "@/components/providers/intl-provider";
 import { baseClientNamespaces } from "@/i18n/client-namespaces";
 import { routing } from "@/i18n/routing";
 import { getClubNames } from "@/lib/branding";
@@ -90,7 +91,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <RootDocument lang={locale}>
-      <NextIntlClientProvider messages={clientMessages}>
+      <IntlProvider locale={locale} messages={clientMessages}>
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organization)} />
         <a
           href="#main"
@@ -105,7 +106,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         </main>
         <SiteFooter />
         <RevealObserver />
-      </NextIntlClientProvider>
+      </IntlProvider>
     </RootDocument>
   );
 }

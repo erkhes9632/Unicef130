@@ -53,7 +53,7 @@ export function YearChips({
             preventDefault() {},
           } as unknown as React.MouseEvent)
         }
-        className="h-10 min-w-40 appearance-none rounded-full border border-input bg-card pr-9 pl-4 text-sm font-semibold transition-colors outline-none hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:h-11"
+        className="h-10 min-w-40 appearance-none rounded-full border border-input bg-card pr-9 pl-4 text-base font-semibold transition-colors outline-none hover:border-foreground/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:h-11 pointer-fine:text-sm"
       >
         <option value={ALL}>{labels.all}</option>
         {years.map((y) => (

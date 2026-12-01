@@ -13,6 +13,8 @@
  * Then a signed-out browser check (scripts/lib/clerk-check.ts): the Clerk sign-in card must
  * appear within 10 s on /sign-in, /en/sign-in, after clicking «Нэвтрэх» on / and /en, and on
  * /join (+ en). The HTML can be fine while clerk-js is blocked in the browser (2026-11-28).
+ * The phone menu and key pages must show no raw translation keys (scripts/lib/menu-check.ts),
+ * and `wrangler tail` must report the key pages under 10 ms CPU (scripts/lib/cpu-check.ts).
  *
  *   bun run smoke                            # SITE_URL from wrangler.jsonc
  *   bun run smoke -- --url http://localhost:8787
@@ -20,6 +22,8 @@
  */
 import { parseArgs } from "node:util";
 import { checkClerkWidgets } from "./lib/clerk-check";
+import { checkCpu } from "./lib/cpu-check";
+import { checkMobileMenu } from "./lib/menu-check";
 import {
   describeFailure,
   publicPaths,
@@ -116,4 +120,36 @@ if (clerk.length) {
   );
   process.exit(1);
 }
-console.log("✓ Smoke test passed: no 5xx, and the Clerk sign-in card appears (signed out).");
+console.log("✓ The Clerk sign-in card appears (signed out).");
+
+const fail = (title: string, lines: string[]) => {
+  console.error(
+    [
+      "",
+      "=".repeat(72),
+      `✘ smoke test FAILED on ${base}: ${title}`,
+      "=".repeat(72),
+      ...lines.map((f) => `  ${f}`),
+      "",
+      pinned
+        ? `Version ${values.version} is NOT live: visitors were not affected.`
+        : "If this version was just released, roll back now (`bun run release` prints the command).",
+      "=".repeat(72),
+    ].join("\n"),
+  );
+  process.exit(1);
+};
+
+const menu = await checkMobileMenu(base, headers);
+if (menu.length) fail("phone menu / translations", menu);
+console.log("✓ Phone menu and key pages: translated, no raw keys (mn + en).");
+
+const cpu = await checkCpu(base, headers);
+if (cpu.skipped) console.log(`- CPU check skipped: ${cpu.skipped}`);
+else {
+  for (const r of cpu.rows)
+    console.log(`  CPU ${r.path}: median ${r.median} ms, max ${r.max} ms (${r.n} requests)`);
+  if (cpu.failures.length) fail("CPU over the Free plan limit (10 ms)", cpu.failures);
+  console.log("✓ Key pages stay under 10 ms CPU (wrangler tail).");
+}
+console.log("✓ Smoke test passed.");

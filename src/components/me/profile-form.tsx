@@ -48,7 +48,12 @@ export function ProfileForm({
   labels: ProfileFormLabels;
   onSaved?: () => void;
 }) {
-  const [state, formAction, pending] = useActionState(action, { ok: false });
+  // A dropped connection becomes the generic error toast; the form keeps what was typed.
+  const [state, formAction, pending] = useActionState(
+    (prev: ProfileFormState, data: FormData) =>
+      action(prev, data).catch((): ProfileFormState => ({ ok: false, error: "server" })),
+    { ok: false },
+  );
   // Unique ids: the admin page has one form per user row.
   const idPrefix = useId();
   const shown = useRef(state);
@@ -115,7 +120,7 @@ export function ProfileForm({
             required={classRequired}
             aria-invalid={!!err("className")}
             aria-describedby={`${idPrefix}-className-hint`}
-            className="flex h-11 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+            className="flex h-12 w-full rounded-[14px] border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30 md:pointer-fine:text-sm"
           >
             <option value="">{labels.chooseClass}</option>
             {classes.map((c) => (

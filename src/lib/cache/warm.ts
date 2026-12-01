@@ -11,6 +11,8 @@
  * could have stored a copy in between.
  */
 
+import { edgeCopyKeys } from "../edge-cache";
+
 export type Fetcher = { fetch: (input: string, init?: RequestInit) => Promise<Response> };
 
 export type WarmResult = { path: string; status: number | "error" | "skipped"; cache?: string };
@@ -32,7 +34,11 @@ export async function warmPublicPages(opts: {
   const deadline = now() + (opts.budgetMs ?? 20_000);
   const urls = paths.map((p) => `${origin}${p}`);
   const drop = () =>
-    Promise.all(urls.map((u) => cache?.delete(new Request(u)).catch(() => false) ?? false));
+    Promise.all(
+      urls
+        .flatMap(edgeCopyKeys)
+        .map((u) => cache?.delete(new Request(u)).catch(() => false) ?? false),
+    );
   await drop();
   const results: WarmResult[] = [];
   let next = 0;

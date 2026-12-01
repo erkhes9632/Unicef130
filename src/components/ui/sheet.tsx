@@ -35,10 +35,13 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  closeLabel = "Хаах",
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
+  /** Screen-reader name of the close button (the admin is Mongolian only). */
+  closeLabel?: string;
 }) {
   return (
     <SheetPortal>
@@ -55,9 +58,9 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
-            <Button variant="ghost" className="absolute top-3 right-3" size="icon-sm">
-              <XIcon />
-              <span className="sr-only">Close</span>
+            <Button variant="ghost" className="absolute top-3 right-3" size="icon">
+              <XIcon className="size-5" />
+              <span className="sr-only">{closeLabel}</span>
             </Button>
           </SheetPrimitive.Close>
         )}

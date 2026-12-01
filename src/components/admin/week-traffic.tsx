@@ -40,7 +40,10 @@ export function WeekTraffic() {
   const header = (
     <div className="flex items-baseline justify-between gap-3">
       <h2 className="text-base font-semibold">Энэ долоо хоногт</h2>
-      <Link href="/admin/statistics" className="text-sm font-semibold text-link hover:underline">
+      <Link
+        href="/admin/statistics"
+        className="tap-target text-sm font-semibold text-link hover:underline"
+      >
         Статистик →
       </Link>
     </div>

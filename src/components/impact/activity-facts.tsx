@@ -37,14 +37,14 @@ export async function ActivityFacts({ facts, className }: { facts: Facts; classN
   return (
     <section
       aria-label={t("factsTitle")}
-      className={cn("rounded-3xl bg-sky p-5 sm:p-6", className)}
+      className={cn("rounded-3xl bg-sky p-5 text-on-accent sm:p-6", className)}
     >
-      <h2 className="mb-4 text-sm font-bold text-muted-foreground">{t("factsTitle")}</h2>
+      <h2 className="mb-4 text-sm font-bold text-on-accent/80">{t("factsTitle")}</h2>
       <dl className="grid gap-4 sm:grid-cols-2">
         {rows.map(({ icon: Icon, label, value }) => (
           // dt/dd stay direct children of the row (valid <dl>); the icon sits inside the dt.
           <div key={label} className="relative min-h-10 min-w-0 pl-13">
-            <dt className="text-xs font-bold text-muted-foreground">
+            <dt className="text-xs font-bold text-on-accent/80">
               <span className="absolute top-0 left-0 flex size-10 items-center justify-center rounded-xl bg-background text-link">
                 <Icon className="size-5" aria-hidden="true" />
               </span>

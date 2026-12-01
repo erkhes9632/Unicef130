@@ -9,10 +9,10 @@ import { logger } from "@/lib/logger";
 
 export default function LocaleError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   const t = useTranslations("Errors");
   const tc = useTranslations("Common");
@@ -29,7 +29,7 @@ export default function LocaleError({
       <BrandLogo variant="mark" locale={locale} alt={tc("logoAlt")} height={120} />
       <h1 className="text-3xl font-bold">{t("title")}</h1>
       <p className="max-w-md text-muted-foreground">{t("body")}</p>
-      <Button size="lg" onClick={reset}>
+      <Button size="lg" onClick={() => retry()}>
         <RotateCcw /> {t("retry")}
       </Button>
     </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { categoryOptions } from "@/lib/admin/labels";
 import type { RichTextDoc } from "@/lib/types";
@@ -51,7 +51,7 @@ export function NewsForm({
   /** Albums that can be shown under the post. */
   albums?: { id: string; title: string }[];
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   const e = state.fieldErrors ?? {};
 
   return (

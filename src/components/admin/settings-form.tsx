@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { displayYear } from "@/lib/school-year";
 import {
@@ -99,7 +100,7 @@ export function SettingsForm({
   /** The year of today ("Автоматаар") and the years an admin may pick. */
   schoolYear: { auto: string; options: string[] };
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   const [stats, setStats] = useState(() => withIds<StatItem>(initial.stats));
   const [partners, setPartners] = useState(() => withIds<Partner>(initial.partners));
   const [helpOptions, setHelpOptions] = useState(() =>

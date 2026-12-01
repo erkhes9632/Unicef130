@@ -194,7 +194,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
                       />
                       <Link
                         href={item.href}
-                        className="inline-flex min-h-11 items-center font-medium hover:underline"
+                        className="inline-flex min-h-11 min-w-11 items-center font-medium hover:underline"
                       >
                         {item.title}
                       </Link>

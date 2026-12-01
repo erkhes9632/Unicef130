@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { supportWays, type SupportContent, type SupportWay } from "@/lib/settings/types";
 import { Bilingual } from "./about-page-form";
@@ -21,7 +21,7 @@ export function SupportPageForm({
   action: (prev: ActionState, data: FormData) => Promise<ActionState>;
   initial: SupportContent;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   const pair = (id: string, title: string, v: SupportContent["donate"]) => (
     <FormSection key={id} title={title}>
       <Bilingual

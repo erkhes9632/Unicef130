@@ -7,10 +7,10 @@ import { logger } from "@/lib/logger";
 
 export default function AdminError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     logger.error("admin", "render failed", error);
@@ -27,7 +27,7 @@ export default function AdminError({
         хандана уу
         {error.digest ? ` (код: ${error.digest})` : ""}.
       </p>
-      <Button onClick={reset}>Дахин оролдох</Button>
+      <Button onClick={() => retry()}>Дахин оролдох</Button>
     </div>
   );
 }

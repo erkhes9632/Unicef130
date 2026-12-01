@@ -314,7 +314,7 @@ export default async function AdminDashboard() {
                   {r.action && (
                     <Link
                       href={r.action.href}
-                      className="col-start-2 inline-flex min-h-10 items-center text-sm font-semibold text-link hover:underline sm:col-start-3"
+                      className="col-start-2 inline-flex min-h-10 items-center text-sm font-semibold text-link hover:underline sm:col-start-3 pointer-coarse:min-h-11"
                     >
                       {r.action.label} →
                     </Link>
@@ -361,7 +361,10 @@ export default async function AdminDashboard() {
             <h2 id="latest-news" className="text-base font-semibold">
               Сүүлийн мэдээ
             </h2>
-            <Link href="/admin/news" className="text-sm font-semibold text-link hover:underline">
+            <Link
+              href="/admin/news"
+              className="tap-target text-sm font-semibold text-link hover:underline"
+            >
               Бүгд →
             </Link>
           </div>

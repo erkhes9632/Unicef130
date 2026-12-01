@@ -36,12 +36,21 @@ const mobileNav: { title?: Group; items: NavKeyT[] }[] = [
   { title: "getInvolved", items: ["join", "support", "faq"] },
 ];
 
+/**
+ * Inside a group the first link gets its own name, so «Бидний тухай» never repeats as
+ * «Бидний тухай → Бидний тухай» (desktop menu and phone menu alike).
+ */
+const IN_GROUP: Partial<Record<NavKeyT, "aboutClub" | "allNews">> = {
+  about: "aboutClub",
+  news: "allNews",
+};
+
 const visible = (items: NavKeyT[], showFaq: boolean) =>
   showFaq ? items : items.filter((k) => k !== "faq");
 
 const linkCls = (active: boolean) =>
   cn(
-    "inline-flex min-h-10 items-center gap-1 rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-surface-1 hover:text-foreground aria-expanded:bg-surface-1 aria-expanded:text-foreground",
+    "inline-flex min-h-10 items-center gap-1 rounded-full px-3 text-[15px] font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:bg-surface-1 hover:text-foreground aria-expanded:bg-surface-1 aria-expanded:text-foreground min-[1024px]:max-[1199px]:px-2",
     active && "bg-surface-1 text-foreground",
   );
 
@@ -50,7 +59,7 @@ export function NavLinks({ className, showFaq }: { className?: string; showFaq: 
   const pathname = usePathname();
 
   return (
-    <ul className={cn("flex items-center gap-1.5", className)}>
+    <ul className={cn("flex items-center gap-1.5 min-[1024px]:max-[1199px]:gap-0.5", className)}>
       {desktopNav.map((entry) => {
         if ("key" in entry) {
           const href = hrefOf(entry.key);
@@ -85,7 +94,7 @@ export function NavLinks({ className, showFaq }: { className?: string; showFaq: 
                         current && "font-semibold",
                       )}
                     >
-                      {t(k)}
+                      {t(IN_GROUP[k] ?? k)}
                     </Link>
                   </li>
                 );
@@ -114,7 +123,9 @@ export function MobileNavLinks({
       {mobileNav.map((section, i) => (
         <div key={section.title ?? i}>
           {section.title && (
-            <p className="px-4 pb-1 text-xs font-bold text-muted-foreground">{t(section.title)}</p>
+            <p className="px-4 pb-1 text-xs font-semibold text-muted-foreground">
+              {t(section.title)}
+            </p>
           )}
           <ul className="flex flex-col">
             {visible(section.items, showFaq).map((key) => {
@@ -127,11 +138,11 @@ export function MobileNavLinks({
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-11 items-center rounded-2xl px-4 text-base font-semibold transition-colors hover:bg-muted",
-                      active && "bg-sky font-semibold text-on-accent",
+                      "flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors duration-150 hover:bg-surface-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+                      active && "bg-sky text-on-accent hover:bg-sky",
                     )}
                   >
-                    {t(key)}
+                    {t(section.title ? (IN_GROUP[key] ?? key) : key)}
                   </Link>
                 </li>
               );

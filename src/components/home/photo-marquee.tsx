@@ -32,6 +32,8 @@ export function PhotoMarquee({ photos }: { photos: MarqueePhoto[] }) {
                       width={img.width}
                       height={img.height}
                       loading="lazy"
+                      // Never ahead of the hero photo (the LCP) on a slow connection.
+                      fetchPriority="low"
                       decoding="async"
                       className="h-[160px] w-auto rounded-2xl bg-surface-2 object-cover transition-opacity duration-150 hover:opacity-90 sm:h-[230px]"
                     />

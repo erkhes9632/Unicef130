@@ -25,11 +25,14 @@ import * as schema from "./src/db/schema";
 import {
   edgeCacheable,
   EDGE_TTL,
+  edgeKey,
   FILE_TTL,
   fileCacheable,
   fromEdgeCopy,
+  shellCopyKey,
   toEdgeCopy,
   toFileCopy,
+  toShellCopy,
 } from "./src/lib/edge-cache";
 import { finishEvenIfCancelled } from "./src/lib/finish-request";
 import { runScheduled } from "./src/lib/jobs/scheduled";
@@ -134,11 +137,22 @@ export default {
     }
     // sitemap.xml / robots.txt: built from D1 per request, so served from a data-centre copy.
     if (fileCacheable(request)) {
-      const key = new Request(request.url, { method: "GET" });
+      const key = new Request(edgeKey(request.url), { method: "GET" });
       const hit = await cache.match(key);
       if (hit) return fromEdgeCopy(hit);
       const response = await finishEvenIfCancelled(ctx, app.fetch(withHost(request), env, ctx));
       const copy = toFileCopy(response, FILE_TTL);
+      if (copy) ctx.waitUntil(cache.put(key, copy));
+      return response;
+    }
+    // /sign-in and signed-out /join: the same page for everyone, served without the proxy.
+    const shellKey = shellCopyKey(request);
+    if (shellKey) {
+      const key = new Request(edgeKey(shellKey), { method: "GET" });
+      const hit = await cache.match(key);
+      if (hit) return fromEdgeCopy(hit);
+      const response = await finishEvenIfCancelled(ctx, app.fetch(withHost(request), env, ctx));
+      const copy = toShellCopy(response, EDGE_TTL);
       if (copy) ctx.waitUntil(cache.put(key, copy));
       return response;
     }
@@ -155,7 +169,7 @@ export default {
         return staticNotFound(request, route.locale, env);
       return finishEvenIfCancelled(ctx, app.fetch(withHost(request), env, ctx));
     }
-    const key = new Request(request.url, { method: "GET" });
+    const key = new Request(edgeKey(request.url), { method: "GET" });
     const hit = await cache.match(key);
     if (hit) return fromEdgeCopy(hit);
     // Only checked when the page is not in the data-centre cache (existing pages usually are).

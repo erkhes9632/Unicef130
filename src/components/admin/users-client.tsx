@@ -11,7 +11,7 @@ import {
   UserMinus,
   UserRound,
 } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { ProfileForm, type ProfileFormLabels } from "@/components/me/profile-form";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useSafeTransition } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import type { AppRole } from "@/lib/auth/roles";
 import type { ProfileFormState } from "@/lib/users/profile-ops";
@@ -32,7 +33,7 @@ import type { ProfileFormState } from "@/lib/users/profile-ops";
 type Run = () => Promise<ActionState>;
 
 function useRun() {
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   const run = (fn: Run, confirmText?: string) =>
     start(async () => {
       if (confirmText && !window.confirm(confirmText)) return;
@@ -53,7 +54,7 @@ function DeleteAccountDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   const matches = typed.trim().toLowerCase() === email.toLowerCase() && email !== "";
   return (
     <Dialog

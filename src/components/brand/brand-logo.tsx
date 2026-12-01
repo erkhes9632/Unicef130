@@ -8,6 +8,7 @@
  * (no layout shift). Swap a logo by replacing the file in public/brand/ with the same name and
  * the same artboard (the aspect ratios below come from the files' viewBox).
  */
+import { PriorityImg } from "@/components/common/priority-img";
 import { cn } from "@/lib/utils";
 
 export type BrandVariant = "horizontal" | "compact" | "stacked" | "mark";
@@ -58,9 +59,10 @@ export function BrandLogo({
   className?: string;
 }) {
   const size = brandLogoSize(variant, locale, height);
+  // Priority (header): a client component, so a prefetched page carries no preload hint for it.
+  const Img = priority ? PriorityImg : "img";
   const img = (t: Exclude<BrandTone, "auto">, cls: string) => (
-    // eslint-disable-next-line @next/next/no-img-element -- static SVG from public/brand, no optimizer needed
-    <img
+    <Img
       key={t}
       src={brandLogoSrc(variant, locale, t)}
       alt={alt}

@@ -32,7 +32,15 @@ export type AdminCounts = { applications: number; drafts: number };
 function TabletDefault({ chosen }: { chosen: boolean }) {
   const { setOpen, isMobile } = useSidebar();
   useEffect(() => {
-    if (!chosen && !isMobile && window.innerWidth < 1280) setOpen(false);
+    if (!chosen && !isMobile && window.innerWidth < 1280) {
+      // One jump instead of a 200 ms width animation (each frame counted as a layout shift).
+      const root = document.documentElement;
+      root.classList.add("sidebar-instant");
+      setOpen(false);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => root.classList.remove("sidebar-instant")),
+      );
+    }
     // Once, on the first visit only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -126,7 +134,7 @@ function AdminSidebar({
             href="/admin"
             title="Удирдлагын нүүр"
             aria-label="Удирдлагын нүүр"
-            className="flex min-h-10 items-center rounded-lg"
+            className="flex min-h-10 min-w-10 items-center rounded-lg pointer-coarse:min-h-11 pointer-coarse:min-w-11"
           >
             {collapsed ? (
               <BrandLogo variant="mark" locale="mn" alt="" height={36} />
@@ -147,7 +155,7 @@ function AdminSidebar({
               onClick={toggleSidebar}
               aria-label={collapsed ? "Цэс дэлгэх" : "Цэс хураах"}
               title={`${collapsed ? "Цэс дэлгэх" : "Цэс хураах"} (Ctrl/⌘ + B)`}
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-surface-1 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring pointer-coarse:size-11"
             >
               <Toggle className="size-[18px]" aria-hidden="true" />
             </button>
@@ -258,7 +266,11 @@ function MobileBar({ name, email }: { name: string; email: string }) {
       <Button variant="ghost" size="icon" aria-label="Цэс нээх" onClick={toggleSidebar}>
         <Menu className="size-5" aria-hidden="true" />
       </Button>
-      <Link href="/admin" aria-label="Удирдлагын нүүр" className="flex min-h-10 items-center">
+      <Link
+        href="/admin"
+        aria-label="Удирдлагын нүүр"
+        className="flex min-h-11 min-w-11 items-center justify-center"
+      >
         <BrandLogo variant="mark" locale="mn" alt="" height={32} />
       </Link>
       <span className="min-w-0 truncate text-[15px] font-bold">{title}</span>

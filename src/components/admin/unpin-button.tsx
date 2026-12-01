@@ -1,9 +1,9 @@
 "use client";
 
 import { Loader2, PinOff } from "lucide-react";
-import { useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useSafeTransition } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 
 /** «Тогтоолтыг цуцлах»: one click, no dialog (pinning again is one checkbox away). */
@@ -14,7 +14,7 @@ export function UnpinButton({
   action: () => Promise<ActionState>;
   label?: string;
 }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   return (
     <Button
       type="button"

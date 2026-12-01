@@ -2,10 +2,10 @@
 
 // Last-resort error page (replaces the root layout, so no providers or fonts are available).
 export default function GlobalError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <html lang="mn">
@@ -14,7 +14,7 @@ export default function GlobalError({
           fontFamily: "system-ui, sans-serif",
           display: "grid",
           placeItems: "center",
-          minHeight: "100vh",
+          minHeight: "100dvh",
           margin: 0,
           textAlign: "center",
           padding: 16,
@@ -34,7 +34,7 @@ export default function GlobalError({
           <p>Sorry, something went wrong.</p>
           <button
             type="button"
-            onClick={reset}
+            onClick={() => retry()}
             style={{
               padding: "10px 20px",
               borderRadius: 999,

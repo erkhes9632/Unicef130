@@ -1,9 +1,10 @@
 "use client";
 
 import { TriangleAlert } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import type { AboutContent, ValueItem } from "@/lib/settings/types";
 import {
@@ -91,7 +92,7 @@ export function AboutPageForm({
   action: (prev: ActionState, data: FormData) => Promise<ActionState>;
   initial: AboutContent;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   const [values, setValues] = useState<Row[]>(() =>
     initial.values.map((v) => ({ ...v, _id: crypto.randomUUID() })),
   );

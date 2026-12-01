@@ -28,7 +28,10 @@ export async function PageHero({
         <nav aria-label={t("breadcrumb")} className="mb-3.5 text-sm text-muted-foreground">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>
-              <Link href="/" className="rounded-sm hover:text-foreground hover:underline">
+              <Link
+                href="/"
+                className="tap-target rounded-sm hover:text-foreground hover:underline"
+              >
                 {t("home")}
               </Link>
             </li>

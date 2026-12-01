@@ -52,18 +52,12 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   );
 }
 
-/** Mobile drawer: full-width button with the target language name. */
+/** Mobile drawer: full-width button with the target language name (styled by the drawer). */
 export function LocaleChoice({ className }: { className?: string }) {
   const t = useTranslations("Locale");
   const { target, go, pending } = useSwitch();
   return (
-    <Button
-      variant="outline"
-      size="lg"
-      onClick={go}
-      disabled={pending}
-      className={cn("w-full", className)}
-    >
+    <Button variant="ghost" onClick={go} disabled={pending} className={cn("w-full", className)}>
       <Languages aria-hidden="true" />
       <span lang={target}>{t(target)}</span>
     </Button>

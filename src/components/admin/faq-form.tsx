@@ -1,11 +1,12 @@
 "use client";
 
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { useActionState, useId, useTransition } from "react";
+import { useId } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState, useSafeTransition } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { ConfirmAction } from "./confirm-action";
 import { AdminField, FormAlert, keepValuesOnSubmit, SubmitButton } from "./form";
@@ -31,12 +32,12 @@ export function FaqForm({
   move?: (direction: "up" | "down") => Promise<ActionState>;
 }) {
   // A new question remounts this form after saving, so the result is also shown as a toast.
-  const [state, formAction] = useActionState(async (prev: ActionState, data: FormData) => {
+  const [state, formAction] = useSafeActionState(async (prev: ActionState, data: FormData) => {
     const res = await save(prev, data);
     if (res.ok) toast.success(res.message ?? "Хадгалагдлаа.");
     return res;
   }, {});
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   const e = state.fieldErrors ?? {};
   const uid = useId();
   const shift = (d: "up" | "down") =>

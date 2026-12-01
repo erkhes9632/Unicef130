@@ -1,11 +1,12 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { RecruitmentQuestion } from "@/db/schema";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { buildClassList } from "@/lib/recruitment/logic";
 import { schoolYearOf } from "@/lib/school-year";
@@ -55,7 +56,7 @@ export function PeriodForm({
   action: (prev: ActionState, data: FormData) => Promise<ActionState>;
   initial?: PeriodFormValues;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   const e = state.fieldErrors ?? {};
   const [classes, setClasses] = useState((initial?.classes ?? []).join(" "));
   const [questions, setQuestions] = useState<Row[]>(() =>

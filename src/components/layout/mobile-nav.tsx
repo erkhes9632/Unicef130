@@ -4,9 +4,9 @@ import { Menu } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import type { CtaLabels } from "@/components/auth/header-cta";
 import { Button } from "@/components/ui/button";
 import { usePathname } from "@/i18n/navigation";
+import type { DrawerLabels } from "./mobile-nav-drawer";
 
 const loadDrawer = () => import("./mobile-nav-drawer").then((m) => m.MobileNavDrawer);
 const MobileNavDrawer = dynamic(loadDrawer, { ssr: false });
@@ -21,7 +21,7 @@ export function MobileNav({
   showFaq,
   joinOpen,
 }: {
-  labels: CtaLabels;
+  labels: DrawerLabels;
   showFaq: boolean;
   joinOpen: boolean;
 }) {

@@ -13,8 +13,9 @@ const NOT_A_PUBLIC_PAGE =
   /^\/(?:(?:en|mn)\/)?(?:me|join|sign-in|sign-out|search)(?:\/|$)|^\/(?:admin|api|auth|media|brand|_next|cdn-cgi)(?:\/|$)/;
 const ORIGINAL_CACHE_CONTROL = "x-origin-cache-control";
 
-export function edgeCacheable(request: Request) {
-  if (request.method !== "GET") return false;
+/** Requests that must always reach the app (see edgeCacheable). */
+function mustReachApp(request: Request) {
+  if (request.method !== "GET") return true;
   const h = request.headers;
   // RSC navigations, Server Actions and the background re-render (x-prerender-revalidate)
   // always reach the app.
@@ -28,14 +29,70 @@ export function edgeCacheable(request: Request) {
     "next-router-state-tree",
     "x-prerender-revalidate",
   ])
-    if (h.has(name)) return false;
+    if (h.has(name)) return true;
   const url = new URL(request.url);
-  if (
+  return (
     url.searchParams.has("_rsc") ||
     [...url.searchParams.keys()].some((k) => k.startsWith("__clerk"))
-  )
-    return false;
+  );
+}
+
+export function edgeCacheable(request: Request) {
+  if (mustReachApp(request)) return false;
+  const url = new URL(request.url);
   return !NOT_A_PUBLIC_PAGE.test(url.pathname) && !/\.[^/]+$/.test(url.pathname);
+}
+
+const SIGN_IN = /^\/(?:en\/)?sign-in$/;
+const JOIN = /^\/(?:en\/)?join$/;
+/** Same test as the header hint (lib/auth/role-hint.ts): Clerk's `__client_uat` > 0. */
+const SIGNED_IN = /(?:^|;\s*)(?:__client_uat(?:_[\w-]+)?=[1-9]\d*|__session(?:_[\w-]+)?=)/;
+
+/**
+ * Account-area pages that are the same for every signed-out visitor: the sign-in screen (Clerk
+ * draws the card in the browser; `redirect_url` is read there too) and /join for visitors
+ * without a session (the proxy shows them the cached guest view). Their data-centre copy keeps
+ * the proxy's headers (the CSP that allows Clerk), so a rush of visitors when recruitment opens
+ * never runs the proxy or Next.js. Returns the copy's key, or null when the request needs the
+ * app (signed in, Clerk handshake parameters, RSC, version pins…).
+ */
+export function shellCopyKey(request: Request): string | null {
+  if (mustReachApp(request)) return null;
+  const url = new URL(request.url);
+  if (SIGN_IN.test(url.pathname)) return `${url.origin}${url.pathname}?edge-shell`;
+  if (JOIN.test(url.pathname) && !SIGNED_IN.test(request.headers.get("cookie") ?? ""))
+    return `${url.origin}${url.pathname}?edge-guest`;
+  return null;
+}
+
+/**
+ * Cache key of a data-centre copy: the URL plus the build id. A copy stored by the previous
+ * version referenced that version's hashed JS/CSS files, which the new version doesn't serve —
+ * for up to EDGE_TTL after a release the page loaded without styles and scripts (ChunkLoadError).
+ */
+export function edgeKey(url: string, buildId = process.env.OPEN_NEXT_BUILD_ID ?? ""): string {
+  if (!buildId) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}edge-build=${encodeURIComponent(buildId)}`;
+}
+
+/** Every data-centre copy key of a page URL (the page itself and its shell copies). */
+export function edgeCopyKeys(url: string): string[] {
+  const { pathname } = new URL(url);
+  const keys = SIGN_IN.test(pathname)
+    ? [url, `${url}?edge-shell`]
+    : JOIN.test(pathname)
+      ? [url, `${url}?edge-guest`]
+      : [url];
+  return keys.map((k) => edgeKey(k));
+}
+
+/** A copy of a sign-in / guest-join response, or null (not cached HTML, cookies, errors). */
+export function toShellCopy(response: Response, ttl: number): Response | null {
+  if (response.status !== 200 || response.headers.has("set-cookie")) return null;
+  if (!(response.headers.get("content-type") ?? "").startsWith("text/html")) return null;
+  // Only pages served from the ISR cache: a per-request render must never be shared.
+  if (response.headers.get("x-opennext-cache") !== "HIT") return null;
+  return toFileCopy(response, ttl);
 }
 
 /** A copy to store, or null when the response must not be shared (not an ISR page, cookies…). */

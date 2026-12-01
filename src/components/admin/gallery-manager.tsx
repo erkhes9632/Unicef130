@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSafeTransition } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { processImage, uploadImage } from "@/lib/media/client";
 import { FULL_MAX_EDGE, MAX_SOURCE_BYTES, THUMB_MAX_EDGE } from "@/lib/media/constants";
@@ -37,7 +38,7 @@ export function GalleryManager({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
 
   const notify = (res: ActionState) => {
     if (res.ok) {

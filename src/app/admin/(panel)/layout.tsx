@@ -42,20 +42,31 @@ export default async function AdminPanelLayout({ children }: LayoutProps<"/admin
   const saved = jar.get("sidebar_state")?.value;
 
   return (
-    <AdminShell
-      defaultOpen={saved === undefined ? undefined : saved === "true"}
-      counts={counts}
-      name={user.name}
-      email={user.email}
-      search={<CommandPalette />}
-    >
-      <UnsavedChangesGuard />
-      <Suspense>
-        <SavedToast />
-      </Suspense>
-      <main id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-9 lg:pt-7 lg:pb-10">
-        {children}
-      </main>
-    </AdminShell>
+    <>
+      {saved === undefined && (
+        // First visit on a tablet (768–1279 px): store "collapsed" and reload before anything is
+        // painted, so the panel never renders wide and then jumps (CLS 0.18 at 1024 px).
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(!/(?:^|;\\s*)sidebar_state=/.test(document.cookie)&&innerWidth>=768&&innerWidth<1280){document.cookie="sidebar_state=false; path=/; max-age=31536000";location.reload()}}catch(e){}`,
+          }}
+        />
+      )}
+      <AdminShell
+        defaultOpen={saved === undefined ? undefined : saved === "true"}
+        counts={counts}
+        name={user.name}
+        email={user.email}
+        search={<CommandPalette />}
+      >
+        <UnsavedChangesGuard />
+        <Suspense>
+          <SavedToast />
+        </Suspense>
+        <main id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-9 lg:pt-7 lg:pb-10">
+          {children}
+        </main>
+      </AdminShell>
+    </>
   );
 }

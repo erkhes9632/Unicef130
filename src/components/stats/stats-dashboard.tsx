@@ -304,7 +304,8 @@ export function StatsDashboard({ traffic = true }: { traffic?: boolean }) {
         </h2>
         {loading ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }, (_, i) => (
+            {/* As many tiles as the loaded view (3 visitor + 5 club figures): no jump on load. */}
+            {Array.from({ length: traffic ? 8 : 5 }, (_, i) => (
               <div key={i} className="h-36 rounded-2xl bg-muted motion-safe:animate-pulse" />
             ))}
           </div>

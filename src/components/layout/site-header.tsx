@@ -79,7 +79,20 @@ export async function SiteHeader() {
             <HeaderAccount />
           </span>
           <MobileNav
-            labels={{ ...ctaLabels, admin: t("Auth.menuAdmin") }}
+            labels={{
+              ...ctaLabels,
+              admin: t("Auth.menuAdmin"),
+              signIn: t("Auth.signIn"),
+              signOut: t("Auth.signOut"),
+              signedIn: t("Auth.signedIn"),
+              application: t("Auth.menuApplication"),
+              close: t("Common.close"),
+              roles: {
+                admin: t("Auth.roleAdmin"),
+                member: t("Auth.roleMember"),
+                applicant: t("Auth.roleApplicant"),
+              },
+            }}
             showFaq={showFaq}
             joinOpen={joinOpen}
           />

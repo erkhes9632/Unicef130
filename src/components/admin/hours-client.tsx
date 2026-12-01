@@ -1,10 +1,11 @@
 "use client";
 
 import { Loader2, Plus } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { FormAlert, NativeSelect } from "./form";
 
@@ -38,7 +39,7 @@ export function HoursBoard({
   threshold: number | null;
   addHours: (prev: ActionState, data: FormData) => Promise<ActionState>;
 }) {
-  const [state, formAction, pending] = useActionState(addHours, {});
+  const [state, formAction, pending] = useSafeActionState(addHours, {});
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const all = rows.length > 0 && selected.size === rows.length;
   const toggle = (id: string) =>

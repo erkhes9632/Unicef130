@@ -56,8 +56,16 @@ const withClerk = clerkMiddleware(
   },
 );
 
+/** Clerk's `__client_uat` > 0 (any instance suffix) or a session cookie: maybe signed in. */
+const MAYBE_SIGNED_IN = /(?:^|;\s*)(?:__client_uat(?:_[\w-]+)?=[1-9]\d*|__session(?:_[\w-]+)?=)/;
+
 /** Without a Clerk key the public site keeps working: /admin and /me send everyone home. */
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  // Signed-out /join (most visitors when recruitment opens): the guest view without running
+  // Clerk's session check at all.
+  const guest = JOIN.exec(request.nextUrl.pathname);
+  if (guest && !MAYBE_SIGNED_IN.test(request.headers.get("cookie") ?? ""))
+    return withSecurityHeaders(guestJoin(request, guest[1]), request.nextUrl.protocol === "https:");
   if (clerkPublishableKey()) return withClerk(request, event);
   const https = request.nextUrl.protocol === "https:";
   if (routeArea(request.nextUrl.pathname) !== "public")

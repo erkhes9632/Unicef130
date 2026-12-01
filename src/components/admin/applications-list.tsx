@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { applicationStatuses } from "@/db/schema";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { applicationStatusLabels } from "@/lib/recruitment/logic";
 import { NativeSelect } from "./form";
@@ -35,7 +36,7 @@ export function ApplicationsList({
   bulkSetStatus: Action;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [, statusAction, statusPending] = useActionState(withToast(bulkSetStatus), {});
+  const [, statusAction, statusPending] = useSafeActionState(withToast(bulkSetStatus), {});
   const visible = items.map((i) => i.id);
   const chosen = visible.filter((id) => selected.has(id));
   const all = chosen.length === visible.length && visible.length > 0;

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { responsiveSrc } from "@/lib/media/variants";
 import { cn } from "@/lib/utils";
+import { PriorityImg } from "./priority-img";
 
 export const coverIcons = {
   activity: Megaphone,
@@ -45,18 +46,23 @@ export function CoverImage({
   sizes?: string;
 }) {
   if (src) {
+    // Above the fold: a client component, so prefetches of this page don't preload it.
+    const Img = priority ? PriorityImg : "img";
+    // Phones (DPR 2.6–3) picked the 1600 px file (~490 KB) for the LCP image: 5.6 s on Slow 4G.
+    // Capped at 60vw there, they get the 960 px file — still ~2.5× the CSS width.
+    const hint = priority ? `(max-width: 639px) 60vw, ${sizes}` : sizes;
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- R2 image, pre-sized on upload
-      <img
+      <Img
         src={src}
-        {...responsiveSrc(src, sizes)}
+        {...responsiveSrc(src, hint)}
         alt={alt}
         // Aspect ratio only (16:10; the box sets the real size). Small numbers on purpose: a
         // large intrinsic width would widen narrow grids on 320 px phones.
         width={160}
         height={100}
         loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : undefined}
+        // Cards below the fold never compete with the page's LCP image.
+        fetchPriority={priority ? "high" : "low"}
         decoding="async"
         className={cn("size-full object-cover dark:brightness-[.92]", className)}
       />

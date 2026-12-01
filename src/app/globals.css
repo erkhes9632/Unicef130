@@ -574,3 +574,9 @@ html[data-member-hint] .hide-for-members {
     animation: none !important;
   }
 }
+
+/* Admin: the automatic first-visit collapse on tablets happens without the width animation. */
+.sidebar-instant [data-slot="sidebar-gap"],
+.sidebar-instant [data-slot="sidebar-container"] {
+  transition: none !important;
+}

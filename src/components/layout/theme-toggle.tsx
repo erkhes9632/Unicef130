@@ -65,7 +65,7 @@ export function ThemeChoice() {
     <div
       role="radiogroup"
       aria-label={t("toggle")}
-      className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1"
+      className="grid grid-cols-3 gap-1 rounded-full border border-border bg-surface-1 p-1"
     >
       {ORDER.map((m) => {
         const Icon = ICONS[m];
@@ -77,12 +77,12 @@ export function ThemeChoice() {
             aria-checked={mode === m}
             onClick={() => setMode(m)}
             className={cn(
-              "flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-muted-foreground transition-colors",
-              mode === m && "bg-card text-foreground",
+              "flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-full px-1 text-[13px] font-semibold text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              mode === m && "bg-foreground text-background hover:text-background",
             )}
           >
-            <Icon className="size-4" aria-hidden="true" />
-            {t(m)}
+            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{t(m)}</span>
           </button>
         );
       })}

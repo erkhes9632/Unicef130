@@ -11,7 +11,7 @@ import {
   Pencil,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useSafeTransition } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { memberGroupLabel } from "@/lib/admin/labels";
 import { displayYear } from "@/lib/school-year";
@@ -92,7 +93,7 @@ export function MembersBulkList({
   const editHref = (id: string) => `/admin/members/${id}?year=${year}`;
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmIds, setConfirmIds] = useState<string[] | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   const allSelected = rows.length > 0 && selected.size === rows.length;
   const toggle = (id: string) =>
     setSelected((prev) => {
@@ -162,7 +163,7 @@ export function MembersBulkList({
               onChange={() => toggle(m.id)}
             />
             <div className="min-w-0 flex-1">
-              <Link href={editHref(m.id)} className="font-semibold hover:text-link">
+              <Link href={editHref(m.id)} className="tap-target font-semibold hover:text-link">
                 {m.name}
               </Link>
               {m.nameEn && <span className="ml-2 text-xs text-muted-foreground">{m.nameEn}</span>}

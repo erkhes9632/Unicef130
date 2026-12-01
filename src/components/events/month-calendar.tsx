@@ -96,7 +96,7 @@ export function MonthCalendar({
                       "h-14 rounded-xl align-top sm:h-24",
                       day ? "bg-muted/40" : "bg-transparent",
                       dayEvents.length > 0 &&
-                        (dayEvents.every((e) => e.past) ? "bg-muted" : "bg-sky"),
+                        (dayEvents.every((e) => e.past) ? "bg-muted" : "bg-sky text-on-accent"),
                     )}
                   >
                     {day && (

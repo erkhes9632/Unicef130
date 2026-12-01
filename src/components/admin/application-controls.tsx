@@ -1,10 +1,10 @@
 "use client";
 
 import { Ban, Loader2, RefreshCw } from "lucide-react";
-import { useActionState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useSafeActionState, useSafeTransition } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { applicationStatusLabel } from "@/lib/admin/labels";
 import { FormAlert, keepValuesOnSubmit, NativeSelect, SubmitButton } from "./form";
@@ -16,7 +16,7 @@ export function ApplicationStatusSelect({
   value: string;
   action: (status: string) => Promise<ActionState>;
 }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   return (
     <span className="inline-flex items-center gap-2">
       <NativeSelect
@@ -54,7 +54,7 @@ export function ApplicationDecisionButtons({
   name: string;
   action: (status: string) => Promise<ActionState>;
 }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   const decide = (status: "accepted" | "rejected") =>
     start(async () => {
       const res = await action(status);
@@ -92,7 +92,7 @@ export function ApplicationNotesForm({
   notes: string;
   action: (prev: ActionState, data: FormData) => Promise<ActionState>;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   return (
     <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-2">
       <Textarea
@@ -114,7 +114,7 @@ export function ApplicationNotesForm({
 }
 
 export function RetrySyncButton({ action }: { action: () => Promise<ActionState> }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   return (
     <Button
       size="sm"
@@ -141,7 +141,7 @@ export function DecisionMessageForm({
   message: string;
   action: (prev: ActionState, data: FormData) => Promise<ActionState>;
 }) {
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   return (
     <form action={formAction} onSubmit={keepValuesOnSubmit(formAction)} className="space-y-2">
       <Textarea
@@ -170,7 +170,7 @@ export function ApplyBlockToggle({
   blocked: boolean;
   action: (block: boolean) => Promise<ActionState>;
 }) {
-  const [pending, start] = useTransition();
+  const [pending, start] = useSafeTransition();
   return (
     <Button
       size="sm"

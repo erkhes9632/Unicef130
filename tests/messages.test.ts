@@ -65,3 +65,43 @@ describe("client message namespaces", () => {
     for (const ns of used) expect(clientNamespaces as readonly string[]).toContain(ns);
   });
 });
+
+describe("translation calls", () => {
+  test('every t("key") in src exists in both message files', async () => {
+    const { scanMessageUsage, flattenMessages } = await import("./message-usage");
+    const { used } = await scanMessageUsage();
+    expect(used.length).toBeGreaterThan(200);
+    for (const locale of [mn, en]) {
+      const keys = new Set(flattenMessages(locale as Tree));
+      const missing = used.filter((u) => !keys.has(u.key)).map((u) => `${u.file}: ${u.key}`);
+      expect(missing).toEqual([]);
+    }
+  });
+
+  test("no unused keys (keys read with a computed name count as used)", async () => {
+    const { scanMessageUsage, flattenMessages } = await import("./message-usage");
+    const { used, dynamicPrefixes } = await scanMessageUsage();
+    const usedKeys = new Set(used.map((u) => u.key));
+    const prefixes = [...dynamicPrefixes];
+    const unused = flattenMessages(mn as Tree).filter(
+      (k) => !usedKeys.has(k) && !prefixes.some((p) => p === "" || k.startsWith(`${p}.`)),
+    );
+    expect(unused).toEqual([]);
+  });
+
+  test("client components only read namespaces that are sent to the browser", async () => {
+    const { scanMessageUsage } = await import("./message-usage");
+    const { clientNamespaces } = await import("@/i18n/client-namespaces");
+    const { used } = await scanMessageUsage();
+    const clientFiles = new Set<string>();
+    for (const file of new Set(used.map((u) => u.file))) {
+      if (/^["']use client["']/m.test(await Bun.file(file).text())) clientFiles.add(file);
+    }
+    const outside = used
+      .filter((u) => clientFiles.has(u.file))
+      .filter((u) => !(clientNamespaces as readonly string[]).includes(u.key.split(".")[0]!))
+      .map((u) => `${u.file}: ${u.key}`);
+    // The mobile menu once showed the raw "Auth.signIn" because "Auth" never reached the browser.
+    expect(outside).toEqual([]);
+  });
+});

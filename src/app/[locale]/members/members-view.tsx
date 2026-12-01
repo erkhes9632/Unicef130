@@ -81,7 +81,7 @@ function MemberNames({ team, t }: { team: YearTeam; t: T }) {
     <>
       <ul className="flex flex-wrap gap-2">
         {team.members.map((m) => (
-          <li key={m.id} className="rounded-sm bg-sky px-4 py-2 font-semibold text-foreground">
+          <li key={m.id} className="rounded-sm bg-sky px-4 py-2 font-semibold text-on-accent">
             {m.name}
           </li>
         ))}

@@ -386,6 +386,16 @@ more than that, so visitors should only ever get cached pages.
   proxy runs only there and decides per request; `/join` for signed-out visitors (the same view
   for everyone) and the `/sign-in` shell (Clerk runs in the browser) are cached. The data-centre
   copy never stores account areas or responses with cookies (`tests/caching.test.ts`).
+- **/sign-in and signed-out /join** also get a data-centre copy (`shellCopyKey` in
+  `src/lib/edge-cache.ts`, `worker.ts`): one copy per path (the query, e.g. `redirect_url`, is
+  read by Clerk in the browser), kept with the proxy's Clerk CSP, used only without a Clerk
+  session cookie, dropped with the page on every refresh (`edgeCopyKeys`). A rush of visitors when
+  recruitment opens then costs ~0–2 ms CPU each instead of 10–20 ms (proxy + cache read). On a
+  copy miss, the proxy answers signed-out /join without running Clerk at all.
+- **Prefetch and LCP images:** an `<img fetchpriority="high">` rendered by a Server Component puts
+  a preload hint into the RSC payload, so a _prefetch_ of that page downloaded its hero photo.
+  Priority images go through `components/common/priority-img.tsx` (client component); LCP covers
+  use 60vw on phones (the 960 px file) and other images `fetchpriority="low"`.
 - **JavaScript on public pages:** about 213 kB gzip (React + Next.js runtime ≈ 150 kB, next-intl
   ≈ 12 kB, the rest is the header, footer and page components). No toast library, menu library,
   Clerk or chart code on public routes; the mobile drawer and the signed-in account menu load
@@ -425,6 +435,12 @@ Most of our users are students under 18, so we keep things minimal. More details
 - Clerk only loads on the sign-in, join, me and admin routes. Public pages are cached, so the header shows the sign-in state from a display-only cookie (`src/lib/auth/role-hint.ts`); access is always decided on the server.
 - Public pages must stay cacheable: no `headers()`, `cookies()` or `searchParams` in `app/[locale]` (except the account pages, which say `dynamic = "force-dynamic"`). Filters read the query string in the browser (`useUrlQuery`).
 - Use `logger` instead of `console`, and log IDs, not personal info.
+- Translations: a missing key throws in development, tests and `next build` (`src/i18n/missing-message.ts`);
+  `tests/messages.test.ts` scans every `t("…")` (missing keys, unused keys, client components reading a
+  namespace that isn't sent to the browser — `src/i18n/client-namespaces.ts`). Pass server-rendered
+  labels to client components instead of adding big namespaces to every page.
+- Forms that call Server Actions use `useSafeActionState` (`src/hooks/use-safe-action-state.ts`): a
+  dropped connection keeps the form and its values and shows a message instead of the error page.
 - After touching auth, run `bun run preview` and `bun run test:e2e`.
 
 ## Design system

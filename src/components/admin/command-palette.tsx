@@ -77,7 +77,7 @@ export function CommandPalette() {
       {/* In the sidebar: full width when expanded, an icon when collapsed to the rail. */}
       <Button
         variant="ghost"
-        className="h-10 w-full justify-start gap-3 border border-border px-2.5 text-sm font-medium text-muted-foreground group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+        className="h-10 w-full justify-start gap-3 border border-border px-2.5 text-sm font-medium text-muted-foreground group-data-[collapsible=icon]:size-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 pointer-coarse:h-11 pointer-coarse:group-data-[collapsible=icon]:size-11"
         onClick={() => setOpen(true)}
         aria-label="Хайх ⌘K"
       >

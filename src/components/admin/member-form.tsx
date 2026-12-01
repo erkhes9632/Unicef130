@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useSafeActionState } from "@/hooks/use-safe-action-state";
 import type { ActionState } from "@/lib/admin/action-state";
 import { displayYear } from "@/lib/school-year";
 import {
@@ -50,7 +51,7 @@ export function MemberForm({
   teams?: string[];
 }) {
   const yearLabel = displayYear(year);
-  const [state, formAction] = useActionState(action, {});
+  const [state, formAction] = useSafeActionState(action, {});
   const e = state.fieldErrors ?? {};
   const wasPublic = initial?.showPublicly ?? false;
   const [showPublic, setShowPublic] = useState(wasPublic);

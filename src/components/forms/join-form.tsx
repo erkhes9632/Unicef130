@@ -25,7 +25,7 @@ type JoinFormQuestion = {
 };
 
 const selectClass =
-  "flex h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30";
+  "flex h-12 w-full min-w-0 rounded-[14px] border border-input bg-card px-3 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:pointer-fine:text-sm dark:bg-input/30";
 
 /**
  * Join form for a signed-in applicant. The account's e-mail is shown, not asked; the name is
@@ -84,12 +84,17 @@ export function JoinForm({
     rate: t("rateError"),
     validation: t("validationError"),
     server: t("genericError"),
+    network: t("networkError"),
   } as const;
 
   const onSubmit = handleSubmit((values) => {
     setServerError(null);
     startTransition(async () => {
-      const res = await submitJoinApplication(values);
+      // A dropped connection or timeout: keep the typed answers and say so (an error thrown
+      // inside the transition would replace the whole form with the error page).
+      const res = await submitJoinApplication(values).catch(
+        () => ({ ok: false, error: "network" }) as const,
+      );
       if (res.ok) {
         toast.success(res.waitlisted ? t("joinWaitlistTitle") : t("joinSuccessTitle"));
         router.refresh();

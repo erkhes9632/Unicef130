@@ -4,7 +4,7 @@ import { useClerk } from "@clerk/nextjs";
 import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   cancelSignup,
@@ -23,10 +23,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useSafeTransition } from "@/hooks/use-safe-action-state";
 
 function useMeAction() {
   const t = useTranslations("Me");
-  const [pending, start] = useTransition();
+  const tf = useTranslations("Forms");
+  const [pending, start] = useSafeTransition(tf("networkError"));
   const run = (fn: () => Promise<MeResult>, success?: (res: MeResult) => string) =>
     start(async () => {
       const res = await fn();
@@ -88,7 +90,8 @@ export function DeleteMyAccount({ disabledReason }: { disabledReason?: string })
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState("");
-  const [pending, start] = useTransition();
+  const tf = useTranslations("Forms");
+  const [pending, start] = useSafeTransition(tf("networkError"));
   if (disabledReason) return <p className="text-sm text-muted-foreground">{disabledReason}</p>;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
